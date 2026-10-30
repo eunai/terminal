@@ -24,7 +24,7 @@ usage() {
 # use_theme NAME: point LIVE, REPO, PALETTE and SYNCED at one theme.
 use_theme() {
   THEME="$1"
-  themes | grep -qx -- "$THEME" || { echo "unknown theme: $THEME" >&2; usage; }
+  [[ " $(themes | tr '\n' ' ') " == *" $THEME "* ]] || { echo "unknown theme: $THEME" >&2; usage; }
   LIVE="$LIVE_DIR/$THEME.json"
   REPO="$ROOT/themes/$THEME/profile.json"
   PALETTE="$ROOT/themes/$THEME/palette.json"

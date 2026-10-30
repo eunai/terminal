@@ -45,4 +45,39 @@ test_sprite_prompt_renders_without_warnings_and_shows_otacon_on_failure() {
   assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
 }
 
+test_shell_in_node_profile_uses_node_prompt() {
+  sandbox; link_home
+  local out; out="$(shell_prompt ITERM_PROFILE=NODE | strip_sgr)"
+  assert_contains "$out" "■ NODE"
+  assert_contains "$out" "DIR : "
+  assert_not_contains "$out" " SPRITE "
+  assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
+}
+
+test_node_prompt_shows_labels_and_no_colonel_line_on_success() {
+  sandbox
+  local out; out="$(render "$ROOT/themes/node/starship.toml" --status=0 | strip_sgr)"
+  assert_contains "$out" "■ NODE"
+  assert_contains "$out" "DIR : …/lockpaw"
+  assert_contains "$out" "BRANCH : main"
+  assert_contains "$out" "▮"
+  assert_not_contains "$out" "Not 'Nerd'"
+  assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
+}
+
+test_node_prompt_quotes_the_colonel_with_exit_code_on_failure() {
+  sandbox
+  local out; out="$(render "$ROOT/themes/node/starship.toml" --status=1 | strip_sgr)"
+  assert_contains "$out" "Not 'Nerd' -- Node. [1]"
+  out="$(render "$ROOT/themes/node/starship.toml" --status=127 | strip_sgr)"
+  assert_contains "$out" "Not 'Nerd' -- Node. [127]"
+}
+
+test_node_prompt_uses_ansi_names_and_no_panels() {
+  sandbox
+  local cfg="$ROOT/themes/node/starship.toml"
+  assert_eq "$(grep -cE 'bg:' "$cfg")" "0" "panels (bg:) in NODE config"
+  assert_eq "$(grep -cE '#[0-9A-Fa-f]{6}' "$cfg")" "0" "fixed hex colors in NODE config"
+}
+
 run_tests

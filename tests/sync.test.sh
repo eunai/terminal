@@ -119,4 +119,46 @@ test_unknown_theme_fails_with_usage_listing_themes() {
   assert_eq "$(ls "$LIVE_DIR" 2>/dev/null)" "" "nothing written"
 }
 
+test_push_node_writes_only_the_node_live_file() {
+  sandbox
+  "$ROOT/sync.sh" push node >/dev/null || fail "push node failed"
+  assert_eq "$(ls "$LIVE_DIR")" "node.json" "live files after push node"
+  assert_same_file "$LIVE_DIR/node.json" "$ROOT/themes/node/profile.json" "live NODE profile"
+}
+
+test_node_palette_is_written_to_light_dark_and_unsuffixed_keys() {
+  sandbox
+  "$ROOT/sync.sh" push node >/dev/null
+  local f="$ROOT/themes/node/profile.json" key
+  for key in "Background Color" "Foreground Color" "Bold Color" "Cursor Color" "Cursor Text Color" "Ansi 1 Color" "Ansi 9 Color" "Selection Color" "Tab Color"; do
+    assert_eq "$(json_get "$f" "p['$key (Light)'] == p['$key (Dark)'] == p['$key']")" "True" "$key in three copies"
+  done
+  assert_contains "$("$ROOT/sync.sh" status node)" "ok       palette.json matches themes/node/profile.json" "palette round trip"
+}
+
+test_a_node_settings_edit_in_one_mode_comes_back_on_pull() {
+  sandbox
+  "$ROOT/sync.sh" push node >/dev/null
+  json_edit "$LIVE_DIR/node.json" 'p["Ansi 2 Color (Light)"]["Red Component"] = 0.0'
+  "$ROOT/sync.sh" pull node >/dev/null || fail "pull node failed"
+  assert_eq "$(json_get "$ROOT/themes/node/palette.json" 'd["palette"]["Ansi 2 Color"][:3]')" "#00" "palette took the edit"
+  local f="$ROOT/themes/node/profile.json"
+  assert_eq "$(json_get "$f" "p['Ansi 2 Color (Light)'] == p['Ansi 2 Color (Dark)'] == p['Ansi 2 Color']")" "True" "copies back in step"
+}
+
+test_node_profile_identity_font_and_cursor() {
+  sandbox
+  local f="$ROOT/themes/node/profile.json" s="$ROOT/themes/sprite/profile.json"
+  assert_eq "$(json_get "$f" 'p["Name"]')" "NODE"
+  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(grep -o 'NODE_GUID=[0-9A-F-]*' "$ROOT/install.sh" | cut -d= -f2)" "GUID recorded in install.sh"
+  [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$s" 'p["Guid"]')" ]] || fail "NODE reuses SPRITE's GUID"
+  assert_eq "$(json_get "$f" 'p["Dynamic Profile Parent GUID"]')" "$(json_get "$s" 'p["Dynamic Profile Parent GUID"]')" "parent profile"
+  assert_eq "$(json_get "$f" 'p["Normal Font"].split()[0]')" "ShareTechMono-Regular" "font"
+  assert_eq "$(json_get "$f" 'p["Non Ascii Font"]')" "$(json_get "$s" 'p["Non Ascii Font"]')" "non-ASCII font"
+  assert_eq "$(json_get "$f" 'p["Cursor Type"]')" "2" "block cursor"
+  assert_eq "$(json_get "$f" 'p["Use Tab Color"]')" "True" "tab color"
+  [[ -f "$ROOT/themes/node/NODE.itermcolors" ]] || fail "NODE preset missing"
+  assert_contains "$(cat "$ROOT/install.sh")" '"Default Bookmark Guid" -string "$SPRITE_GUID"' "SPRITE stays default"
+}
+
 run_tests

@@ -2,6 +2,11 @@
 
 Game and screen UIs that could inspire a palette, a prompt layout, or a new theme alongside SPRITE. Use this list when the person asks for a new theme, a variant palette, or inspiration. Each entry says what the UI looks like and how it would fit with SPRITE.
 
+## Built
+
+### MGS2 Name Entry: NODE
+The form Raiden fills in at a Node: pale gray-green labels on a near-black panel, a green input block, red molecule drawings. Built as the NODE theme in `themes/node/` (design doc there): a dark-background theme with red used only as ANSI red, and a prompt of labels instead of panels.
+
 Most entries are **diegetic**: a screen that exists inside the game world, as Otacon's photo viewer does. A diegetic UI brings a story with it, and that story helps when choosing color roles.
 
 **Fit** is judged against `themes/sprite/design.md`: SPRITE keeps a light background in both the Light palette and the Dimmed palette. A UI with a dark background fits as a new theme, not as a SPRITE palette. These notes describe each look in words only. Before drafting hex values, look at reference images of the UI.

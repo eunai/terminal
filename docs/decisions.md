@@ -83,3 +83,13 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 - First test suite, `tests/run.sh`: Bash 5, Python 3 standard library and `starship` only, on a temporary copy of the repo with a temporary `HOME`.
 - `install.sh` replaces its own stale links into this folder instead of backing them up as `*.pre-terminal`.
 - On a dark background `contrast.py` grades ANSI 7 and 15 as text (4.5), since there they are light text colors, not surfaces.
+
+## 2026-10-30: NODE theme
+
+- NODE, from the MGS2 Name Entry screen, is a second iTerm2 profile beside SPRITE with its own fixed GUID (`986EFFD6-46A2-4E2A-A4B8-7548F4127980`, recorded in `install.sh`) and live file `node.json`. SPRITE stays the default; the person picks NODE per window. Rejected: replacing SPRITE's Dimmed palette with NODE's colors (the Dimmed palette is a deliberate light look, and NODE is a different screen).
+- One NODE palette for both macOS modes, written to the ` (Light)`, ` (Dark)` and unsuffixed keys. Rejected: a light NODE variant (out of scope).
+- The screen's red is used only as ANSI red and bright red, the one saturated color; every other hue is muted toward gray-green, so failures are what glows.
+- The prompt uses labels (`DIR : …`) on the terminal background in ANSI names, not panels, because the screen draws its form as labels on one surface. Language-version modules left out.
+- The prompt is chosen in `bash/bashrc` from `ITERM_PROFILE` (`NODE` → NODE's config through `STARSHIP_CONFIG`; anything else → SPRITE's `~/.config/starship.toml`), once per shell. Rejected: switching mid-session when the profile changes.
+- Failure line quotes the Colonel: `Not 'Nerd' -- Node. [<status>]`.
+- Hex values sampled from the Name Entry screenshot (labels, selected row, input green) and the wallpaper (glowing red, brighter than Name Entry's), then tuned with `contrast.py node`; reasons in `themes/node/design.md`.

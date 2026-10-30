@@ -49,4 +49,14 @@ test_unknown_theme_fails() {
   [[ $? -ne 0 ]] || fail "exit status 0"
 }
 
+test_node_grades_one_palette_and_no_panels() {
+  sandbox
+  "$ROOT/sync.sh" push node >/dev/null
+  local out; out="$(python3 -I "$ROOT/tools/contrast.py" node)" || fail "exit status"
+  assert_eq "$(grep -c '^== ' <<<"$out")" "1" "sections"
+  assert_contains "$out" "== NODE palette  background "
+  assert_contains "$out" "Ansi 7 Color "
+  assert_not_contains "$(grep 'Ansi 7 Color' <<<"$out")" "no target" "ANSI 7 is text on a dark background"
+}
+
 run_tests
