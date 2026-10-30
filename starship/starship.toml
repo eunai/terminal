@@ -1,0 +1,111 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# SPRITE Ver.2.21 — MGS2 Otacon photo viewer
+# Palette: sage #8C9585 · charcoal #4F544F · panel #2E322E · sidebar #0B0C0B · olive #1E211D
+
+add_newline = true
+
+format = """
+[ SPRITE ](bold fg:#EEF0EA bg:#0B0C0B) \
+$directory \
+$git_branch\
+$git_status\
+$python\
+$nodejs\
+$bun\
+$deno\
+$rust\
+$golang\
+$ruby\
+$java\
+$swift\
+$cmd_duration\
+$fill\
+$time
+$status\
+$character"""
+
+[directory]
+style = "fg:#1E211D bg:#8C9585"
+format = "[ $path ]($style)[$read_only]($read_only_style)"
+read_only = " "
+read_only_style = "fg:#4E160D bg:#8C9585"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = " "
+style = "fg:#B3C9A0 bg:#2E322E"
+format = "[ $symbol$branch ]($style)"
+
+[git_status]
+style = "fg:#CDBE86 bg:#2E322E"
+format = "[($all_status$ahead_behind )]($style)"
+
+[python]
+symbol = " "
+style = "fg:#A2B5C4 bg:#2E322E"
+format = " [ $symbol($version) ]($style)"
+
+[nodejs]
+symbol = " "
+style = "fg:#A2B5C4 bg:#2E322E"
+format = " [ $symbol($version) ]($style)"
+
+[bun]
+style = "fg:#A2B5C4 bg:#2E322E"
+format = " [ $symbol($version) ]($style)"
+
+[deno]
+style = "fg:#A2B5C4 bg:#2E322E"
+format = " [ $symbol($version) ]($style)"
+
+[rust]
+symbol = " "
+style = "fg:#A2B5C4 bg:#2E322E"
+format = " [ $symbol($version) ]($style)"
+
+[golang]
+symbol = " "
+style = "fg:#A2B5C4 bg:#2E322E"
+format = " [ $symbol($version) ]($style)"
+
+[ruby]
+symbol = " "
+style = "fg:#A2B5C4 bg:#2E322E"
+format = " [ $symbol($version) ]($style)"
+
+[java]
+symbol = " "
+style = "fg:#A2B5C4 bg:#2E322E"
+format = " [ $symbol($version) ]($style)"
+
+[swift]
+symbol = " "
+style = "fg:#A2B5C4 bg:#2E322E"
+format = " [ $symbol($version) ]($style)"
+
+[cmd_duration]
+min_time = 2_000
+style = "fg:yellow"
+format = " [TOOK $duration]($style)"
+
+[fill]
+symbol = " "
+
+[time]
+disabled = false
+time_format = "%H:%M"
+style = "fg:#1E211D bg:#8C9585"
+format = "[ $time ]($style)"
+
+# Otacon's dialog box, shown only when the last command failed
+[status]
+disabled = false
+success_symbol = ""
+style = "italic"
+format = "[I'm sorry -- you need to take another one. \\[$status\\]]($style)\n"
+
+[character]
+success_symbol = "[▸](bold fg:green)"
+error_symbol = "[▸](bold fg:red)"

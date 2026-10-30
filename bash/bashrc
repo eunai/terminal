@@ -1,0 +1,16 @@
+# Interactive/non-login shell setup (ported from ~/.zshrc)
+
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
+
+# Everything below is for interactive shells only
+[[ $- == *i* ]] || return
+
+[[ -r "/opt/homebrew/etc/profile.d/bash_completion.sh" ]] && . "/opt/homebrew/etc/profile.d/bash_completion.sh"
+
+eval "$(starship init bash)"
+
+# Load after the prompt so iTerm2 wraps Starship's PROMPT_COMMAND
+test -e "${HOME}/.iterm2_shell_integration.bash" && source "${HOME}/.iterm2_shell_integration.bash"

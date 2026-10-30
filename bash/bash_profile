@@ -1,0 +1,10 @@
+# Login shell setup (ported from ~/.zprofile)
+
+# Python 3.14
+PATH="/Library/Frameworks/Python.framework/Versions/3.14/bin:${PATH}"
+export PATH
+
+# Homebrew (puts /opt/homebrew/bin ahead of /bin, so `bash` is 5.x)
+eval "$(/opt/homebrew/bin/brew shellenv bash)"
+
+[[ -r ~/.bashrc ]] && . ~/.bashrc
