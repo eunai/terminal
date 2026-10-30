@@ -20,7 +20,7 @@ The overall mood is a muted early-2000s PS2 UI: every hue is desaturated toward 
 
 Values live in `../iterm2/palette.json`; ratios come from `../tools/contrast.py`. This section holds the reasons, which neither file can show.
 
-Terms (Light palette, Dimmed palette, Surface color, Dim text) are defined in `../CONTEXT.md`. In `palette.json` the Light palette is `light` and the Dimmed palette is `dark`, because iTerm2 keys them by macOS mode.
+Terms (Light palette, Dimmed palette, Surface color, Dim text) are defined in `../GLOSSARY.md`. In `palette.json` the Light palette is `light` and the Dimmed palette is `dark`, because iTerm2 keys them by macOS mode.
 
 - **The Light palette is the master.** Background `#C9CFC2` is the pale outer frame, with dark olive `#1E211D` text (about 10:1). Normal ANSI colors sit at about 5.5:1 and bright ones at 4.5:1, so the two stay distinguishable.
 - **The Dimmed palette is the Light palette at 85% brightness**, not a dark theme. Derive it from `light` this way:

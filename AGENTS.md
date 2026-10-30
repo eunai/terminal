@@ -37,7 +37,7 @@ Edit `starship/starship.toml`; the next prompt picks it up. Give anything drawn 
 
 ## Read when
 
-- `CONTEXT.md`: before naming a palette, window part, or prompt element in docs, commits, or replies; use its terms.
+- `GLOSSARY.md`: before naming a palette, window part, prompt element, or hex-color feature in docs, commits, or replies; use its terms.
 - `docs/design.md`: before changing a color's role, the font, the prompt layout, or a contrast target.
 - `docs/decisions.md`: before a change that reverses an earlier choice; append a dated entry after any design decision.
 - `docs/research/20261029_1855-iterm2-hex-color-preview/README.md`: before changing `hexswatch` or making iTerm2 tint hex codes on its own (triggers, Python API).
