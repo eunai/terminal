@@ -7,7 +7,7 @@ Every change ends the same way: `./sync.sh status` prints only `ok` lines, `pyth
 ## Change a color
 
 1. Run `./sync.sh status`. If the profile line says `DIFFERS`, run `./sync.sh pull` to capture edits made in iTerm2's Settings window.
-2. Edit the hex value in `iterm2/palette.json`, under `dark` or `light`. Keys are iTerm2 color names.
+2. Edit the hex value in `iterm2/palette.json`, under `light` first; then re-derive the same key under `dark` by the rule in `docs/design.md` (dark is light at 90% brightness). Keys are iTerm2 color names.
 3. Run `./sync.sh push`. iTerm2 reloads the profile by itself.
 4. Run `python3 tools/contrast.py`. Done when every graded line reads `ok`; adjust lightness (keep the hue) until it does.
 
