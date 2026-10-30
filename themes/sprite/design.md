@@ -18,9 +18,9 @@ The overall mood is a muted early-2000s PS2 UI: every hue is desaturated toward 
 
 ## Palette
 
-Values live in `../iterm2/palette.json`; ratios come from `../tools/contrast.py`. This section holds the reasons, which neither file can show.
+Values live in [`palette.json`](palette.json); ratios come from `python3 tools/contrast.py sprite`. This section holds the reasons, which neither file can show.
 
-Terms (Light palette, Dimmed palette, Surface color, Dim text) are defined in `../GLOSSARY.md`. In `palette.json` the Light palette is `light` and the Dimmed palette is `dark`, because iTerm2 keys them by macOS mode.
+Terms (Light palette, Dimmed palette, Surface color, Dim text) are defined in [`GLOSSARY.md`](../../GLOSSARY.md). In `palette.json` the Light palette is `light` and the Dimmed palette is `dark`, because iTerm2 keys them by macOS mode.
 
 - **The Light palette is the master.** Background `#C9CFC2` is the pale outer frame, with dark olive `#1E211D` text (about 10:1). Normal ANSI colors sit at about 5.5:1 and bright ones at 4.5:1, so the two stay distinguishable.
 - **The Dimmed palette is the Light palette at 85% brightness**, not a dark theme. Derive it from `light` this way:
@@ -42,14 +42,15 @@ The window theme is **Automatic**: the title bar, tab bar, and toolbelt use macO
 
 ## Contrast targets
 
-WCAG 2.x ratios, checked by `tools/contrast.py`:
+These targets are shared by every theme; other themes' design docs point here. WCAG 2.x ratios, checked by `tools/contrast.py <theme>`:
 
 | Item | Target |
 |---|---|
 | Foreground, bold, link, ANSI 1–6 and 9–14 | 4.5 (AA) |
 | Selected text on selection, cursor text on cursor | 4.5 |
 | Bright black (dim text), cursor block | 3.0 |
-| Starship panels (`fg:` on `bg:` in `starship.toml`) | 4.5 |
+| Starship panels (`fg:` on `bg:` in the theme's `starship.toml`) | 4.5 |
+| ANSI 7 and 15, only on a dark background (where they are text, not surfaces) | 4.5 |
 
 The profile's 1% transparency with blur barely shifts the background; ratios assume an opaque one.
 
@@ -60,7 +61,7 @@ The profile's 1% transparency with blur barely shifts the background; ratios ass
 | Text | Share Tech Mono 18 | Squared techno monospace; the closest match to the screen's wide capitals. It has a single weight, so `Use Bold Font` is off and bold text uses the brighter bold color. |
 | Icons and other non-ASCII | JetBrains Mono Nerd Font Mono 14 | Share Tech Mono has no Nerd Font glyphs. iTerm2's non-ASCII font fills them in. |
 
-The non-ASCII font is 14 while text is 18; raise it in `iterm2/sprite.json` if icons look small next to text. Ligatures are on. Hack and Iosevka Nerd Fonts are also installed if a swap is wanted.
+The non-ASCII font is 14 while text is 18; raise it in [`profile.json`](profile.json) if icons look small next to text. Ligatures are on. Hack and Iosevka Nerd Fonts are also installed if a swap is wanted.
 
 ## Prompt
 
@@ -79,4 +80,4 @@ I'm sorry -- you need to take another one. [1]
 
 ## iTerm2 global settings
 
-Set by `install.sh`, apply to every profile: Automatic theme (`TabStyleWithAutomaticOption = 4`; see Chrome above), margins 14 px sides and 10 px top and bottom, SPRITE as default profile. The profile inherits from this Mac's original profile through `Dynamic Profile Parent GUID`; on another Mac iTerm2 falls back to its own default for anything SPRITE leaves unset.
+Set by `install.sh`, apply to every profile: Automatic theme (`TabStyleWithAutomaticOption = 4`; see Chrome above), margins 14 px sides and 10 px top and bottom, SPRITE as default profile. Each theme's profile inherits from this Mac's original profile through `Dynamic Profile Parent GUID`; on another Mac iTerm2 falls back to its own default for anything a theme leaves unset.

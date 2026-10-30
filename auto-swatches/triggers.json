@@ -1,0 +1,71 @@
+{
+  "_note": "The Auto-swatches triggers, written into every theme's profile by tools/build-iterm.py. Edit here, then ./sync.sh push <theme> for each theme; ./sync.sh pull brings edits made in iTerm2 Settings back here.",
+  "Triggers Use Interpolated Strings": true,
+  "Enable Triggers in Interactive Apps": true,
+  "Triggers": [
+    {
+      "name": "Auto-swatches 1",
+      "regex": "(?<![0-9A-Za-z_&#])#([0-9A-Fa-f]{6})(?![0-9A-Za-z_])(?=(?:[^#]|(?<=[0-9A-Za-z_&#])#|#(?![0-9A-Fa-f]{6}(?![0-9A-Za-z_])))*+(?:(?<![0-9A-Za-z_&#])#[0-9A-Fa-f]{6}(?![0-9A-Za-z_])(?:[^#]|(?<=[0-9A-Za-z_&#])#|#(?![0-9A-Fa-f]{6}(?![0-9A-Za-z_])))*+){0}$)",
+      "action": "iTermSGRTrigger",
+      "parameter": "\\(hex_sgr(hex: matches[1]))",
+      "partial": false,
+      "disabled": false
+    },
+    {
+      "name": "Auto-swatches 2",
+      "regex": "(?<![0-9A-Za-z_&#])#([0-9A-Fa-f]{6})(?![0-9A-Za-z_])(?=(?:[^#]|(?<=[0-9A-Za-z_&#])#|#(?![0-9A-Fa-f]{6}(?![0-9A-Za-z_])))*+(?:(?<![0-9A-Za-z_&#])#[0-9A-Fa-f]{6}(?![0-9A-Za-z_])(?:[^#]|(?<=[0-9A-Za-z_&#])#|#(?![0-9A-Fa-f]{6}(?![0-9A-Za-z_])))*+){1}$)",
+      "action": "iTermSGRTrigger",
+      "parameter": "\\(hex_sgr(hex: matches[1]))",
+      "partial": false,
+      "disabled": false
+    },
+    {
+      "name": "Auto-swatches 3",
+      "regex": "(?<![0-9A-Za-z_&#])#([0-9A-Fa-f]{6})(?![0-9A-Za-z_])(?=(?:[^#]|(?<=[0-9A-Za-z_&#])#|#(?![0-9A-Fa-f]{6}(?![0-9A-Za-z_])))*+(?:(?<![0-9A-Za-z_&#])#[0-9A-Fa-f]{6}(?![0-9A-Za-z_])(?:[^#]|(?<=[0-9A-Za-z_&#])#|#(?![0-9A-Fa-f]{6}(?![0-9A-Za-z_])))*+){2}$)",
+      "action": "iTermSGRTrigger",
+      "parameter": "\\(hex_sgr(hex: matches[1]))",
+      "partial": false,
+      "disabled": false
+    },
+    {
+      "name": "Auto-swatches 4",
+      "regex": "(?<![0-9A-Za-z_&#])#([0-9A-Fa-f]{6})(?![0-9A-Za-z_])(?=(?:[^#]|(?<=[0-9A-Za-z_&#])#|#(?![0-9A-Fa-f]{6}(?![0-9A-Za-z_])))*+(?:(?<![0-9A-Za-z_&#])#[0-9A-Fa-f]{6}(?![0-9A-Za-z_])(?:[^#]|(?<=[0-9A-Za-z_&#])#|#(?![0-9A-Fa-f]{6}(?![0-9A-Za-z_])))*+){3}$)",
+      "action": "iTermSGRTrigger",
+      "parameter": "\\(hex_sgr(hex: matches[1]))",
+      "partial": false,
+      "disabled": false
+    },
+    {
+      "name": "Auto-swatches 5",
+      "regex": "(?<![0-9A-Za-z_&#])#([0-9A-Fa-f]{6})(?![0-9A-Za-z_])(?=(?:[^#]|(?<=[0-9A-Za-z_&#])#|#(?![0-9A-Fa-f]{6}(?![0-9A-Za-z_])))*+(?:(?<![0-9A-Za-z_&#])#[0-9A-Fa-f]{6}(?![0-9A-Za-z_])(?:[^#]|(?<=[0-9A-Za-z_&#])#|#(?![0-9A-Fa-f]{6}(?![0-9A-Za-z_])))*+){4}$)",
+      "action": "iTermSGRTrigger",
+      "parameter": "\\(hex_sgr(hex: matches[1]))",
+      "partial": false,
+      "disabled": false
+    },
+    {
+      "name": "Auto-swatches 6",
+      "regex": "(?<![0-9A-Za-z_&#])#([0-9A-Fa-f]{6})(?![0-9A-Za-z_])(?=(?:[^#]|(?<=[0-9A-Za-z_&#])#|#(?![0-9A-Fa-f]{6}(?![0-9A-Za-z_])))*+(?:(?<![0-9A-Za-z_&#])#[0-9A-Fa-f]{6}(?![0-9A-Za-z_])(?:[^#]|(?<=[0-9A-Za-z_&#])#|#(?![0-9A-Fa-f]{6}(?![0-9A-Za-z_])))*+){5}$)",
+      "action": "iTermSGRTrigger",
+      "parameter": "\\(hex_sgr(hex: matches[1]))",
+      "partial": false,
+      "disabled": false
+    },
+    {
+      "name": "Auto-swatches 7",
+      "regex": "(?<![0-9A-Za-z_&#])#([0-9A-Fa-f]{6})(?![0-9A-Za-z_])(?=(?:[^#]|(?<=[0-9A-Za-z_&#])#|#(?![0-9A-Fa-f]{6}(?![0-9A-Za-z_])))*+(?:(?<![0-9A-Za-z_&#])#[0-9A-Fa-f]{6}(?![0-9A-Za-z_])(?:[^#]|(?<=[0-9A-Za-z_&#])#|#(?![0-9A-Fa-f]{6}(?![0-9A-Za-z_])))*+){6}$)",
+      "action": "iTermSGRTrigger",
+      "parameter": "\\(hex_sgr(hex: matches[1]))",
+      "partial": false,
+      "disabled": false
+    },
+    {
+      "name": "Auto-swatches 8",
+      "regex": "(?<![0-9A-Za-z_&#])#([0-9A-Fa-f]{6})(?![0-9A-Za-z_])(?=(?:[^#]|(?<=[0-9A-Za-z_&#])#|#(?![0-9A-Fa-f]{6}(?![0-9A-Za-z_])))*+(?:(?<![0-9A-Za-z_&#])#[0-9A-Fa-f]{6}(?![0-9A-Za-z_])(?:[^#]|(?<=[0-9A-Za-z_&#])#|#(?![0-9A-Fa-f]{6}(?![0-9A-Za-z_])))*+){7}$)",
+      "action": "iTermSGRTrigger",
+      "parameter": "\\(hex_sgr(hex: matches[1]))",
+      "partial": false,
+      "disabled": false
+    }
+  ]
+}

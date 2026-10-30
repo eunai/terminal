@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# Seam 1: sync.sh (and the build tool behind it) against a temporary HOME on a copy of the repo.
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+# The SPRITE profile and presets as committed before the move to one folder per theme.
+# Move this pin only when SPRITE is changed on purpose.
+PRE_MOVE=20b6497
+
+test_sprite_build_matches_pre_move_profile_byte_for_byte() {
+  sandbox
+  git -C "$REAL_ROOT" cat-file -e "$PRE_MOVE" 2>/dev/null || { fail "commit $PRE_MOVE not in $REAL_ROOT"; return; }
+  "$ROOT/sync.sh" push >/dev/null || fail "push failed"
+  local f
+  for f in sprite.json SPRITE-Dark.itermcolors SPRITE-Light.itermcolors; do
+    git -C "$REAL_ROOT" show "$PRE_MOVE:iterm2/$f" >"$TMP_BASE/$f"
+  done
+  assert_same_file "$ROOT/themes/sprite/profile.json" "$TMP_BASE/sprite.json" "repo profile"
+  assert_same_file "$LIVE_DIR/sprite.json" "$TMP_BASE/sprite.json" "live profile keeps its name and bytes"
+  assert_same_file "$ROOT/themes/sprite/SPRITE-Dark.itermcolors" "$TMP_BASE/SPRITE-Dark.itermcolors" "dark preset"
+  assert_same_file "$ROOT/themes/sprite/SPRITE-Light.itermcolors" "$TMP_BASE/SPRITE-Light.itermcolors" "light preset"
+}
+
+test_build_leaves_committed_files_unchanged() {
+  sandbox
+  "$ROOT/sync.sh" push >/dev/null || fail "push failed"
+  for t in "$ROOT"/themes/*/; do "$ROOT/sync.sh" push "$(basename "$t")" >/dev/null || fail "push $t"; done
+  assert_eq "$(git -C "$ROOT" status --porcelain)" "" "build changed committed files"
+}
+
+test_push_without_theme_acts_on_sprite_only() {
+  sandbox
+  "$ROOT/sync.sh" push >/dev/null || fail "push failed"
+  assert_eq "$(ls "$LIVE_DIR")" "sprite.json" "live files after push"
+}
+
+test_status_without_theme_reports_every_theme_and_all_ok_after_push() {
+  sandbox; link_home
+  local t out
+  for t in "$ROOT"/themes/*/; do "$ROOT/sync.sh" push "$(basename "$t")" >/dev/null || fail "push $t"; done
+  out="$("$ROOT/sync.sh" status)"
+  for t in "$ROOT"/themes/*/; do
+    t="$(basename "$t")"
+    assert_contains "$out" "$(tr '[:lower:]' '[:upper:]' <<<"$t"):" "theme heading"
+    assert_contains "$out" "live $t.json matches" "live line for $t"
+  done
+  local bad; bad="$(grep -vE '^[a-zA-Z].*:$|^  ok ' <<<"$out")"
+  assert_eq "$bad" "" "non-ok status lines"
+}
+
+test_status_reports_broken_symlinks() {
+  sandbox
+  mkdir -p "$HOME/.config" && ln -s "$ROOT/starship/starship.toml" "$HOME/.config/starship.toml"
+  local out; out="$("$ROOT/sync.sh" status)"
+  assert_contains "$out" "BROKEN   $HOME/.config/starship.toml (expected symlink to $ROOT/themes/sprite/starship.toml" "stale starship link"
+  assert_contains "$out" "BROKEN   $HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py (expected symlink to $ROOT/auto-swatches/hex_sgr.py" "auto-swatches link"
+}
+
+test_palette_edit_shows_as_unpushed() {
+  sandbox
+  "$ROOT/sync.sh" push >/dev/null
+  json_edit "$ROOT/themes/sprite/palette.json" 'd["light"]["Ansi 1 Color"] = "#123456"'
+  local out; out="$("$ROOT/sync.sh" status sprite)"
+  assert_contains "$out" "DIFFERS  palette.json has unpushed edits -> ./sync.sh push sprite"
+}
+
+test_live_edit_asks_for_pull_and_push_refuses() {
+  sandbox
+  "$ROOT/sync.sh" push >/dev/null
+  json_edit "$LIVE_DIR/sprite.json" 'p["Blur Radius"] = 9'
+  local out; out="$("$ROOT/sync.sh" status sprite)"
+  assert_contains "$out" "DIFFERS  live sprite.json changed (edited in iTerm2 Settings?) -> ./sync.sh pull sprite"
+  "$ROOT/sync.sh" push sprite >/dev/null 2>&1
+  assert_status $? 1 "push over a Settings edit"
+  assert_eq "$(json_get "$LIVE_DIR/sprite.json" 'p["Blur Radius"]')" "9" "live edit kept"
+}
+
+test_pull_brings_back_a_settings_edit() {
+  sandbox
+  "$ROOT/sync.sh" push >/dev/null
+  json_edit "$LIVE_DIR/sprite.json" 'p["Blur Radius"] = 9; p["Background Color (Light)"]["Red Component"] = 0.0'
+  "$ROOT/sync.sh" pull >/dev/null || fail "pull failed"
+  assert_eq "$(json_get "$ROOT/themes/sprite/profile.json" 'p["Blur Radius"]')" "9" "repo profile"
+  assert_eq "$(json_get "$ROOT/themes/sprite/palette.json" 'd["light"]["Background Color"]')" "#00CFC2" "palette"
+}
+
+test_trigger_edit_in_one_theme_comes_back_and_reaches_every_theme() {
+  sandbox
+  local t
+  for t in "$ROOT"/themes/*/; do "$ROOT/sync.sh" push "$(basename "$t")" >/dev/null; done
+  json_edit "$LIVE_DIR/sprite.json" 'p["Triggers"][0]["disabled"] = True'
+  "$ROOT/sync.sh" pull sprite >/dev/null || fail "pull failed"
+  assert_eq "$(json_get "$ROOT/auto-swatches/triggers.json" 'd["Triggers"][0]["disabled"]')" "True" "shared source"
+  for t in "$ROOT"/themes/*/; do
+    t="$(basename "$t")"
+    "$ROOT/sync.sh" push "$t" >/dev/null || fail "push $t"
+    assert_eq "$(json_get "$LIVE_DIR/$t.json" 'p["Triggers"][0]["disabled"]')" "True" "$t live profile"
+  done
+}
+
+test_every_profile_holds_the_same_eight_triggers() {
+  sandbox
+  local t first=""
+  for t in "$ROOT"/themes/*/profile.json; do
+    local trig; trig="$(json_get "$t" 'json.dumps([p["Triggers"], p["Triggers Use Interpolated Strings"], p["Enable Triggers in Interactive Apps"]])')"
+    assert_eq "$(json_get "$t" 'len(p["Triggers"])')" "8" "$t trigger count"
+    assert_eq "$(json_get "$t" '" ".join(x["name"] for x in p["Triggers"])')" "Auto-swatches 1 Auto-swatches 2 Auto-swatches 3 Auto-swatches 4 Auto-swatches 5 Auto-swatches 6 Auto-swatches 7 Auto-swatches 8" "$t trigger names"
+    [[ -z "$first" ]] && first="$trig"
+    assert_eq "$trig" "$first" "$t triggers"
+  done
+}
+
+test_unknown_theme_fails_with_usage_listing_themes() {
+  sandbox
+  local out rc
+  out="$("$ROOT/sync.sh" push nerd 2>&1)"; rc=$?
+  [[ $rc -ne 0 ]] || fail "exit status 0"
+  assert_contains "$out" "usage:"
+  assert_contains "$out" "themes: $(cd "$ROOT/themes" && ls | tr '\n' ' ' | sed 's/ $//')"
+  assert_eq "$(ls "$LIVE_DIR" 2>/dev/null)" "" "nothing written"
+}
+
+run_tests

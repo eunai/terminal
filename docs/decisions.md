@@ -72,3 +72,14 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 ## 2026-10-29: Auto-swatches run in full-screen apps
 
 - Turned `Enable Triggers in Interactive Apps` on. Claude Code 2.1.314 draws on the alternate screen, so with the setting off the triggers never ran there; that reverses the "Claude Code draws inline" assumption above. Cost: triggers now also run in vim, less and Codex, where a redraw can wipe a swatch. `hexswatch` stays the reliable route.
+
+## 2026-10-30: One folder per theme
+
+- The repo becomes "MGS2 terminal themes": each theme lives in `themes/<theme>/` (lower-case name) with its iTerm2 profile (`profile.json`), palette, generated presets, Starship config, design doc and reference images. Shared material (shell startup, auto-swatches, tools, decisions, research, references, agent docs, glossary) stays outside. Rejected: NODE's files beside SPRITE's in `iterm2/` and `starship/` with a theme argument (a theme's files scattered over four folders), and copied tools per theme (fixes would drift).
+- The theme name is the tool interface: `sync.sh <status|pull|push> [theme]`, `build-iterm.py <cmd> THEME`, `contrast.py [theme]`. Themes are found from the folders. With no theme, `push`, `pull` and `contrast.py` act on `sprite`, so old habits keep working, and `status` reports every theme.
+- Each theme's live Dynamic Profile is `<theme>.json`, so SPRITE's `sprite.json` keeps its name and iTerm2 sees no change. Last-sync records stay untracked, `.git/<theme>-last-sync.json`.
+- The eight Auto-swatches triggers and their two companion keys live once, in `auto-swatches/triggers.json` beside `hex_sgr.py`; the build writes them into every theme's profile and `pull` writes Settings edits back. Turning auto-swatches on or off is one edit plus a push of each theme.
+- The move left SPRITE's generated profile and presets byte-identical; `tests/sync.test.sh` checks that against the pre-move commit.
+- First test suite, `tests/run.sh`: Bash 5, Python 3 standard library and `starship` only, on a temporary copy of the repo with a temporary `HOME`.
+- `install.sh` replaces its own stale links into this folder instead of backing them up as `*.pre-terminal`.
+- On a dark background `contrast.py` grades ANSI 7 and 15 as text (4.5), since there they are light text colors, not surfaces.

@@ -9,16 +9,19 @@ Single-context. This repo keeps decisions in one dated log, `docs/decisions.md`,
 ```
 /
 ├── GLOSSARY.md
-└── docs/
-    ├── decisions.md      ← dated decision log, newest last
-    └── design.md         ← color roles, font, prompt layout, contrast targets
+├── docs/
+│   └── decisions.md      ← dated decision log, newest last
+└── themes/
+    └── <theme>/
+        └── design.md     ← that theme's color roles, font, prompt layout
+                            (themes/sprite/design.md also holds the shared contrast targets)
 ```
 
 ## Before exploring, read these
 
 - **`GLOSSARY.md`** at the repo root.
 - **`docs/decisions.md`**: read the entries that touch the area you're about to work in.
-- **`docs/design.md`**: before changing a color's role, the font, the prompt layout, or a contrast target.
+- **`themes/<theme>/design.md`**: before changing that theme's color roles, font or prompt layout; `themes/sprite/design.md` before changing a contrast target.
 
 If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront.
 
