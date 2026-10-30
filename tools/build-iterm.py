@@ -2,10 +2,12 @@
 """Convert a theme's colors between themes/<theme>/palette.json (hex) and themes/<theme>/profile.json
 (iTerm2 floats), and write the shared Auto-swatches triggers into the profile.
 
-  build-iterm.py build THEME                 palette.json + auto-swatches/triggers.json -> profile.json + presets
-  build-iterm.py extract THEME [out]         profile.json colors -> palette.json (or out)
+  build-iterm.py build [THEME]               palette.json + auto-swatches/triggers.json -> profile.json + presets
+  build-iterm.py extract [THEME [out]]       profile.json colors -> palette.json (or out)
   build-iterm.py extract-triggers THEME [out]  profile.json triggers -> auto-swatches/triggers.json (or out)
   build-iterm.py same A B                    exit 0 if two JSON files hold the same data
+
+THEME defaults to sprite.
 
 A palette is either two palettes keyed by macOS mode ({"light": {...}, "dark": {...}}, as SPRITE's
 Light and Dimmed palettes) or one palette shown in both modes ({"palette": {...}}, as the NODE palette).
@@ -130,10 +132,10 @@ def same(a, b):
 if __name__ == "__main__":
     args = sys.argv[1:]
     cmd = args[0] if args else ""
-    if cmd == "build" and len(args) == 2:
-        build(args[1])
-    elif cmd == "extract" and len(args) in (2, 3):
-        extract(*args[1:])
+    if cmd == "build" and len(args) in (1, 2):
+        build(*args[1:] or ["sprite"])
+    elif cmd == "extract" and len(args) in (1, 2, 3):
+        extract(*args[1:] or ["sprite"])
     elif cmd == "extract-triggers" and len(args) in (2, 3):
         extract_triggers(*args[1:])
     elif cmd == "same" and len(args) == 3:

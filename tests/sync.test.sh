@@ -27,6 +27,13 @@ test_build_leaves_committed_files_unchanged() {
   assert_eq "$(git -C "$ROOT" status --porcelain)" "" "build changed committed files"
 }
 
+test_build_tool_without_theme_acts_on_sprite() {
+  sandbox
+  python3 -I "$ROOT/tools/build-iterm.py" build >/dev/null || fail "build without theme failed"
+  python3 -I "$ROOT/tools/build-iterm.py" extract >/dev/null || fail "extract without theme failed"
+  assert_eq "$(git -C "$ROOT" status --porcelain)" "" "build and extract without theme changed committed files"
+}
+
 test_push_without_theme_acts_on_sprite_only() {
   sandbox
   "$ROOT/sync.sh" push >/dev/null || fail "push failed"
