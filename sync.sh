@@ -33,22 +33,17 @@ use_theme() {
 
 same_json() { python3 -I "$TOOL" same "$1" "$2"; }
 
-# True when the source file holds no edits beyond what the theme's profile.json already has.
-palette_clean() {
+# True when a source file holds no edits beyond what the theme's profile.json already has.
+#   source_clean <build-iterm.py extract command> <source file>
+source_clean() {
   local tmp rc=0; tmp="$(mktemp)"
-  python3 -I "$TOOL" extract "$THEME" "$tmp" >/dev/null
-  same_json "$tmp" "$PALETTE" || rc=1
+  python3 -I "$TOOL" "$1" "$THEME" "$tmp" >/dev/null
+  same_json "$tmp" "$2" || rc=1
   rm "$tmp"
   return $rc
 }
-triggers_clean() {
-  [[ -f "$TRIGGERS" ]] || return 0
-  local tmp rc=0; tmp="$(mktemp)"
-  python3 -I "$TOOL" extract-triggers "$THEME" "$tmp" >/dev/null
-  same_json "$tmp" "$TRIGGERS" || rc=1
-  rm "$tmp"
-  return $rc
-}
+palette_clean() { source_clean extract "$PALETTE"; }
+triggers_clean() { [[ ! -f "$TRIGGERS" ]] || source_clean extract-triggers "$TRIGGERS"; }
 
 # True when iTerm2 has not touched the live profile since the last push or pull,
 # so any difference from the repo file is an unpushed repo edit. Before the first
