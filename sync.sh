@@ -98,6 +98,13 @@ status() {
   check_link "$HOME/.bashrc" "$ROOT/bash/bashrc"
   check_link "$HOME/.config/starship.toml" "$ROOT/themes/sprite/starship.toml"
   check_link "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py" "$ROOT/auto-swatches/hex_sgr.py"
+
+  echo "git hooks:"
+  if [[ "$(git -C "$ROOT" config core.hooksPath 2>/dev/null)" == githooks ]]; then
+    echo "  ok       core.hooksPath -> githooks"
+  else
+    echo "  MISSING  core.hooksPath is not githooks (run ./install.sh)"
+  fi
   local t
   if [[ $# -gt 0 ]]; then
     status_theme "$1"
