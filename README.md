@@ -26,7 +26,7 @@ docs/                design.md (why it looks this way), decisions.md (what was c
 | Change a color | edit `iterm2/palette.json`, run `./sync.sh push`, then `python3 tools/contrast.py` |
 | Change the prompt | edit `starship/starship.toml`; press Enter to see it |
 | See the colors behind hex codes | `hexswatch iterm2/palette.json`, or pipe any output: `cmd \| hexswatch` |
-| See hex code colors without piping (first code per line) | Settings › Profiles › SPRITE › Advanced › Triggers: turn on `Auto-swatches`, then `./sync.sh pull`; needs Scripts › Manage › Install Python Runtime |
+| See hex code colors without piping (up to 8 per line) | on by default; to switch off, set `"disabled": true` on the eight `Auto-swatches` triggers in `iterm2/sprite.json`, then `./sync.sh push`; needs Scripts › Manage › Install Python Runtime |
 | Switch light/dark | change macOS appearance; the theme follows |
 | Set up a new Mac | clone or copy this folder to `~/.terminal`, run `./install.sh`, reboot |
 

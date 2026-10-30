@@ -77,7 +77,7 @@ if [[ -x "$HOME/Library/Application Support/iTerm2/uv/bin/uv" ]]; then
   echo "    ok"
 else
   echo "    install it in iTerm2: Scripts > Manage > Install Python Runtime, then restart iTerm2"
-  echo "    until then, set the Auto-swatches trigger to \"disabled\": true in iterm2/sprite.json and push"
+  echo "    until then, set the eight Auto-swatches triggers to \"disabled\": true in iterm2/sprite.json and push"
 fi
 
 step "Done. Check with: ./sync.sh status && python3 tools/contrast.py"

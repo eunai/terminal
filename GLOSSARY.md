@@ -59,5 +59,5 @@ Swatches you get by piping output through `hexswatch`; every hex code on every l
 _Avoid_: hexswatch filter
 
 **Auto-swatches**:
-Swatches iTerm2 adds to normal shell output and Claude Code without piping, limited to the first hex code on each line. Off by default.
+Swatches iTerm2 adds to normal shell output and Claude Code without piping, covering up to the last eight hex codes on each line.
 _Avoid_: hex trigger, SGR trigger, auto-tint

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Auto-swatches: the profile's Change Style trigger calls hex_sgr(hex: matches[1])
+# Auto-swatches: each of the profile's eight Change Style triggers calls hex_sgr(hex: matches[1])
 # for each hex code and applies the SGR it returns. Same colors as hexswatch in bash/bashrc.
 # Runs from iTerm2's Scripts/AutoLaunch folder (install.sh links it there).
 import iterm2

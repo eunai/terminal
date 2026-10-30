@@ -63,3 +63,8 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 - Committed with the trigger on once it works on this Mac, so `sync.sh status` stays meaningful; new Macs install the runtime first or turn it off.
 - `CONTEXT.md` merged into `GLOSSARY.md` (one glossary; the person's naming choice).
 - `sync.sh` remembers the live profile as of the last push or pull (`.git/sprite-last-sync.json`, untracked). A repo edit to `sprite.json` now reads as "unpushed edits -> push" and pushes; only an iTerm2-side change blocks push. Before, any direct `sprite.json` edit blocked push.
+
+## 2026-10-29: Auto-swatches cover every hex code (up to 8)
+
+- Replaced the single first-match trigger with eight Change Style triggers, one per position counted from the end of the line, because Change Style fires only once per line per trigger. Lines with more than eight hex codes get swatches on the last eight. Rejected: counting from the start (seconds per line on `##`-heavy Markdown), a ninth first-match trigger (extra call on most lines).
+- Turning auto-swatches on or off is now done in `sprite.json` plus `./sync.sh push` rather than toggling eight triggers in Settings.
