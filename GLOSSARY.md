@@ -1,18 +1,35 @@
-# SPRITE terminal environment
+# MGS2 terminal themes
 
-A personal terminal setup (Bash 5, Starship, iTerm2) themed after Otacon's "SPRITE Ver.2.21" photo viewer in *Metal Gear Solid 2*.
+A personal terminal setup (Bash 5, Starship, iTerm2) with themes taken from screens in *Metal Gear Solid 2*.
 
 ## Language
+
+### Themes
+
+**Theme**:
+A named look (iTerm2 profile, palette, prompt) taken from one *Metal Gear Solid 2* screen. Each theme is its own profile; the person picks one per window.
+_Avoid_: skin, color scheme, preset
+
+**SPRITE**:
+The theme taken from Otacon's photo viewer ("SPRITE Ver.2.21"). The default profile.
+
+**NODE**:
+The theme taken from the Name Entry screen Raiden fills in at a Node ("Not 'Nerd' — Node").
+_Avoid_: Nerd, login theme
 
 ### Palettes
 
 **Light palette**:
-The master set of terminal colors, shown when macOS is in Light mode. Every other palette is derived from it.
+SPRITE's master set of terminal colors, shown when macOS is in Light mode. SPRITE's Dimmed palette is derived from it.
 _Avoid_: light theme, default colors
 
 **Dimmed palette**:
-The Light palette at reduced brightness, shown when macOS is in Dark mode. Still a light-background palette.
+SPRITE's Light palette at reduced brightness, shown when macOS is in Dark mode. Still a light-background palette.
 _Avoid_: dark theme, dark palette, night mode
+
+**NODE palette**:
+NODE's single dark-background palette, shown in both macOS modes.
+_Avoid_: dark palette, Dimmed palette
 
 **Surface color**:
 A palette color that fills an area rather than drawing text: background, selection, tab color, cursor guide, ANSI 7 and 15.
@@ -43,6 +60,14 @@ The per-profile color iTerm2 paints on a session's tab in the tab bar.
 **Panel**:
 A block of the Starship prompt with its own fixed background color, such as the SPRITE tag, the directory, or git status.
 _Avoid_: segment, pill, powerline
+
+**Label**:
+A NODE prompt element drawn on the terminal background: a spaced capital name, a colon, and a value (`DIR : …/lockpaw`). NODE uses labels where SPRITE uses panels.
+_Avoid_: field, tag
+
+**Failure line**:
+The prompt line shown only after a failed command: a character quote and the exit code. Otacon in SPRITE, the Colonel in NODE.
+_Avoid_: error line, Otacon line
 
 ### Hex colors
 
