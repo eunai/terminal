@@ -34,3 +34,9 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 - Dark mode is now the light theme at 90% brightness (background `#B5BAAF`, RGB × 0.90), because the person preferred the light look. Replaces the charcoal `#464B46` dark palette (in git history).
 - ANSI colors darkened to keep the light-mode targets (normal 5.5, bright 4.5, dim 3). Rejected: reusing light's colors as-is (below AA), darkening only to 4.5 (normal and bright blur together).
 - Surfaces (selection, tab, cursor guide, ANSI 7/15) scaled × 0.90 too. Rejected: keeping light's surfaces (selection stands out less).
+
+## 2026-10-29: Repo scope and hex swatches
+
+- The repo holds instructions and tooling for editing the terminal experience in iTerm2; `AGENTS.md` leads with that.
+- Hex colors are previewed by `hexswatch`, a bash pipe filter that paints each `#RRGGBB` in its own color (24-bit SGR). Rejected: a Change Style trigger plus Python RPC (only tints the first code per line, untested) and Highlight Text triggers (fixed colors only). See `docs/research/20261029_1855-iterm2-hex-color-preview/`.
+- Commit messages carry no AI attribution or trailers.

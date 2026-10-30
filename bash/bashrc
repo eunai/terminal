@@ -14,3 +14,16 @@ eval "$(starship init bash)"
 
 # Load after the prompt so iTerm2 wraps Starship's PROMPT_COMMAND
 test -e "${HOME}/.iterm2_shell_integration.bash" && source "${HOME}/.iterm2_shell_integration.bash"
+
+# hexswatch: tint each #RRGGBB with its own color (24-bit SGR); #RGB is left alone.
+# Usage: hexswatch file...   |   cmd | hexswatch
+hexswatch() {
+  perl -pe '
+    BEGIN { $| = 1 }  # unbuffered, so `tail -f | hexswatch` streams
+    s{(?<![0-9A-Za-z_&#])#([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})(?![0-9A-Za-z_])}{
+      my ($r, $g, $b) = map { hex } ($1, $2, $3);
+      my $fg = (0.299*$r + 0.587*$g + 0.114*$b) > 140 ? "38;2;0;0;0" : "38;2;255;255;255";
+      "\e[48;2;$r;$g;${b};${fg}m#$1$2$3\e[39;49m"
+    }ge
+  ' "$@"
+}
