@@ -66,7 +66,7 @@ fi
 step "iTerm2 profile and global settings"
 "$ROOT/sync.sh" push
 defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "$SPRITE_GUID"
-defaults write com.googlecode.iterm2 TabStyleWithAutomaticOption -int 5   # Minimal theme
+defaults write com.googlecode.iterm2 TabStyleWithAutomaticOption -int 4   # Automatic theme: chrome follows macOS appearance
 defaults write com.googlecode.iterm2 TerminalMargin -int 14
 defaults write com.googlecode.iterm2 TerminalVMargin -int 10
 echo "    done; quit and reopen iTerm2 to apply theme and margins"

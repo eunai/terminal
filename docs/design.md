@@ -8,7 +8,7 @@ What the screen gives the theme:
 
 | Screen element | Look | Theme role |
 |---|---|---|
-| Outer frame | pale gray-green | background (light mode; dark mode is the same at 90% brightness) |
+| Outer frame | pale gray-green | background (Light palette; the Dimmed palette is the same at 80% brightness) |
 | Panels and frame | sage `#8C9585` | tab color, selection, prompt directory and clock blocks |
 | Sidebar ("SPRITE Ver.2.21") | black, white spaced capitals | prompt `SPRITE` tag |
 | Outlines | thin dark olive | light-mode text, text on sage |
@@ -20,13 +20,25 @@ The overall mood is a muted early-2000s PS2 UI: every hue is desaturated toward 
 
 Values live in `../iterm2/palette.json`; ratios come from `../tools/contrast.py`. This section holds the reasons, which neither file can show.
 
-- **Light is the master palette.** Background `#C9CFC2` is the pale outer frame, with dark olive `#1E211D` text (about 10:1).
-- **Dark mode is light at 90% brightness**, not a dark theme. Its background and surface colors (selection, tab, cursor guide, ANSI 7 and 15) are the light values × 0.90 in RGB. Text keeps the light colors. Each ANSI color is darkened, hue kept, just enough to hold the same target it has in light mode. Selected text moves to `#0B0C0B` to stay above 4.5 on the darker selection. To change the look, edit `light` first, then re-derive `dark` by this rule.
+Terms (Light palette, Dimmed palette, Surface color, Dim text) are defined in `../CONTEXT.md`. In `palette.json` the Light palette is `light` and the Dimmed palette is `dark`, because iTerm2 keys them by macOS mode.
+
+- **The Light palette is the master.** Background `#C9CFC2` is the pale outer frame, with dark olive `#1E211D` text (about 10:1). Normal ANSI colors sit at about 5.5:1 and bright ones at 4.5:1, so the two stay distinguishable.
+- **The Dimmed palette is the Light palette at 80% brightness**, not a dark theme. Derive it from `light` this way:
+  - Background, cursor guide, badge, ANSI 7 and 15: light × 0.80 in RGB.
+  - Selection: light × 0.85, with `#0B0C0B` selected text; at 0.80 selected text would fall below 4.5.
+  - Text, bold, cursor: unchanged from light.
+  - Normal ANSI: darken, hue kept, until 4.5:1.
+  - Bright ANSI: add 0.15 HLS saturation, then darken until 4.5:1. At 80% there is no room for a contrast step between normal and bright, so brights differ by vividness instead.
+  - Dim text: darken until 3:1.
+  - Tab color: the old charcoal `#464B46`, so the tab matches the dark chrome.
 - **ANSI hues** stay muted, desaturated toward gray-green, with red still reading as red.
-- **Normal and bright** ANSI colors sit at about 5.5:1 and 4.5:1, so the two stay distinguishable.
 - **Bright black** (ANSI 8) is dim text: comments, autosuggestions, agent hints. It stays at 3:1 on purpose, so it reads as secondary.
 - **ANSI 0, 7, 15** are background-ish by convention and have no contrast target.
 - **Pair with a light Claude Code theme** in both macOS modes; both backgrounds are light.
+
+## Chrome
+
+The window theme is **Automatic**: the title bar, tab bar, and toolbelt use macOS's own colors, dark gray in Dark mode and light in Light mode. The toolbelt has no color setting of its own. Under the Minimal theme all chrome copies the terminal background instead, which made it light in both modes; that is why Minimal was dropped. The tab color is the one chrome color the profile controls.
 
 ## Contrast targets
 
@@ -67,4 +79,4 @@ I'm sorry -- you need to take another one. [1]
 
 ## iTerm2 global settings
 
-Set by `install.sh`, apply to every profile: Minimal theme (`TabStyleWithAutomaticOption = 5`), margins 14 px sides and 10 px top and bottom, SPRITE as default profile. The profile inherits from this Mac's original profile through `Dynamic Profile Parent GUID`; on another Mac iTerm2 falls back to its own default for anything SPRITE leaves unset.
+Set by `install.sh`, apply to every profile: Automatic theme (`TabStyleWithAutomaticOption = 4`; see Chrome above), margins 14 px sides and 10 px top and bottom, SPRITE as default profile. The profile inherits from this Mac's original profile through `Dynamic Profile Parent GUID`; on another Mac iTerm2 falls back to its own default for anything SPRITE leaves unset.

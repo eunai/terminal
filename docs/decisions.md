@@ -35,6 +35,14 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 - ANSI colors darkened to keep the light-mode targets (normal 5.5, bright 4.5, dim 3). Rejected: reusing light's colors as-is (below AA), darkening only to 4.5 (normal and bright blur together).
 - Surfaces (selection, tab, cursor guide, ANSI 7/15) scaled × 0.90 too. Rejected: keeping light's surfaces (selection stands out less).
 
+## 2026-10-29: Dimmed palette at 80%, Automatic chrome
+
+- Dimmed palette lowered to 80% brightness (`#A1A69B`). Rejected: 85% and 75%.
+- ANSI colors held at 4.5:1 for both normal and bright, with brights more saturated. Rejected: keeping light's 5.5 target for normals (they turned near-black and hard to tell from text), and reusing light's colors (below AA).
+- Selection kept at 85% so selected text stays above 4.5.
+- Window theme changed from Minimal to Automatic so the toolbelt and tab bar are dark in Dark mode. iTerm2 offers no toolbelt color setting, and Minimal copies the terminal background into all chrome. Cost: Minimal's merged title bar. Dimmed tab color set to the old charcoal `#464B46`.
+- Glossary started in `CONTEXT.md`.
+
 ## 2026-10-29: Repo scope and hex swatches
 
 - The repo holds instructions and tooling for editing the terminal experience in iTerm2; `AGENTS.md` leads with that.
