@@ -10,6 +10,14 @@ esac
 
 [[ -r "/opt/homebrew/etc/profile.d/bash_completion.sh" ]] && . "/opt/homebrew/etc/profile.d/bash_completion.sh"
 
+# Prompt per theme, chosen once per shell from the iTerm2 profile name: NODE gets its own
+# Starship config; anything else (SPRITE, unset) uses ~/.config/starship.toml, SPRITE's.
+if [[ "${ITERM_PROFILE:-}" == NODE ]]; then
+  export STARSHIP_CONFIG="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)/themes/node/starship.toml"
+else
+  unset STARSHIP_CONFIG
+fi
+
 eval "$(starship init bash)"
 
 # Load after the prompt so iTerm2 wraps Starship's PROMPT_COMMAND

@@ -72,3 +72,24 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 ## 2026-10-29: Auto-swatches run in full-screen apps
 
 - Turned `Enable Triggers in Interactive Apps` on. Claude Code 2.1.314 draws on the alternate screen, so with the setting off the triggers never ran there; that reverses the "Claude Code draws inline" assumption above. Cost: triggers now also run in vim, less and Codex, where a redraw can wipe a swatch. `hexswatch` stays the reliable route.
+
+## 2026-10-30: One folder per theme
+
+- The repo becomes "MGS2 terminal themes": each theme lives in `themes/<theme>/` (lower-case name) with its iTerm2 profile (`profile.json`), palette, generated presets, Starship config, design doc and reference images. Shared material (shell startup, auto-swatches, tools, decisions, research, references, agent docs, glossary) stays outside. Rejected: NODE's files beside SPRITE's in `iterm2/` and `starship/` with a theme argument (a theme's files scattered over four folders), and copied tools per theme (fixes would drift).
+- The theme name is the tool interface: `sync.sh <status|pull|push> [theme]`, `build-iterm.py <cmd> THEME`, `contrast.py [theme]`. Themes are found from the folders. With no theme, `push`, `pull` and `contrast.py` act on `sprite`, so old habits keep working, and `status` reports every theme.
+- Each theme's live Dynamic Profile is `<theme>.json`, so SPRITE's `sprite.json` keeps its name and iTerm2 sees no change. Last-sync records stay untracked, `.git/<theme>-last-sync.json`.
+- The eight Auto-swatches triggers and their two companion keys live once, in `auto-swatches/triggers.json` beside `hex_sgr.py`; the build writes them into every theme's profile and `pull` writes Settings edits back. Turning auto-swatches on or off is one edit plus a push of each theme.
+- The move left SPRITE's generated profile and presets byte-identical; `tests/sync.test.sh` checks that against the pre-move commit.
+- First test suite, `tests/run.sh`: Bash 5, Python 3 standard library and `starship` only, on a temporary copy of the repo with a temporary `HOME`.
+- `install.sh` replaces its own stale links into this folder instead of backing them up as `*.pre-terminal`.
+- On a dark background `contrast.py` grades ANSI 7 and 15 as text (4.5), since there they are light text colors, not surfaces.
+
+## 2026-10-30: NODE theme
+
+- NODE, from the MGS2 Name Entry screen, is a second iTerm2 profile beside SPRITE with its own fixed GUID (`986EFFD6-46A2-4E2A-A4B8-7548F4127980`, recorded in `install.sh`) and live file `node.json`. SPRITE stays the default; the person picks NODE per window. Rejected: replacing SPRITE's Dimmed palette with NODE's colors (the Dimmed palette is a deliberate light look, and NODE is a different screen).
+- One NODE palette for both macOS modes, written to the ` (Light)`, ` (Dark)` and unsuffixed keys. Rejected: a light NODE variant (out of scope).
+- The screen's red is used only as ANSI red and bright red, the one saturated color; every other hue is muted toward gray-green, so failures are what glows.
+- The prompt uses labels (`DIR : …`) on the terminal background in ANSI names, not panels, because the screen draws its form as labels on one surface. Language-version modules left out.
+- The prompt is chosen in `bash/bashrc` from `ITERM_PROFILE` (`NODE` → NODE's config through `STARSHIP_CONFIG`; anything else → SPRITE's `~/.config/starship.toml`), once per shell. Rejected: switching mid-session when the profile changes.
+- Failure line quotes the Colonel: `Not 'Nerd' -- Node. [<status>]`.
+- Hex values sampled from the Name Entry screenshot (labels, selected row, input green) and the wallpaper (glowing red, brighter than Name Entry's), then tuned with `contrast.py node`; reasons in `themes/node/design.md`.

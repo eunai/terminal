@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Bootstrap the SPRITE shell environment on a Mac. Safe to re-run: each step checks first.
+# Bootstrap the MGS2 terminal themes and shell environment on a Mac. Safe to re-run: each step checks first.
 # Steps that need sudo are printed before they run.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BASH5=/opt/homebrew/bin/bash
-SPRITE_GUID=5B21D0C0-0221-4A11-9E00-07AC0D000221
+SPRITE_GUID=5B21D0C0-0221-4A11-9E00-07AC0D000221   # default profile
+NODE_GUID=986EFFD6-46A2-4E2A-A4B8-7548F4127980     # themes/node/profile.json; picked per window
 LAUNCHD_PATH=/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 
 step() { printf '\n==> %s\n' "$*"; }
@@ -25,7 +26,9 @@ link() {
   if [[ -L "$link" && "$(readlink "$link")" == "$target" ]]; then
     echo "    ok $link"; return
   fi
-  if [[ -e "$link" || -L "$link" ]]; then
+  if [[ -L "$link" && "$(readlink "$link")" == "$ROOT/"* ]]; then
+    rm "$link"   # an old link into this folder (moved file): repair it, no backup needed
+  elif [[ -e "$link" || -L "$link" ]]; then
     mv "$link" "$link.pre-terminal"
     echo "    moved old $link to $link.pre-terminal"
   fi
@@ -35,8 +38,8 @@ link() {
 }
 link "$ROOT/bash/bash_profile" "$HOME/.bash_profile"
 link "$ROOT/bash/bashrc" "$HOME/.bashrc"
-link "$ROOT/starship/starship.toml" "$HOME/.config/starship.toml"
-link "$ROOT/iterm2/scripts/hex_sgr.py" "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py"
+link "$ROOT/themes/sprite/starship.toml" "$HOME/.config/starship.toml"   # SPRITE prompt; bash/bashrc picks other themes' configs
+link "$ROOT/auto-swatches/hex_sgr.py" "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py"
 
 step "iTerm2 shell integration for bash"
 if [[ -f "$HOME/.iterm2_shell_integration.bash" ]]; then
@@ -64,8 +67,10 @@ else
   sudo_run launchctl config user path "$LAUNCHD_PATH"
 fi
 
-step "iTerm2 profile and global settings"
-"$ROOT/sync.sh" push
+step "iTerm2 profiles and global settings"
+for theme in "$ROOT"/themes/*/; do
+  "$ROOT/sync.sh" push "$(basename "$theme")"
+done
 defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "$SPRITE_GUID"
 defaults write com.googlecode.iterm2 TabStyleWithAutomaticOption -int 4   # Automatic theme: chrome follows macOS appearance
 defaults write com.googlecode.iterm2 TerminalMargin -int 14
@@ -77,7 +82,7 @@ if [[ -x "$HOME/Library/Application Support/iTerm2/uv/bin/uv" ]]; then
   echo "    ok"
 else
   echo "    install it in iTerm2: Scripts > Manage > Install Python Runtime, then restart iTerm2"
-  echo "    until then, set the eight Auto-swatches triggers to \"disabled\": true in iterm2/sprite.json and push"
+  echo "    until then, set the eight Auto-swatches triggers to \"disabled\": true in auto-swatches/triggers.json and push each theme"
 fi
 
-step "Done. Check with: ./sync.sh status && python3 tools/contrast.py"
+step "Done. Check with: ./sync.sh status, then python3 tools/contrast.py THEME for each theme"

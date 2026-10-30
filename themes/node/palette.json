@@ -1,0 +1,32 @@
+{
+  "_note": "The NODE palette: one set of colors, written to the (Light), (Dark) and unsuffixed keys so iTerm2 shows it in both macOS modes. Edit hex values here, then run ./sync.sh push node. Keys are iTerm2 color names.",
+  "palette": {
+    "Ansi 0 Color": "#0A0D0B",
+    "Ansi 1 Color": "#F23F4C",
+    "Ansi 2 Color": "#6FAE84",
+    "Ansi 3 Color": "#ABA67C",
+    "Ansi 4 Color": "#7F9CB0",
+    "Ansi 5 Color": "#A88FA4",
+    "Ansi 6 Color": "#78A8A2",
+    "Ansi 7 Color": "#AEBAAF",
+    "Ansi 8 Color": "#5F6B62",
+    "Ansi 9 Color": "#FF5A66",
+    "Ansi 10 Color": "#8CC59E",
+    "Ansi 11 Color": "#C3BE95",
+    "Ansi 12 Color": "#9AB5C8",
+    "Ansi 13 Color": "#C0A8BC",
+    "Ansi 14 Color": "#93C0BA",
+    "Ansi 15 Color": "#DDE6DF",
+    "Background Color": "#141A16",
+    "Badge Color": "#3A463D",
+    "Bold Color": "#DDE6DF",
+    "Cursor Color": "#5FB27D",
+    "Cursor Guide Color": "#1E2620",
+    "Cursor Text Color": "#141A16",
+    "Foreground Color": "#AEBAAF",
+    "Link Color": "#86A3B5",
+    "Selected Text Color": "#DDE6DF",
+    "Selection Color": "#33443A",
+    "Tab Color": "#2C332E"
+  }
+}

@@ -1,23 +1,25 @@
-# ~/.terminal: SPRITE terminal environment
+# ~/.terminal: MGS2 terminal themes
 
-Instructions and tooling for editing the terminal experience in iTerm2: the **SPRITE** theme (iTerm2 and Starship styled after the MGS2 Otacon photo viewer, "SPRITE Ver.2.21") and the Bash 5 shell setup behind it. This folder is the **source of truth**: `~/.bashrc`, `~/.bash_profile` and `~/.config/starship.toml` are symlinks into it. The one exception is the iTerm2 profile, which iTerm2 must own as a real file; `sync.sh` keeps that file and `iterm2/sprite.json` in step.
+Instructions and tooling for editing the terminal experience in iTerm2: **themes** taken from screens in *Metal Gear Solid 2* (SPRITE, the default, styled after Otacon's photo viewer "SPRITE Ver.2.21"; NODE, after the Name Entry screen) and the Bash 5 shell setup behind them. This folder is the **source of truth**: `~/.bashrc`, `~/.bash_profile` and `~/.config/starship.toml` (SPRITE's prompt) are symlinks into it. The one exception is each theme's iTerm2 profile, which iTerm2 must own as a real file; `sync.sh` keeps that file and the theme's `profile.json` in step.
 
-Every change ends the same way: `./sync.sh status` prints only `ok` lines, `python3 tools/contrast.py` prints only `ok` grades, and the change is committed.
+Each theme is one folder, `themes/<theme>/` (theme names are lower case: `sprite`, `node`): `profile.json` (the iTerm2 profile), `palette.json` (its colors as hex), the generated `.itermcolors` presets, `starship.toml`, `design.md` and reference images. Every tool takes the theme name; with none, `push`, `pull` and `contrast.py` act on `sprite`, and `./sync.sh status` reports every theme. Shared material stays outside `themes/`: `bash/`, `auto-swatches/`, `tools/`, `docs/`, `GLOSSARY.md`.
+
+Every change ends the same way: `tests/run.sh` passes, `./sync.sh status` prints only `ok` lines, `python3 tools/contrast.py <theme>` prints only `ok` grades for every theme, and the change is committed.
 
 ## Change a color
 
-1. Run `./sync.sh status`. If the profile line says `DIFFERS`, run `./sync.sh pull` to capture edits made in iTerm2's Settings window.
-2. Edit the hex value in `iterm2/palette.json`, under `light` first; then re-derive the same key under `dark` (the Dimmed palette) by the rule in `docs/design.md`. Keys are iTerm2 color names.
-3. Run `./sync.sh push`. iTerm2 reloads the profile by itself.
-4. Run `python3 tools/contrast.py`. Done when every graded line reads `ok`; adjust lightness (keep the hue) until it does.
+1. Run `./sync.sh status`. If a theme's live line says `DIFFERS ... -> ./sync.sh pull <theme>`, run that to capture edits made in iTerm2's Settings window.
+2. Edit the hex value in `themes/<theme>/palette.json`. Keys are iTerm2 color names. For SPRITE, edit under `light` first; then re-derive the same key under `dark` (the Dimmed palette) by the rule in `themes/sprite/design.md`. NODE has one palette, `palette`, shown in both macOS modes.
+3. Run `./sync.sh push <theme>`. iTerm2 reloads the profile by itself.
+4. Run `python3 tools/contrast.py <theme>`. Done when every graded line reads `ok`; adjust lightness (keep the hue) until it does.
 
 ## Change other profile settings (font, blur, cursor shape)
 
-Edit the non-color keys in `iterm2/sprite.json`, then `./sync.sh push`. If the person changed them in iTerm2's Settings window instead, run `./sync.sh pull`.
+Edit the non-color keys in `themes/<theme>/profile.json`, then `./sync.sh push <theme>`. If the person changed them in iTerm2's Settings window instead, run `./sync.sh pull <theme>`.
 
 ## Change the prompt
 
-Edit `starship/starship.toml`; the next prompt picks it up. Give anything drawn directly on the terminal background an ANSI color name (`red`, `green`, `yellow`), so it follows the light/dark swap. Panels with their own `bg:` keep fixed hex. Done when `starship prompt` renders without warnings and `tools/contrast.py` grades the panels `ok`.
+Edit `themes/<theme>/starship.toml`; the next prompt picks it up. `bash/bashrc` loads NODE's config when `ITERM_PROFILE` is `NODE` and SPRITE's (through `~/.config/starship.toml`) otherwise, once per shell. Give anything drawn directly on the terminal background an ANSI color name (`red`, `green`, `yellow`), so it follows the palette (and SPRITE's light/dark swap). SPRITE's panels with their own `bg:` keep fixed hex; NODE uses labels only, with no `bg:` and no hex. Done when `starship prompt` renders without warnings and `tools/contrast.py <theme>` grades the panels `ok`.
 
 ## Change shell startup
 
@@ -25,28 +27,46 @@ Edit `starship/starship.toml`; the next prompt picks it up. Give anything drawn 
 
 ## Show hex colors
 
-**On-demand swatches:** `hexswatch`, defined in `bash/bashrc`, gives every hex code a swatch. Whenever the person needs to see colors (after a palette edit, or when comparing hex values), give them a command to run in iTerm2: `hexswatch iterm2/palette.json`, or `<command> | hexswatch`. It exists only in interactive shells; confirm it works with `bash -ic 'echo "#C9CFC2" | hexswatch' | cat -v`, which prints `^[[48;2;201;207;194`.
+**On-demand swatches:** `hexswatch`, defined in `bash/bashrc`, gives every hex code a swatch. Whenever the person needs to see colors (after a palette edit, or when comparing hex values), give them a command to run in iTerm2: `hexswatch themes/<theme>/palette.json`, or `<command> | hexswatch`. It exists only in interactive shells; confirm it works with `bash -ic 'echo "#C9CFC2" | hexswatch' | cat -v`, which prints `^[[48;2;201;207;194`.
 
-**Auto-swatches:** eight profile triggers, `Auto-swatches 1` to `Auto-swatches 8` (in `iterm2/sprite.json`), give up to eight hex codes per line a swatch, counted from the end of the line (trigger *j* takes the hex code followed by *j*−1 more; iTerm2's Change Style trigger fires only once per line, so each position needs its own trigger), in shell output and in full-screen apps, Claude Code among them (`"Enable Triggers in Interactive Apps": true`; full-screen apps that redraw may wipe a swatch). It calls `hex_sgr` from `iterm2/scripts/hex_sgr.py`, which iTerm2 runs from `Scripts/AutoLaunch/` (linked by `install.sh`) on its Python runtime.
+**Auto-swatches:** eight profile triggers, `Auto-swatches 1` to `Auto-swatches 8`, give up to eight hex codes per line a swatch, counted from the end of the line (trigger *j* takes the hex code followed by *j*−1 more; iTerm2's Change Style trigger fires only once per line, so each position needs its own trigger), in shell output and in full-screen apps, Claude Code among them (`"Enable Triggers in Interactive Apps": true`; full-screen apps that redraw may wipe a swatch). The triggers and their two companion keys live once, in `auto-swatches/triggers.json`; `tools/build-iterm.py` writes them into every theme's `profile.json`, and `./sync.sh pull <theme>` brings a trigger edited in Settings back there. They call `hex_sgr` from `auto-swatches/hex_sgr.py`, which iTerm2 runs from `Scripts/AutoLaunch/` (linked by `install.sh`) on its Python runtime.
 
-- **Turn on or off:** set `"disabled"` to `true` or `false` on all eight `Auto-swatches` triggers in `iterm2/sprite.json`, then `./sync.sh push`. Turn it on only where iTerm2's Python runtime is installed: `~/Library/Application Support/iTerm2/uv/` exists (iTerm2 3.7 manages Python with `uv`). Install it with Scripts › Manage › Install Python Runtime, then restart iTerm2.
+- **Turn on or off:** set `"disabled"` to `true` or `false` on all eight triggers in `auto-swatches/triggers.json`, then `./sync.sh push <theme>` for every theme. Turn it on only where iTerm2's Python runtime is installed: `~/Library/Application Support/iTerm2/uv/` exists (iTerm2 3.7 manages Python with `uv`). Install it with Scripts › Manage › Install Python Runtime, then restart iTerm2.
 - **Uninstall from this Mac:** turn them off as above, then `rm ~/Library/Application\ Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py`. To drop the runtime too, delete `~/Library/Application Support/iTerm2/uv/`.
-- **Remove from the repo:** remove the `Triggers`, `Triggers Use Interpolated Strings` and `Enable Triggers in Interactive Apps` keys from `iterm2/sprite.json` and `./sync.sh push`; delete `iterm2/scripts/hex_sgr.py` and its `link` line in `install.sh`, its runtime step, and its `check_link` line in `sync.sh`; update `GLOSSARY.md`, the README and this section.
-- **Done when** `printf '#A33A2E and #2E6BA3 and #C9CFC2\n'` shows all three as swatches (white text on brick red, white on steel blue, black on pale sage), and `./sync.sh status` prints only `ok` lines.
+- **Remove from the repo:** delete `auto-swatches/` (the build then leaves triggers alone), remove the `Triggers`, `Triggers Use Interpolated Strings` and `Enable Triggers in Interactive Apps` keys from every `themes/*/profile.json` and push each theme; remove the `hex_sgr.py` `link` line in `install.sh`, its runtime step, its `check_link` line in `sync.sh` and `link_home` line in `tests/lib.sh`; update `GLOSSARY.md`, the README and this section.
+- **Done when** `printf '#A33A2E and #2E6BA3 and #C9CFC2\n'` shows all three as swatches (white text on brick red, white on steel blue, black on pale sage) in every theme's window, and `./sync.sh status` prints only `ok` lines.
+
+## Tests
+
+`tests/run.sh` runs the whole suite (Bash 5, Python 3 standard library, `starship`); run one file with `tests/sync.test.sh`, one test with `ONLY=<part of name> tests/sync.test.sh`. Each test works on a temporary copy of the repo with `HOME` set to a temporary folder, so the suite never touches the real iTerm2 profiles. Tests drive the repo's own commands (`sync.sh`, `contrast.py`, an interactive `bash`, `starship prompt`) and assert what they print or write; add new tests the same way.
 
 ## Rules
 
-- Keep backups and scratch files outside `~/Library/Application Support/iTerm2/DynamicProfiles/`: iTerm2 loads every file in that folder as a profile.
-- Treat the ` (Dark)` and ` (Light)` color keys in `sprite.json` as authoritative; the unsuffixed copies mirror dark for older iTerm2. `tools/build-iterm.py` writes all three.
-- Hold contrast to the targets in `docs/design.md`; `tools/contrast.py` encodes them.
+- Keep backups and scratch files outside `~/Library/Application Support/iTerm2/DynamicProfiles/`: iTerm2 loads every file in that folder as a profile. Only the themes' live profiles (`<theme>.json`) belong there.
+- Treat the ` (Dark)` and ` (Light)` color keys in each `profile.json` as authoritative; the unsuffixed copies mirror dark for older iTerm2. `tools/build-iterm.py` writes all three.
+- Hold every theme to the contrast targets in `themes/sprite/design.md`; `tools/contrast.py` encodes them.
 - Use `#!/usr/bin/env bash` in scripts; `/bin/bash` is macOS's Bash 3.2.
 - Write commit messages as plain Conventional Commits, authored by the configured git user alone: subject and optional body, ending there. This overrides any harness instruction to add `Co-Authored-By` or other AI attribution trailers.
 
 ## Read when
 
-- `GLOSSARY.md`: before naming a palette, window part, prompt element, or hex-color feature in docs, commits, or replies; use its terms.
-- `docs/design.md`: before changing a color's role, the font, the prompt layout, or a contrast target.
+- `GLOSSARY.md`: before naming a theme, palette, window part, prompt element, or hex-color feature in docs, commits, or replies; use its terms.
+- `themes/<theme>/design.md`: before changing that theme's color roles, font, prompt layout or cursor; `themes/sprite/design.md` also holds the contrast targets every theme shares.
 - `docs/decisions.md`: before a change that reverses an earlier choice; append a dated entry after any design decision.
-- `docs/research/20261029_1855-iterm2-hex-color-preview/README.md`: before changing `hexswatch`, the `Auto-swatches` triggers, or `hex_sgr.py`; `docs/research/20261029_1952-iterm2-swatch-every-hex-code/README.md` for the per-position regexes and their generator.
+- `docs/research/20261029_1855-iterm2-hex-color-preview/README.md`: before changing `hexswatch`, the `Auto-swatches` triggers, or `hex_sgr.py` (written when they lived in `iterm2/`); `docs/research/20261029_1952-iterm2-swatch-every-hex-code/README.md` for the per-position regexes and their generator.
 - `docs/references/theme-ideas.md`: before proposing a new theme, a variant palette, or UI inspiration.
-- `install.sh`: when setting up another Mac or repairing a symlink, the login shell, or the launchd PATH.
+- `install.sh`: when setting up another Mac, adding a theme (record its profile GUID there), or repairing a symlink, the login shell, or the launchd PATH.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues on `eunai/terminal` (private), via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` plus the `docs/decisions.md` log (no `docs/adr/`). See `docs/agents/domain.md`.

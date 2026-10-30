@@ -1,0 +1,56 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# NODE — MGS2 Name Entry screen ("Not 'Nerd' — Node")
+# Labels, no panels: every color is an ANSI name, so the prompt follows palette.json beside this file.
+# white = label names (pale gray-green), bright-white = values (near-white), green = accents, red = failure.
+# bash/bashrc loads this file when ITERM_PROFILE is NODE.
+
+add_newline = true
+
+format = """
+[■](green) [NODE](bold bright-white)\
+$directory\
+$git_branch\
+$git_status\
+$cmd_duration\
+$fill\
+$time
+$status\
+$character"""
+
+[directory]
+format = "  [DIR : ](white)[$path](bright-white)[$read_only]($read_only_style)"
+read_only = " "
+read_only_style = "red"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = ""
+format = "  [BRANCH : ](white)[$branch](bright-white)"
+
+[git_status]
+style = "green"
+format = "( [$all_status$ahead_behind]($style))"
+
+[cmd_duration]
+min_time = 2_000
+format = "  [TOOK ](white)[$duration](bright-white)"
+
+[fill]
+symbol = " "
+
+[time]
+disabled = false
+time_format = "%H:%M"
+format = "[$time](white)"
+
+# The Colonel's correction, shown only when the last command failed
+[status]
+disabled = false
+success_symbol = ""
+format = "[Not 'Nerd' -- Node. \\[$status\\]](red)\n"
+
+[character]
+success_symbol = "[▮](green)"
+error_symbol = "[▮](red)"
