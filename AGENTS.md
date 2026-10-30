@@ -48,4 +48,5 @@ Edit `starship/starship.toml`; the next prompt picks it up. Give anything drawn 
 - `docs/design.md`: before changing a color's role, the font, the prompt layout, or a contrast target.
 - `docs/decisions.md`: before a change that reverses an earlier choice; append a dated entry after any design decision.
 - `docs/research/20261029_1855-iterm2-hex-color-preview/README.md`: before changing `hexswatch`, the `Auto-swatches` triggers, or `hex_sgr.py`; `docs/research/20261029_1952-iterm2-swatch-every-hex-code/README.md` for the per-position regexes and their generator.
+- `docs/references/theme-ideas.md`: before proposing a new theme, a variant palette, or UI inspiration.
 - `install.sh`: when setting up another Mac or repairing a symlink, the login shell, or the launchd PATH.
