@@ -28,3 +28,9 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 - `~/.terminal` (first named `~/.bash`, renamed because it covers iTerm2 and Starship, not just bash) is the source of truth with symlinks out; the iTerm2 profile is synced, not symlinked, because iTerm2 rewrites it.
 - Colors round-trip: `palette.json` (hex, agent-edited) and `sprite.json` (iTerm2-edited) sync both ways; `sync.sh` refuses to overwrite unsynced edits on either side.
 - Local git repository, no remote.
+
+## 2026-10-29: Dark mode becomes dimmed light
+
+- Dark mode is now the light theme at 90% brightness (background `#B5BAAF`, RGB × 0.90), because the person preferred the light look. Replaces the charcoal `#464B46` dark palette (in git history).
+- ANSI colors darkened to keep the light-mode targets (normal 5.5, bright 4.5, dim 3). Rejected: reusing light's colors as-is (below AA), darkening only to 4.5 (normal and bright blur together).
+- Surfaces (selection, tab, cursor guide, ANSI 7/15) scaled × 0.90 too. Rejected: keeping light's surfaces (selection stands out less).

@@ -8,8 +8,7 @@ What the screen gives the theme:
 
 | Screen element | Look | Theme role |
 |---|---|---|
-| Dialog box ("I'm sorry -- you need to take another one.") | charcoal gray, light gray text | dark-mode background and text |
-| Outer frame | pale gray-green | light-mode background |
+| Outer frame | pale gray-green | background (light mode; dark mode is the same at 90% brightness) |
 | Panels and frame | sage `#8C9585` | tab color, selection, prompt directory and clock blocks |
 | Sidebar ("SPRITE Ver.2.21") | black, white spaced capitals | prompt `SPRITE` tag |
 | Outlines | thin dark olive | light-mode text, text on sage |
@@ -21,12 +20,13 @@ The overall mood is a muted early-2000s PS2 UI: every hue is desaturated toward 
 
 Values live in `../iterm2/palette.json`; ratios come from `../tools/contrast.py`. This section holds the reasons, which neither file can show.
 
-- **Dark background `#464B46`** sits halfway between the screenshot's charcoal `#4F544F` and a deeper `#3D413D`. The pure source color left text at 5.35:1 and most ANSI colors failing; the deeper one felt too contrasty. This is a deliberate middle.
-- **Light background `#C9CFC2`** is the pale outer frame, with dark olive `#1E211D` text (about 10:1).
-- **ANSI hues** keep one family across modes. Dark mode lightens them; light mode darkens them. Red, blue and magenta carry a small saturation boost so red still reads as red, not salmon.
-- **Bright** variants sit a step above normal (about 5.5:1 against 4.5:1 in dark mode) so the two stay distinguishable.
+- **Light is the master palette.** Background `#C9CFC2` is the pale outer frame, with dark olive `#1E211D` text (about 10:1).
+- **Dark mode is light at 90% brightness**, not a dark theme. Its background and surface colors (selection, tab, cursor guide, ANSI 7 and 15) are the light values × 0.90 in RGB. Text keeps the light colors. Each ANSI color is darkened, hue kept, just enough to hold the same target it has in light mode. Selected text moves to `#0B0C0B` to stay above 4.5 on the darker selection. To change the look, edit `light` first, then re-derive `dark` by this rule.
+- **ANSI hues** stay muted, desaturated toward gray-green, with red still reading as red.
+- **Normal and bright** ANSI colors sit at about 5.5:1 and 4.5:1, so the two stay distinguishable.
 - **Bright black** (ANSI 8) is dim text: comments, autosuggestions, agent hints. It stays at 3:1 on purpose, so it reads as secondary.
-- **ANSI 0, 7, 15** are background-ish by convention (ANSI 0 is darker than the dark background) and have no contrast target.
+- **ANSI 0, 7, 15** are background-ish by convention and have no contrast target.
+- **Pair with a light Claude Code theme** in both macOS modes; both backgrounds are light.
 
 ## Contrast targets
 
