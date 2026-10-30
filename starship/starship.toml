@@ -1,7 +1,7 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
 # SPRITE Ver.2.21 — MGS2 Otacon photo viewer
-# Palette: sage #8C9585 · charcoal #4F544F · panel #2E322E · sidebar #0B0C0B · olive #1E211D
+# Fixed panel colors: sage #8C9585 · panel #2E322E · sidebar #0B0C0B · olive #1E211D. Background colors: see iterm2/palette.json
 
 add_newline = true
 
