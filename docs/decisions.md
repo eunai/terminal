@@ -68,3 +68,7 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 
 - Replaced the single first-match trigger with eight Change Style triggers, one per position counted from the end of the line, because Change Style fires only once per line per trigger. Lines with more than eight hex codes get swatches on the last eight. Rejected: counting from the start (seconds per line on `##`-heavy Markdown), a ninth first-match trigger (extra call on most lines).
 - Turning auto-swatches on or off is now done in `sprite.json` plus `./sync.sh push` rather than toggling eight triggers in Settings.
+
+## 2026-10-29: Auto-swatches run in full-screen apps
+
+- Turned `Enable Triggers in Interactive Apps` on. Claude Code 2.1.314 draws on the alternate screen, so with the setting off the triggers never ran there; that reverses the "Claude Code draws inline" assumption above. Cost: triggers now also run in vim, less and Codex, where a redraw can wipe a swatch. `hexswatch` stays the reliable route.

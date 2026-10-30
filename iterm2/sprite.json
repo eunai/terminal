@@ -621,7 +621,7 @@
         "Color Space": "sRGB"
       },
       "Triggers Use Interpolated Strings": true,
-      "Enable Triggers in Interactive Apps": false,
+      "Enable Triggers in Interactive Apps": true,
       "Triggers": [
         {
           "name": "Auto-swatches 1",
