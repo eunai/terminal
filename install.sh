@@ -36,6 +36,7 @@ link() {
 link "$ROOT/bash/bash_profile" "$HOME/.bash_profile"
 link "$ROOT/bash/bashrc" "$HOME/.bashrc"
 link "$ROOT/starship/starship.toml" "$HOME/.config/starship.toml"
+link "$ROOT/iterm2/scripts/hex_sgr.py" "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py"
 
 step "iTerm2 shell integration for bash"
 if [[ -f "$HOME/.iterm2_shell_integration.bash" ]]; then
@@ -70,5 +71,13 @@ defaults write com.googlecode.iterm2 TabStyleWithAutomaticOption -int 4   # Auto
 defaults write com.googlecode.iterm2 TerminalMargin -int 14
 defaults write com.googlecode.iterm2 TerminalVMargin -int 10
 echo "    done; quit and reopen iTerm2 to apply theme and margins"
+
+step "Auto-swatches need iTerm2's Python runtime"
+if [[ -x "$HOME/Library/Application Support/iTerm2/uv/bin/uv" ]]; then
+  echo "    ok"
+else
+  echo "    install it in iTerm2: Scripts > Manage > Install Python Runtime, then restart iTerm2"
+  echo "    until then, set the Auto-swatches trigger to \"disabled\": true in iterm2/sprite.json and push"
+fi
 
 step "Done. Check with: ./sync.sh status && python3 tools/contrast.py"

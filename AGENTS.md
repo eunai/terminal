@@ -25,7 +25,14 @@ Edit `starship/starship.toml`; the next prompt picks it up. Give anything drawn 
 
 ## Show hex colors
 
-`hexswatch`, defined in `bash/bashrc`, paints each `#RRGGBB` in its own color; `#RGB` and 8-digit codes stay plain. Whenever the person needs to see colors (after a palette edit, or when comparing hex values), give them a command to run in iTerm2: `hexswatch iterm2/palette.json`, or `<command> | hexswatch`. It exists only in interactive shells; confirm it works with `bash -ic 'echo "#C9CFC2" | hexswatch' | cat -v`, which prints `^[[48;2;201;207;194`.
+**On-demand swatches:** `hexswatch`, defined in `bash/bashrc`, gives every hex code a swatch. Whenever the person needs to see colors (after a palette edit, or when comparing hex values), give them a command to run in iTerm2: `hexswatch iterm2/palette.json`, or `<command> | hexswatch`. It exists only in interactive shells; confirm it works with `bash -ic 'echo "#C9CFC2" | hexswatch' | cat -v`, which prints `^[[48;2;201;207;194`.
+
+**Auto-swatches:** the profile trigger named `Auto-swatches` (in `iterm2/sprite.json`) gives the first hex code on each line a swatch, in shell output and Claude Code but not in full-screen apps (`"Enable Triggers in Interactive Apps": false`). It calls `hex_sgr` from `iterm2/scripts/hex_sgr.py`, which iTerm2 runs from `Scripts/AutoLaunch/` (linked by `install.sh`) on its Python runtime.
+
+- **Turn on or off:** in iTerm2, Settings › Profiles › SPRITE › Advanced › Triggers › Edit, toggle `Auto-swatches`, then `./sync.sh pull`. Turn it on only where iTerm2's Python runtime is installed: `~/Library/Application Support/iTerm2/uv/` exists (iTerm2 3.7 manages Python with `uv`). Install it with Scripts › Manage › Install Python Runtime, then restart iTerm2.
+- **Uninstall from this Mac:** turn it off as above, then `rm ~/Library/Application\ Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py`. To drop the runtime too, delete `~/Library/Application Support/iTerm2/uv/`.
+- **Remove from the repo:** delete the trigger in Settings and `./sync.sh pull`; remove the three `Triggers…` keys if they remain; delete `iterm2/scripts/hex_sgr.py` and its `link` line in `install.sh`, its runtime step, and its `check_link` line in `sync.sh`; update `GLOSSARY.md`, the README and this section.
+- **Done when** `printf '#A33A2E and #2E6BA3\n'` shows white text on brick red for the first code and leaves the second plain, and `./sync.sh status` prints only `ok` lines.
 
 ## Rules
 
@@ -40,5 +47,5 @@ Edit `starship/starship.toml`; the next prompt picks it up. Give anything drawn 
 - `GLOSSARY.md`: before naming a palette, window part, prompt element, or hex-color feature in docs, commits, or replies; use its terms.
 - `docs/design.md`: before changing a color's role, the font, the prompt layout, or a contrast target.
 - `docs/decisions.md`: before a change that reverses an earlier choice; append a dated entry after any design decision.
-- `docs/research/20261029_1855-iterm2-hex-color-preview/README.md`: before changing `hexswatch` or making iTerm2 tint hex codes on its own (triggers, Python API).
+- `docs/research/20261029_1855-iterm2-hex-color-preview/README.md`: before changing `hexswatch`, the `Auto-swatches` trigger, or `hex_sgr.py`.
 - `install.sh`: when setting up another Mac or repairing a symlink, the login shell, or the launchd PATH.

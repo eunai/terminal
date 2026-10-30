@@ -54,3 +54,12 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 - Dimmed palette raised from 80% to 85% brightness (`#ABB0A5`) at the person's request.
 - ANSI keeps the 4.5:1 rule with more saturated brights. Rejected: returning to light's 5.5 / 4.5 targets, which 85% would allow but makes normals darker.
 - Selection now scales by the same 0.85 as the background.
+
+## 2026-10-29: Auto-swatches and one glossary
+
+- Auto-swatches: a Change Style trigger in the profile calls `hex_sgr` from `iterm2/scripts/hex_sgr.py` (AutoLaunch, iTerm2's Python runtime: `uv`-managed Python 3.12.13 in 3.7.6, not the 3.14.0 the old runtime manifest listed) and swatches the first hex code per line. Accepted that limit; `hexswatch` stays for full coverage.
+- Runtime: iTerm2's own, linked from the repo into `Scripts/AutoLaunch/`. Rejected: Homebrew Python 3.15 under launchd (needs iTerm2 to accept outside API connections; the script uses nothing from 3.15).
+- Off in full-screen apps (`Enable Triggers in Interactive Apps` false): vim and less redraw over swatches and multiply calls. Claude Code draws inline, so it is covered; Codex (alternate screen) is out of scope for now.
+- Committed with the trigger on once it works on this Mac, so `sync.sh status` stays meaningful; new Macs install the runtime first or turn it off.
+- `CONTEXT.md` merged into `GLOSSARY.md` (one glossary; the person's naming choice).
+- `sync.sh` remembers the live profile as of the last push or pull (`.git/sprite-last-sync.json`, untracked). A repo edit to `sprite.json` now reads as "unpushed edits -> push" and pushes; only an iTerm2-side change blocks push. Before, any direct `sprite.json` edit blocked push.

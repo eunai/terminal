@@ -12,7 +12,7 @@ install.sh           set up a Mac from scratch; safe to re-run
 sync.sh              status | pull | push for the iTerm2 profile
 bash/                bash_profile and bashrc (~/.bash_profile and ~/.bashrc link here)
 starship/            starship.toml (~/.config/starship.toml links here)
-iterm2/              palette.json (colors as hex), sprite.json (the profile), .itermcolors presets
+iterm2/              palette.json (colors as hex), sprite.json (the profile), .itermcolors presets, scripts/ (auto-swatches)
 tools/               build-iterm.py (palette ↔ profile), contrast.py (WCAG check)
 docs/                design.md (why it looks this way), decisions.md (what was chosen, when), research/ (sourced notes)
 ```
@@ -26,6 +26,7 @@ docs/                design.md (why it looks this way), decisions.md (what was c
 | Change a color | edit `iterm2/palette.json`, run `./sync.sh push`, then `python3 tools/contrast.py` |
 | Change the prompt | edit `starship/starship.toml`; press Enter to see it |
 | See the colors behind hex codes | `hexswatch iterm2/palette.json`, or pipe any output: `cmd \| hexswatch` |
+| See hex code colors without piping (first code per line) | Settings › Profiles › SPRITE › Advanced › Triggers: turn on `Auto-swatches`, then `./sync.sh pull`; needs Scripts › Manage › Install Python Runtime |
 | Switch light/dark | change macOS appearance; the theme follows |
 | Set up a new Mac | clone or copy this folder to `~/.terminal`, run `./install.sh`, reboot |
 

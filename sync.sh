@@ -9,6 +9,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LIVE="$HOME/Library/Application Support/iTerm2/DynamicProfiles/sprite.json"
 REPO="$ROOT/iterm2/sprite.json"
 TOOL="$ROOT/tools/build-iterm.py"
+SYNCED="$ROOT/.git/sprite-last-sync.json"   # live profile as of the last push or pull
 
 same_json() { python3 -I "$TOOL" same "$1" "$2"; }
 
@@ -17,6 +18,19 @@ palette_clean() {
   local tmp rc=0; tmp="$(mktemp)"
   python3 -I "$TOOL" extract "$tmp" >/dev/null
   same_json "$tmp" "$ROOT/iterm2/palette.json" || rc=1
+  rm "$tmp"
+  return $rc
+}
+
+# True when iTerm2 has not touched the live profile since the last push or pull,
+# so any difference from the repo file is an unpushed repo edit. Before the first
+# sync, the last committed iterm2/sprite.json stands in for the last synced copy.
+live_unchanged() {
+  if [[ -f "$SYNCED" ]]; then
+    same_json "$LIVE" "$SYNCED"; return
+  fi
+  local tmp rc=0; tmp="$(mktemp)"
+  git -C "$ROOT" show HEAD:iterm2/sprite.json >"$tmp" 2>/dev/null && same_json "$LIVE" "$tmp" || rc=1
   rm "$tmp"
   return $rc
 }
@@ -35,12 +49,15 @@ status() {
   check_link "$HOME/.bash_profile" "$ROOT/bash/bash_profile"
   check_link "$HOME/.bashrc" "$ROOT/bash/bashrc"
   check_link "$HOME/.config/starship.toml" "$ROOT/starship/starship.toml"
+  check_link "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py" "$ROOT/iterm2/scripts/hex_sgr.py"
 
   echo "iTerm2 profile:"
   if [[ ! -f "$LIVE" ]]; then
     echo "  MISSING  live profile (run ./sync.sh push)"
   elif same_json "$LIVE" "$REPO"; then
     echo "  ok       live sprite.json matches iterm2/sprite.json"
+  elif live_unchanged; then
+    echo "  DIFFERS  iterm2/sprite.json has unpushed edits -> ./sync.sh push"
   else
     echo "  DIFFERS  live sprite.json changed (edited in iTerm2 Settings?) -> ./sync.sh pull"
   fi
@@ -63,11 +80,12 @@ pull() {
   python3 -I "$TOOL" extract
   python3 -I "$TOOL" build   # refresh presets and normalise formatting
   cp "$REPO" "$LIVE"
+  cp "$REPO" "$SYNCED"
   echo "pulled live profile into $ROOT"
 }
 
 push() {
-  if [[ -f "$LIVE" ]] && ! same_json "$LIVE" "$REPO"; then
+  if [[ -f "$LIVE" ]] && ! same_json "$LIVE" "$REPO" && ! live_unchanged; then
     echo "live sprite.json has changes that are not in iterm2/sprite.json." >&2
     echo "Save your palette.json edits elsewhere, run git checkout iterm2/palette.json, pull, re-apply them, push." >&2
     exit 1
@@ -75,6 +93,7 @@ push() {
   python3 -I "$TOOL" build
   mkdir -p "$(dirname "$LIVE")"
   cp "$REPO" "$LIVE"
+  cp "$REPO" "$SYNCED"
   echo "pushed to $LIVE (iTerm2 reloads it automatically)"
 }
 
