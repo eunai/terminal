@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Keep ~/.bash and the live iTerm2 Dynamic Profile in step.
+# Keep ~/.terminal and the live iTerm2 Dynamic Profile in step.
 #   ./sync.sh status   show what differs (symlinks, live profile, palette)
 #   ./sync.sh pull     live sprite.json -> iterm2/sprite.json -> palette.json + presets
 #   ./sync.sh push     palette.json -> iterm2/sprite.json + presets -> live sprite.json

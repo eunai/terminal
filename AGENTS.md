@@ -1,4 +1,4 @@
-# ~/.bash: SPRITE shell environment
+# ~/.terminal: SPRITE terminal environment
 
 Bash 5 shell setup plus the **SPRITE** terminal theme: iTerm2 and Starship styled after the MGS2 Otacon photo viewer ("SPRITE Ver.2.21"). This folder is the **source of truth**: `~/.bashrc`, `~/.bash_profile` and `~/.config/starship.toml` are symlinks into it. The one exception is the iTerm2 profile, which iTerm2 must own as a real file; `sync.sh` keeps that file and `iterm2/sprite.json` in step.
 

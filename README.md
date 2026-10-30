@@ -1,4 +1,4 @@
-# ~/.bash
+# ~/.terminal
 
 My Bash 5 shell setup and the **SPRITE** terminal theme: iTerm2 and Starship styled after Otacon's photo viewer in *Metal Gear Solid 2*.
 
@@ -26,7 +26,7 @@ docs/                design.md (why it looks this way), decisions.md (what was c
 | Change a color | edit `iterm2/palette.json`, run `./sync.sh push`, then `python3 tools/contrast.py` |
 | Change the prompt | edit `starship/starship.toml`; press Enter to see it |
 | Switch light/dark | change macOS appearance; the theme follows |
-| Set up a new Mac | clone or copy this folder to `~/.bash`, run `./install.sh`, reboot |
+| Set up a new Mac | clone or copy this folder to `~/.terminal`, run `./install.sh`, reboot |
 
 Commit after each change; git history is the undo button.
 

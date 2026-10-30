@@ -26,8 +26,8 @@ link() {
     echo "    ok $link"; return
   fi
   if [[ -e "$link" || -L "$link" ]]; then
-    mv "$link" "$link.pre-dotbash"
-    echo "    moved old $link to $link.pre-dotbash"
+    mv "$link" "$link.pre-terminal"
+    echo "    moved old $link to $link.pre-terminal"
   fi
   mkdir -p "$(dirname "$link")"
   ln -s "$target" "$link"
