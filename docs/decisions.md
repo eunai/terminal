@@ -48,3 +48,9 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 - The repo holds instructions and tooling for editing the terminal experience in iTerm2; `AGENTS.md` leads with that.
 - Hex colors are previewed by `hexswatch`, a bash pipe filter that paints each `#RRGGBB` in its own color (24-bit SGR). Rejected: a Change Style trigger plus Python RPC (only tints the first code per line, untested) and Highlight Text triggers (fixed colors only). See `docs/research/20261029_1855-iterm2-hex-color-preview/`.
 - Commit messages carry no AI attribution or trailers.
+
+## 2026-10-29: Dimmed palette at 85%
+
+- Dimmed palette raised from 80% to 85% brightness (`#ABB0A5`) at the person's request.
+- ANSI keeps the 4.5:1 rule with more saturated brights. Rejected: returning to light's 5.5 / 4.5 targets, which 85% would allow but makes normals darker.
+- Selection now scales by the same 0.85 as the background.

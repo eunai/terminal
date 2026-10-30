@@ -8,7 +8,7 @@ What the screen gives the theme:
 
 | Screen element | Look | Theme role |
 |---|---|---|
-| Outer frame | pale gray-green | background (Light palette; the Dimmed palette is the same at 80% brightness) |
+| Outer frame | pale gray-green | background (Light palette; the Dimmed palette is the same at 85% brightness) |
 | Panels and frame | sage `#8C9585` | tab color, selection, prompt directory and clock blocks |
 | Sidebar ("SPRITE Ver.2.21") | black, white spaced capitals | prompt `SPRITE` tag |
 | Outlines | thin dark olive | light-mode text, text on sage |
@@ -23,12 +23,12 @@ Values live in `../iterm2/palette.json`; ratios come from `../tools/contrast.py`
 Terms (Light palette, Dimmed palette, Surface color, Dim text) are defined in `../CONTEXT.md`. In `palette.json` the Light palette is `light` and the Dimmed palette is `dark`, because iTerm2 keys them by macOS mode.
 
 - **The Light palette is the master.** Background `#C9CFC2` is the pale outer frame, with dark olive `#1E211D` text (about 10:1). Normal ANSI colors sit at about 5.5:1 and bright ones at 4.5:1, so the two stay distinguishable.
-- **The Dimmed palette is the Light palette at 80% brightness**, not a dark theme. Derive it from `light` this way:
-  - Background, cursor guide, badge, ANSI 7 and 15: light × 0.80 in RGB.
-  - Selection: light × 0.85, with `#0B0C0B` selected text; at 0.80 selected text would fall below 4.5.
+- **The Dimmed palette is the Light palette at 85% brightness**, not a dark theme. Derive it from `light` this way:
+  - Background, selection, cursor guide, badge, ANSI 7 and 15: light × 0.85 in RGB.
+  - Selected text: `#0B0C0B`, to stay above 4.5 on the darker selection.
   - Text, bold, cursor: unchanged from light.
   - Normal ANSI: darken, hue kept, until 4.5:1.
-  - Bright ANSI: add 0.15 HLS saturation, then darken until 4.5:1. At 80% there is no room for a contrast step between normal and bright, so brights differ by vividness instead.
+  - Bright ANSI: add 0.15 HLS saturation, then darken until 4.5:1. At 85% there is little room for a contrast step between normal and bright, so brights differ by vividness instead.
   - Dim text: darken until 3:1.
   - Tab color: the old charcoal `#464B46`, so the tab matches the dark chrome.
 - **ANSI hues** stay muted, desaturated toward gray-green, with red still reading as red.
