@@ -62,6 +62,12 @@ test_status_reports_broken_symlinks() {
   assert_contains "$out" "BROKEN   $HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py (expected symlink to $ROOT/auto-swatches/hex_sgr.py" "auto-swatches link"
 }
 
+test_status_reports_missing_git_hooks() {
+  sandbox
+  local out; out="$("$ROOT/sync.sh" status)"
+  assert_contains "$out" "MISSING  core.hooksPath is not githooks (run ./install.sh)" "hooks line"
+}
+
 test_palette_edit_shows_as_unpushed() {
   sandbox
   "$ROOT/sync.sh" push >/dev/null

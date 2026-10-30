@@ -93,3 +93,9 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 - The prompt is chosen in `bash/bashrc` from `ITERM_PROFILE` (`NODE` → NODE's config through `STARSHIP_CONFIG`; anything else → SPRITE's `~/.config/starship.toml`), once per shell. Rejected: switching mid-session when the profile changes.
 - Failure line quotes the Colonel: `Not 'Nerd' -- Node. [<status>]`.
 - Hex values sampled from the Name Entry screenshot (labels, selected row, input green) and the wallpaper (glowing red, brighter than Name Entry's), then tuned with `contrast.py node`; reasons in `themes/node/design.md`.
+
+## 2026-10-30: Hooks for mechanical rules, CODING_STANDARDS.md for judgement calls
+
+- After the NODE retro: `githooks/commit-msg` rejects AI attribution and non-Conventional subjects, and `githooks/pre-commit` rejects bash shebangs other than `#!/usr/bin/env bash`. `install.sh` sets `core.hooksPath`; `sync.sh status` reports it. Both rules left `AGENTS.md` except the line that overrides harness attribution instructions, which now also covers PR bodies (the person's choice).
+- Rejected: a script that flags glossary _Avoid_ terms in docs. A prototype found 37 hits, nearly all valid uses ("Dimmed palette" as SPRITE's term, "Nerd Font"), because each _Avoid_ list is scoped to one entry's meaning. It went to `CODING_STANDARDS.md` as a judgement call.
+- Not done for now: running `tests/run.sh` in a pre-commit hook or CI (the person's choice).

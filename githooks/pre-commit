@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Staged scripts that run under bash must use `#!/usr/bin/env bash`: /bin/bash is macOS's Bash 3.2.
+# Installed by install.sh through `git config core.hooksPath githooks`.
+set -euo pipefail
+
+bad=0
+while IFS= read -r -d '' f; do
+  first="$(git show ":$f" 2>/dev/null | head -n 1)" || true
+  if [[ "$first" == '#!'*bash* && "$first" != '#!/usr/bin/env bash' ]]; then
+    echo "pre-commit: $f starts with '$first'; use '#!/usr/bin/env bash'." >&2
+    bad=1
+  fi
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+exit "$bad"

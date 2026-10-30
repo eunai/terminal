@@ -41,6 +41,14 @@ link "$ROOT/bash/bashrc" "$HOME/.bashrc"
 link "$ROOT/themes/sprite/starship.toml" "$HOME/.config/starship.toml"   # SPRITE prompt; bash/bashrc picks other themes' configs
 link "$ROOT/auto-swatches/hex_sgr.py" "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py"
 
+step "Git hooks (commit message and shebang checks)"
+if [[ "$(git -C "$ROOT" config core.hooksPath 2>/dev/null)" == githooks ]]; then
+  echo "    ok"
+else
+  git -C "$ROOT" config core.hooksPath githooks
+  echo "    set core.hooksPath to githooks"
+fi
+
 step "iTerm2 shell integration for bash"
 if [[ -f "$HOME/.iterm2_shell_integration.bash" ]]; then
   echo "    ok"

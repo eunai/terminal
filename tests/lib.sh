@@ -27,13 +27,14 @@ sandbox() {
   LIVE_DIR="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
 }
 
-# link_home: the symlinks install.sh would make, inside the sandbox HOME.
+# link_home: the symlinks and git hooks setting install.sh would make, inside the sandbox.
 link_home() {
   mkdir -p "$HOME/.config" "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch"
   ln -s "$ROOT/bash/bash_profile" "$HOME/.bash_profile"
   ln -s "$ROOT/bash/bashrc" "$HOME/.bashrc"
   ln -s "$ROOT/themes/sprite/starship.toml" "$HOME/.config/starship.toml"
   ln -s "$ROOT/auto-swatches/hex_sgr.py" "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py"
+  git -C "$ROOT" config core.hooksPath githooks
 }
 
 # json_get FILE EXPR: print a Python expression over the first profile `p` (or the whole document `d`).
