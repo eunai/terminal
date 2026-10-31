@@ -1,0 +1,57 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# PHOSPHOR — amber phosphor screens: 1980s amber CRTs and the Fallout: New Vegas Pip-Boy
+# Labels on the background in ANSI names, so they follow palette.json beside this file.
+# One panel: the PHOSPHOR tag, dark on amber, like the Pip-Boy's highlighted item (fixed hex).
+# white = label names and values (amber), bright-white = values (pale amber), red = failure.
+# bash/bashrc loads this file when ITERM_PROFILE is PHOSPHOR.
+
+add_newline = true
+
+format = """
+[ PHOSPHOR ](fg:#120D06 bg:#FFB000 bold)\
+$directory\
+$git_branch\
+$git_status\
+$cmd_duration\
+$fill\
+$time
+$status\
+$character"""
+
+[directory]
+format = "  [DIR : ](white)[$path](bright-white)[$read_only]($read_only_style)"
+read_only = " "
+read_only_style = "red"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = ""
+format = "  [BRANCH : ](white)[$branch](bright-white)"
+
+[git_status]
+style = "green"
+format = "( [$all_status$ahead_behind]($style))"
+
+[cmd_duration]
+min_time = 2_000
+format = "  [TOOK ](white)[$duration](bright-white)"
+
+[fill]
+symbol = " "
+
+[time]
+disabled = false
+time_format = "%H:%M"
+format = "[$time](white)"
+
+# The RobCo terminal lockout warning, shown only when the last command failed
+[status]
+disabled = false
+success_symbol = ""
+format = "[!!! WARNING: LOCKOUT IMMINENT !!! \\[$status\\]](red)\n"
+
+[character]
+success_symbol = "[▮](white)"
+error_symbol = "[▮](red)"

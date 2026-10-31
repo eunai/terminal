@@ -1,15 +1,15 @@
-# ~/.terminal: MGS2 terminal themes
+# ~/.terminal: Screen terminal themes
 
-Instructions and tooling for editing the terminal experience in iTerm2: **themes** taken from screens in *Metal Gear Solid 2* (SPRITE, the default, styled after Otacon's photo viewer "SPRITE Ver.2.21"; NODE, after the Name Entry screen) and the Bash 5 shell setup behind them. This folder is the **source of truth**: `~/.bashrc`, `~/.bash_profile` and `~/.config/starship.toml` (SPRITE's prompt) are symlinks into it. The one exception is each theme's iTerm2 profile, which iTerm2 must own as a real file; `sync.sh` keeps that file and the theme's `profile.json` in step.
+Instructions and tooling for editing the terminal experience in iTerm2: **themes** taken from screens, in games and on real displays (from *Metal Gear Solid 2*: SPRITE, the default, styled after Otacon's photo viewer "SPRITE Ver.2.21", and NODE, after the Name Entry screen; PHOSPHOR, after 1980s amber CRTs and the *Fallout: New Vegas* Pip-Boy) and the Bash 5 shell setup behind them. This folder is the **source of truth**: `~/.bashrc`, `~/.bash_profile` and `~/.config/starship.toml` (SPRITE's prompt) are symlinks into it. The one exception is each theme's iTerm2 profile, which iTerm2 must own as a real file; `sync.sh` keeps that file and the theme's `profile.json` in step.
 
-Each theme is one folder, `themes/<theme>/` (theme names are lower case: `sprite`, `node`): `profile.json` (the iTerm2 profile), `palette.json` (its colors as hex), the generated `.itermcolors` presets, `starship.toml`, `design.md` and reference images. Every tool takes the theme name; with none, `push`, `pull` and `contrast.py` act on `sprite`, and `./sync.sh status` reports every theme. Shared material stays outside `themes/`: `bash/`, `auto-swatches/`, `tools/`, `docs/`, `GLOSSARY.md`.
+Each theme is one folder, `themes/<theme>/` (theme names are lower case: `sprite`, `node`, `phosphor`): `profile.json` (the iTerm2 profile), `palette.json` (its colors as hex), the generated `.itermcolors` presets, `starship.toml`, `design.md` and reference images. Every tool takes the theme name; with none, `push`, `pull` and `contrast.py` act on `sprite`, and `./sync.sh status` reports every theme. Shared material stays outside `themes/`: `bash/`, `auto-swatches/`, `tools/`, `docs/`, `GLOSSARY.md`.
 
 Every change ends the same way: `tests/run.sh` passes, `./sync.sh status` prints only `ok` lines, `python3 tools/contrast.py <theme>` prints only `ok` grades for every theme, and the change is committed.
 
 ## Change a color
 
 1. Run `./sync.sh status`. If a theme's live line says `DIFFERS ... -> ./sync.sh pull <theme>`, run that to capture edits made in iTerm2's Settings window.
-2. Edit the hex value in `themes/<theme>/palette.json`. Keys are iTerm2 color names. For SPRITE, edit under `light` first; then re-derive the same key under `dark` (the Dimmed palette) by the rule in `themes/sprite/design.md`. NODE has one palette, `palette`, shown in both macOS modes.
+2. Edit the hex value in `themes/<theme>/palette.json`. Keys are iTerm2 color names. For SPRITE, edit under `light` first; then re-derive the same key under `dark` (the Dimmed palette) by the rule in `themes/sprite/design.md`. NODE and PHOSPHOR have one palette, `palette`, shown in both macOS modes.
 3. Run `./sync.sh push <theme>`. iTerm2 reloads the profile by itself.
 4. Run `python3 tools/contrast.py <theme>`. Done when every graded line reads `ok`; adjust lightness (keep the hue) until it does.
 
@@ -19,7 +19,7 @@ Edit the non-color keys in `themes/<theme>/profile.json`, then `./sync.sh push <
 
 ## Change the prompt
 
-Edit `themes/<theme>/starship.toml`; the next prompt picks it up. `bash/bashrc` loads NODE's config when `ITERM_PROFILE` is `NODE` and SPRITE's (through `~/.config/starship.toml`) otherwise, once per shell. Give anything drawn directly on the terminal background an ANSI color name (`red`, `green`, `yellow`), so it follows the palette (and SPRITE's light/dark swap). SPRITE's panels with their own `bg:` keep fixed hex; NODE uses labels only, with no `bg:` and no hex. Done when `starship prompt` renders without warnings and `tools/contrast.py <theme>` grades the panels `ok`.
+Edit `themes/<theme>/starship.toml`; the next prompt picks it up. `bash/bashrc` loads NODE's or PHOSPHOR's config when `ITERM_PROFILE` is `NODE` or `PHOSPHOR`, and SPRITE's (through `~/.config/starship.toml`) otherwise, once per shell. Give anything drawn directly on the terminal background an ANSI color name (`red`, `green`, `yellow`), so it follows the palette (and SPRITE's light/dark swap). SPRITE's panels with their own `bg:` keep fixed hex; NODE uses labels only, with no `bg:` and no hex; PHOSPHOR uses labels plus one panel, its tag. Done when `starship prompt` renders without warnings and `tools/contrast.py <theme>` grades the panels `ok`.
 
 ## Change shell startup
 
