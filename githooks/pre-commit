@@ -4,12 +4,19 @@
 set -euo pipefail
 
 bad=0
-while IFS= read -r -d '' f; do
-  # tr drops NUL bytes (binary files): Bash warns when a command substitution holds one.
-  first="$(git show ":$f" 2>/dev/null | head -n 1 | LC_ALL=C tr -d '\0')" || true
-  if [[ "$first" == '#!'*bash* && "$first" != '#!/usr/bin/env bash' ]]; then
+# Raw -z records: ":oldmode newmode oldsha newsha status" NUL path NUL; renames and copies add a second path.
+while IFS= read -r -d '' meta; do
+  IFS= read -r -d '' f
+  read -r _ mode _ sha status <<<"$meta"
+  if [[ "$status" == [RC]* ]]; then IFS= read -r -d '' f; fi
+  [[ "$mode" == 100644 || "$mode" == 100755 ]] || continue   # skip symlinks and submodules
+  # Read at most 256 bytes. A NUL marks a binary; tr turns it into \1 (not deleting it, which could
+  # assemble a shebang) so Bash never sees a NUL in a command substitution.
+  first="$(git cat-file blob "$sha" | head -c 256 | head -n 1 | LC_ALL=C tr '\0' '\1')" || true
+  [[ "$first" == '#!'* && "$first" != *$'\1'* ]] || continue
+  if [[ "$first" == *bash* && "$first" != '#!/usr/bin/env bash' ]]; then
     echo "pre-commit: $f starts with '$first'; use '#!/usr/bin/env bash'." >&2
     bad=1
   fi
-done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+done < <(git diff --cached --raw -z --no-abbrev --diff-filter=ACMRT)
 exit "$bad"
