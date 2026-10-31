@@ -80,4 +80,39 @@ test_node_prompt_uses_ansi_names_and_no_panels() {
   assert_eq "$(grep -cE '#[0-9A-Fa-f]{6}' "$cfg")" "0" "fixed hex colors in NODE config"
 }
 
+test_shell_in_phosphor_profile_uses_phosphor_prompt() {
+  sandbox; link_home
+  local out; out="$(shell_prompt ITERM_PROFILE=PHOSPHOR | strip_sgr)"
+  assert_contains "$out" " PHOSPHOR "
+  assert_contains "$out" "DIR : "
+  assert_not_contains "$out" " SPRITE "
+  assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
+}
+
+test_phosphor_prompt_shows_labels_and_no_lockout_line_on_success() {
+  sandbox
+  local out; out="$(render "$ROOT/themes/phosphor/starship.toml" --status=0 | strip_sgr)"
+  assert_contains "$out" " PHOSPHOR "
+  assert_contains "$out" "DIR : …/lockpaw"
+  assert_contains "$out" "BRANCH : main"
+  assert_contains "$out" "▮"
+  assert_not_contains "$out" "LOCKOUT"
+  assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
+}
+
+test_phosphor_prompt_warns_of_lockout_with_exit_code_on_failure() {
+  sandbox
+  local out; out="$(render "$ROOT/themes/phosphor/starship.toml" --status=1 | strip_sgr)"
+  assert_contains "$out" "!!! WARNING: LOCKOUT IMMINENT !!! [1]"
+  out="$(render "$ROOT/themes/phosphor/starship.toml" --status=127 | strip_sgr)"
+  assert_contains "$out" "!!! WARNING: LOCKOUT IMMINENT !!! [127]"
+}
+
+test_phosphor_prompt_has_one_panel_and_ansi_names_elsewhere() {
+  sandbox
+  local cfg="$ROOT/themes/phosphor/starship.toml"
+  assert_eq "$(grep -cE 'bg:' "$cfg")" "1" "panels (bg:) in PHOSPHOR config"
+  assert_eq "$(grep -vE 'bg:|^#' "$cfg" | grep -cE '#[0-9A-Fa-f]{6}')" "0" "fixed hex outside the panel"
+}
+
 run_tests

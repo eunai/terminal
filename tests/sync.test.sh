@@ -185,4 +185,26 @@ test_node_profile_identity_font_and_cursor() {
   assert_contains "$(cat "$ROOT/install.sh")" '"Default Bookmark Guid" -string "$SPRITE_GUID"' "SPRITE stays default"
 }
 
+test_phosphor_profile_identity_font_and_blinking_cursor() {
+  sandbox
+  local f="$ROOT/themes/phosphor/profile.json" s="$ROOT/themes/sprite/profile.json" n="$ROOT/themes/node/profile.json"
+  assert_eq "$(json_get "$f" 'p["Name"]')" "PHOSPHOR"
+  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(grep -o 'PHOSPHOR_GUID=[0-9A-F-]*' "$ROOT/install.sh" | cut -d= -f2)" "GUID recorded in install.sh"
+  [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$s" 'p["Guid"]')" ]] || fail "PHOSPHOR reuses SPRITE's GUID"
+  [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$n" 'p["Guid"]')" ]] || fail "PHOSPHOR reuses NODE's GUID"
+  assert_eq "$(json_get "$f" 'p["Dynamic Profile Parent GUID"]')" "$(json_get "$s" 'p["Dynamic Profile Parent GUID"]')" "parent profile"
+  assert_eq "$(json_get "$f" 'p["Normal Font"].split()[0]')" "ShareTechMono-Regular" "font"
+  assert_eq "$(json_get "$f" 'p["Cursor Type"]')" "2" "block cursor"
+  assert_eq "$(json_get "$f" 'p["Blinking Cursor"]')" "True" "blinking cursor"
+  assert_eq "$(json_get "$f" 'p.get("Background Image Location", "")')" "" "no scanline image"
+  [[ -f "$ROOT/themes/phosphor/PHOSPHOR.itermcolors" ]] || fail "PHOSPHOR preset missing"
+}
+
+test_push_phosphor_writes_only_the_phosphor_live_file() {
+  sandbox
+  "$ROOT/sync.sh" push phosphor >/dev/null || fail "push phosphor failed"
+  assert_eq "$(ls "$LIVE_DIR")" "phosphor.json" "live files after push phosphor"
+  assert_same_file "$LIVE_DIR/phosphor.json" "$ROOT/themes/phosphor/profile.json" "live PHOSPHOR profile"
+}
+
 run_tests

@@ -1,13 +1,13 @@
-# MGS2 terminal themes
+# Screen terminal themes
 
-A personal terminal setup (Bash 5, Starship, iTerm2) with themes taken from screens in *Metal Gear Solid 2*.
+A personal terminal setup (Bash 5, Starship, iTerm2) with themes taken from screens: game screens and real-world displays.
 
 ## Language
 
 ### Themes
 
 **Theme**:
-A named look (iTerm2 profile, palette, prompt) taken from one *Metal Gear Solid 2* screen. Each theme is its own profile; the person picks one per window.
+A named look (iTerm2 profile, palette, prompt) taken from a game screen or a real-world display. SPRITE and NODE come from *Metal Gear Solid 2* screens. Each theme is its own profile; the person picks one per window.
 _Avoid_: skin, color scheme, preset
 
 **SPRITE**:
@@ -16,6 +16,10 @@ The theme taken from Otacon's photo viewer ("SPRITE Ver.2.21"). The default prof
 **NODE**:
 The theme taken from the Name Entry screen Raiden fills in at a Node ("Not 'Nerd' — Node").
 _Avoid_: Nerd, login theme
+
+**PHOSPHOR**:
+The theme taken from amber phosphor screens: 1980s amber monochrome CRTs (the early Bloomberg Terminal) and the amber Pip-Boy in *Fallout: New Vegas*.
+_Avoid_: Pip-Boy theme, amber theme, CRT theme
 
 **Live profile**:
 The copy of a theme's profile that iTerm2 loads, `DynamicProfiles/<theme>.json`.
@@ -46,6 +50,10 @@ _Avoid_: dark theme, dark palette, night mode
 **NODE palette**:
 NODE's single dark-background palette, shown in both macOS modes.
 _Avoid_: dark palette, Dimmed palette
+
+**PHOSPHOR palette**:
+PHOSPHOR's single dark-background palette of amber on warm black, shown in both macOS modes.
+_Avoid_: amber palette, dark palette
 
 **Surface color**:
 A palette color that fills an area rather than drawing text: background, selection, tab color, cursor guide, ANSI 7 and 15.
@@ -82,7 +90,7 @@ A NODE prompt element drawn on the terminal background: a spaced capital name, a
 _Avoid_: field, tag
 
 **Failure line**:
-The prompt line shown only after a failed command: a character quote and the exit code. Otacon in SPRITE, the Colonel in NODE.
+The prompt line shown only after a failed command: a quote from the theme's source and the exit code. Otacon in SPRITE, the Colonel in NODE, a RobCo terminal lockout warning in PHOSPHOR.
 _Avoid_: error line, Otacon line
 
 ### Hex colors

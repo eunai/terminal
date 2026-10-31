@@ -113,3 +113,15 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 - SPRITE's Option key sends Esc+ (`Option Key Sends` 2), set in iTerm2 Settings and pulled into the repo.
 - iTerm2 leaves out keys equal to the parent profile's value when it saves a dynamic profile (here `Window Type` 0, and NODE's `Cursor Type` 2, both inherited from the parent profile "Default") and writes keys in its own order. The repo keeps that, except NODE's `Cursor Type` 2 (block), which is written back explicitly: NODE's design needs a block cursor, and an omitted key would follow whatever "Default" is set to on that Mac. A later pull may drop it again; the NODE cursor test then fails, and the fix is to re-add it.
 - The SPRITE byte-for-byte test pin moves from the pre-move commit to this pull, the last deliberate SPRITE change.
+
+## 2026-10-31: Themes may come from any screen; PHOSPHOR theme
+
+- A theme is now a look taken from a game screen or a real-world display, no longer only from *Metal Gear Solid 2*. The repo is retitled "Screen terminal themes" (README, `AGENTS.md`, `GLOSSARY.md`, `install.sh`). Rejected: reaching amber through MGSV's iDroid to keep the MGS2-only rule, and an "outside themes" glossary section.
+- PHOSPHOR, after 1980s amber CRTs and the amber Pip-Boy in *Fallout: New Vegas*, with equal weight, is a third profile with its own GUID (`66417556-39F6-45DE-AB0B-B4DB2A94DB55`, in `install.sh`) and live file `phosphor.json`. SPRITE stays the default.
+- One PHOSPHOR palette for both macOS modes. Text is P3 CRT amber `#FFB000` on warm near-black `#120D06`. Rejected: the Pip-Boy's yellower `#FFB642`, a mix of the two, and pure black.
+- ANSI hues are tinted 12% toward amber, not strict monochrome: red and green in diffs must stay apart. Red is the most saturated color. Rejected: strict mono and "mono plus red".
+- Selection is inverse amber (dark text on an amber bar), like the Pip-Boy highlight.
+- CRT effects: a blinking block cursor only. Rejected: a tiled scanline background image (iTerm2 has no CRT shader).
+- Font stays Share Tech Mono. Rejected: VT323 and Monofonto (the Pip-Boy font, not on Homebrew).
+- The prompt uses NODE's labels plus one panel, the `PHOSPHOR` tag in dark on amber. The failure line is the RobCo terminal warning `!!! WARNING: LOCKOUT IMMINENT !!! [<status>]`. `bash/bashrc` picks the config from `ITERM_PROFILE` (`NODE` or `PHOSPHOR`).
+- Reference images: a New Vegas STATS screenshot (© Bethesda, from the Fallout Wiki) and an IBM 5155 amber CRT photo (Hubert Berberich, CC BY-SA 3.0, Wikimedia Commons, scaled down), credited in the README and `themes/phosphor/design.md`. No free photo of an early Bloomberg Terminal screen was found.
