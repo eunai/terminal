@@ -10,9 +10,9 @@ Name domain concepts with the terms in `GLOSSARY.md`. An _Avoid_ list applies on
 
 When a tool or `sync.sh` gains an argument, its old call keeps working with a default (`sprite` for a theme), and a test calls it the old way. The spec for NODE asked for this and the first build of it broke `build-iterm.py build`.
 
-## Tools stand alone
+## Theme facts live in the Theme module
 
-`sync.sh` runs the Python tools as `python3 -I`, which drops the script's folder from the import path, so one tool cannot import another. A few duplicated lines between tools (theme lookup in `build-iterm.py` and `contrast.py`) are the accepted price; share code only inside one file.
+`tools/theme.py` is the one place that knows a theme: lookup and the unknown-theme message, the default theme, palette pair or single palette, hex to iTerm2 conversion, preset names and the live profile path. `build-iterm.py` and `contrast.py` ask it rather than reading `themes/` themselves. `sync.sh` runs the tools as `python3 -I`, which drops the script's folder from the import path, so each tool puts its own folder on `sys.path` before `import theme`. `sync.sh` still keeps its own theme list and live path until its sync decisions move to Python.
 
 ## Tests drive commands from outside
 
