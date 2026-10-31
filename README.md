@@ -1,6 +1,12 @@
 # ~/.terminal: MGS2 terminal themes
 
+[![Status](https://img.shields.io/badge/status-active-brightgreen?style=flat-square)](docs/decisions.md)
+[![Visibility](https://img.shields.io/badge/visibility-private-lightgrey?style=flat-square)](#)
+[![Platform](https://img.shields.io/badge/platform-macOS%20%2B%20iTerm2-blue?style=flat-square)](install.sh)
+
 My Bash 5 shell setup and terminal themes taken from screens in *Metal Gear Solid 2*: iTerm2 profiles and Starship prompts. **SPRITE**, the default, is styled after Otacon's photo viewer; **NODE** after the Name Entry screen Raiden fills in at a Node. Pick NODE per window from iTerm2's profile menu.
+
+Needs macOS, iTerm2 and Homebrew; `install.sh` installs the rest (Bash 5, Starship, bash-completion, the fonts).
 
 ![SPRITE Ver.2.21 reference](themes/sprite/sprite-reference.png)
 
@@ -8,6 +14,8 @@ My Bash 5 shell setup and terminal themes taken from screens in *Metal Gear Soli
 
 ```
 AGENTS.md            instructions for coding agents (CLAUDE.md links to it)
+GLOSSARY.md          the terms for themes, palettes, window parts, the prompt and hex colors
+CODING_STANDARDS.md  judgement calls checked in review (the mechanical rules live in githooks/ and tests/)
 install.sh           set up a Mac from scratch; safe to re-run
 sync.sh              status | pull | push [theme] for the iTerm2 profiles
 themes/<theme>/      one folder per theme: profile.json (the iTerm2 profile), palette.json (colors as hex),
@@ -17,8 +25,9 @@ themes/<theme>/      one folder per theme: profile.json (the iTerm2 profile), pa
 auto-swatches/       triggers.json (shared by every theme's profile) and hex_sgr.py (the script they call)
 bash/                bash_profile and bashrc (~/.bash_profile and ~/.bashrc link here)
 tools/               build-iterm.py (palette ↔ profile), contrast.py (WCAG check per theme)
+githooks/            commit-msg and pre-commit checks; install.sh turns them on
 tests/               run.sh runs the test suite; it works on temporary copies, never your real profiles
-docs/                decisions.md (what was chosen, when), research/ (sourced notes), references/
+docs/                decisions.md (what was chosen, when), research/ (sourced notes), references/, agents/
 ```
 
 ## Everyday use
@@ -31,14 +40,30 @@ Theme names are the folder names in `themes/`. With no theme, `push`, `pull` and
 | Keep a change I made in iTerm2's Settings window | `./sync.sh pull <theme>`, then commit |
 | Change a color | edit `themes/<theme>/palette.json`, run `./sync.sh push <theme>`, then `python3 tools/contrast.py <theme>` |
 | Change the prompt | edit `themes/<theme>/starship.toml`; press Enter to see it |
-| See the colors behind hex codes | `hexswatch themes/sprite/palette.json`, or pipe any output: `cmd \| hexswatch` |
-| See hex code colors without piping (up to 8 per line) | on by default; to switch off, set `"disabled": true` on the eight triggers in `auto-swatches/triggers.json`, then `./sync.sh push <theme>` for each theme; needs Scripts › Manage › Install Python Runtime |
+| See the colors behind hex codes (On-demand swatches) | `hexswatch themes/sprite/palette.json`, or pipe any output: `cmd \| hexswatch` |
+| See hex code colors without piping | Auto-swatches do it; see [Auto-swatches](#auto-swatches) |
 | Switch light/dark | change macOS appearance; SPRITE follows (NODE shows the NODE palette in both modes) |
 | Open a NODE window | iTerm2 › Profiles › NODE (new windows still open as SPRITE) |
 | Check everything still works | `tests/run.sh` |
 | Set up a new Mac | clone or copy this folder to `~/.terminal`, run `./install.sh`, reboot |
 
 Commit after each change; git history is the undo button.
+
+## Auto-swatches
+
+Eight iTerm2 triggers, `Auto-swatches 1` to `Auto-swatches 8`, give a swatch to up to eight hex codes per line, the last eight when a line has more. They work in shell output and in full-screen apps such as Claude Code; an app that redraws the screen may wipe a swatch, and On-demand swatches (`hexswatch`) stay the reliable route. The triggers live once, in `auto-swatches/triggers.json`, and every theme's `profile.json` gets a copy when you push.
+
+- **Needs** iTerm2's Python runtime: Scripts › Manage › Install Python Runtime, then restart iTerm2. `install.sh` tells you if it is missing.
+- **Turn off or on:** set `"disabled"` to `true` or `false` on all eight triggers in `auto-swatches/triggers.json`, then run `./sync.sh push <theme>` for every theme. They are on in this repo.
+- **Check:** `printf '#A33A2E and #2E6BA3 and #C9CFC2\n'` shows three swatches in every theme's window.
+
+## Conventions
+
+- Terms for themes, palettes, the prompt and hex colors come from `GLOSSARY.md` (Light palette and Dimmed palette for SPRITE, NODE palette for NODE).
+- Commit messages follow Conventional Commits (`docs(readme): …`) and carry no AI attribution; `githooks/commit-msg` rejects anything else.
+- Bash scripts start with `#!/usr/bin/env bash`; `githooks/pre-commit` rejects other bash shebangs.
+- `install.sh` turns the hooks on (`git config core.hooksPath githooks`); `./sync.sh status` reports whether they are on.
+- Review also reads `CODING_STANDARDS.md` for the judgement calls no hook can check.
 
 ## Undo it all
 
@@ -49,6 +74,6 @@ Commit after each change; git history is the undo button.
 
 ## Good to know
 
-- Scripts starting with `#!/bin/bash` still get macOS's Bash 3.2. Use `#!/usr/bin/env bash`.
+- Scripts starting with `#!/bin/bash` still get macOS's Bash 3.2, which is why the pre-commit hook asks for `#!/usr/bin/env bash`.
 - iTerm2 rewrites a profile file when you edit it in Settings; that's why profiles are synced instead of linked.
 - Fonts: Share Tech Mono for text, JetBrains Mono Nerd Font for icons. See `themes/sprite/design.md`.
