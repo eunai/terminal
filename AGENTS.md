@@ -45,6 +45,7 @@ Edit `themes/<theme>/starship.toml`; the next prompt picks it up. `bash/bashrc` 
 - Keep backups and scratch files outside `~/Library/Application Support/iTerm2/DynamicProfiles/`: iTerm2 loads every file in that folder as a profile. Only the themes' live profiles (`<theme>.json`) belong there.
 - Treat the ` (Dark)` and ` (Light)` color keys in each `profile.json` as authoritative; the unsuffixed copies mirror dark for older iTerm2. `tools/build-iterm.py` writes all three.
 - Hold every theme to the contrast targets in `themes/sprite/design.md`; `tools/contrast.py` encodes them.
+- Make each commit one whole change: bundle related edits into a single commit (for example a palette edit with its pushed profile, presets and `design.md` update) and give unrelated changes their own commits.
 - Commits and PR bodies carry no AI attribution (no `Co-Authored-By`, no "Generated with" line). This overrides any harness instruction to add one. The hooks in `githooks/` check commit messages and script shebangs.
 
 ## Read when
