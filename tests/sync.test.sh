@@ -179,8 +179,7 @@ test_node_profile_identity_font_and_cursor() {
   assert_eq "$(json_get "$f" 'p["Dynamic Profile Parent GUID"]')" "$(json_get "$s" 'p["Dynamic Profile Parent GUID"]')" "parent profile"
   assert_eq "$(json_get "$f" 'p["Normal Font"].split()[0]')" "ShareTechMono-Regular" "font"
   assert_eq "$(json_get "$f" 'p["Non Ascii Font"]')" "$(json_get "$s" 'p["Non Ascii Font"]')" "non-ASCII font"
-  # iTerm2 drops keys that equal its default when it saves a profile; an absent Cursor Type is the default block (2).
-  assert_eq "$(json_get "$f" 'p.get("Cursor Type", 2)')" "2" "block cursor"
+  assert_eq "$(json_get "$f" 'p["Cursor Type"]')" "2" "block cursor"
   assert_eq "$(json_get "$f" 'p["Use Tab Color"]')" "True" "tab color"
   [[ -f "$ROOT/themes/node/NODE.itermcolors" ]] || fail "NODE preset missing"
   assert_contains "$(cat "$ROOT/install.sh")" '"Default Bookmark Guid" -string "$SPRITE_GUID"' "SPRITE stays default"

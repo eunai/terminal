@@ -111,5 +111,5 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 ## 2026-10-31: Settings pull adds Esc+ and keeps iTerm2's default-dropping
 
 - SPRITE's Option key sends Esc+ (`Option Key Sends` 2), set in iTerm2 Settings and pulled into the repo.
-- iTerm2 leaves out keys equal to its defaults when it saves a profile (here `Window Type` 0 and NODE's `Cursor Type` 2, the block cursor) and writes keys in its own order. The repo keeps iTerm2's version rather than re-adding them, so the next pull does not show them as a difference again; the NODE cursor test reads an absent `Cursor Type` as the default block.
+- iTerm2 leaves out keys equal to the parent profile's value when it saves a dynamic profile (here `Window Type` 0, and NODE's `Cursor Type` 2, both inherited from the parent profile "Default") and writes keys in its own order. The repo keeps that, except NODE's `Cursor Type` 2 (block), which is written back explicitly: NODE's design needs a block cursor, and an omitted key would follow whatever "Default" is set to on that Mac. A later pull may drop it again; the NODE cursor test then fails, and the fix is to re-add it.
 - The SPRITE byte-for-byte test pin moves from the pre-move commit to this pull, the last deliberate SPRITE change.

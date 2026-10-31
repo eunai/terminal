@@ -686,7 +686,8 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Enable Triggers in Interactive Apps": true
+      "Enable Triggers in Interactive Apps": true,
+      "Cursor Type": 2
     }
   ]
 }
