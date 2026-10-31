@@ -122,6 +122,17 @@ test_every_profile_holds_the_same_eight_triggers() {
   done
 }
 
+test_build_without_auto_swatches_folder_leaves_triggers_alone() {
+  sandbox
+  rm -r "$ROOT/auto-swatches"
+  json_edit "$ROOT/themes/sprite/profile.json" 'p["Triggers"][0]["disabled"] = True; p["Enable Triggers in Interactive Apps"] = False'
+  local keys='json.dumps([p[k] for k in ("Triggers", "Triggers Use Interpolated Strings", "Enable Triggers in Interactive Apps")])'
+  local before; before="$(json_get "$ROOT/themes/sprite/profile.json" "$keys")"
+  "$ROOT/sync.sh" push sprite >/dev/null || fail "push failed"
+  assert_eq "$(json_get "$ROOT/themes/sprite/profile.json" "$keys")" "$before" "trigger keys"
+  [[ ! -e "$ROOT/auto-swatches" ]] || fail "build recreated auto-swatches/"
+}
+
 test_unknown_theme_fails_with_usage_listing_themes() {
   sandbox
   local out rc
