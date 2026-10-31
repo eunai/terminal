@@ -46,7 +46,7 @@ Contrast targets are shared by every theme and live in [SPRITE's design doc](../
 
 - Cursor: a blinking block (`Cursor Type` 2, `Blinking Cursor` true), amber with dark text under it.
 - Fonts as SPRITE and NODE: Share Tech Mono 18 for text, JetBrains Mono Nerd Font Mono 14 for icons and other non-ASCII. The Pip-Boy's own font, Monofonto, is not on Homebrew; the person chose Share Tech Mono.
-- Every other setting (transparency, blur, keyboard map, ligatures, inherited parent profile) matches NODE's profile.
+- Every other setting (transparency, blur, keyboard map, ligatures, inherited parent profile) started from NODE's profile; Settings edits made later are kept, so the two may differ.
 
 ## Prompt
 

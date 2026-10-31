@@ -154,6 +154,18 @@ test_a_node_settings_edit_in_one_mode_comes_back_on_pull() {
 
 # Identity tests check only what the repo owns: Name, Guid and parent profile. Fonts, cursor and other
 # settings are the person's to change in iTerm2's Settings window (Settings edits), so no test pins them.
+test_sprite_profile_identity() {
+  sandbox
+  local f="$ROOT/themes/sprite/profile.json" n="$ROOT/themes/node/profile.json" ph="$ROOT/themes/phosphor/profile.json"
+  assert_eq "$(json_get "$f" 'p["Name"]')" "SPRITE Ver.2.21"
+  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(grep -o 'SPRITE_GUID=[0-9A-F-]*' "$ROOT/install.sh" | cut -d= -f2)" "GUID recorded in install.sh"
+  [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$n" 'p["Guid"]')" ]] || fail "SPRITE reuses NODE's GUID"
+  [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$ph" 'p["Guid"]')" ]] || fail "SPRITE reuses PHOSPHOR's GUID"
+  assert_eq "$(json_get "$f" 'p["Dynamic Profile Parent GUID"]')" "$(json_get "$n" 'p["Dynamic Profile Parent GUID"]')" "parent profile"
+  [[ -f "$ROOT/themes/sprite/SPRITE-Dark.itermcolors" ]] || fail "SPRITE dark preset missing"
+  [[ -f "$ROOT/themes/sprite/SPRITE-Light.itermcolors" ]] || fail "SPRITE light preset missing"
+}
+
 test_node_profile_identity() {
   sandbox
   local f="$ROOT/themes/node/profile.json" s="$ROOT/themes/sprite/profile.json"

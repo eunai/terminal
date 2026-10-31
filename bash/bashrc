@@ -15,7 +15,7 @@ esac
 # profile) uses ~/.config/starship.toml, which links to PHOSPHOR's, the default profile's prompt.
 _terminal_theme=""
 case "${ITERM_PROFILE:-}" in
-  SPRITE | "SPRITE "*) _terminal_theme=sprite ;;
+  SPRITE | "SPRITE Ver.2.21") _terminal_theme=sprite ;;
   NODE) _terminal_theme=node ;;
   PHOSPHOR) _terminal_theme=phosphor ;;
 esac

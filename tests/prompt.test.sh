@@ -37,6 +37,13 @@ test_shell_in_another_profile_uses_phosphor_prompt() {
   assert_contains "$out" " PHOSPHOR "
 }
 
+test_shell_in_an_unrelated_sprite_named_profile_uses_phosphor_prompt() {
+  sandbox; link_home
+  local out; out="$(shell_prompt ITERM_PROFILE='SPRITE custom' | strip_sgr)"
+  assert_contains "$out" " PHOSPHOR "
+  assert_not_contains "$out" " SPRITE "
+}
+
 test_shell_in_sprite_profile_uses_sprite_prompt() {
   sandbox; link_home
   local out; out="$(shell_prompt ITERM_PROFILE='SPRITE Ver.2.21' | strip_sgr)"
