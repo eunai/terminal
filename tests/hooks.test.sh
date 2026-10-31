@@ -79,7 +79,8 @@ test_pre_commit_accepts_a_nul_before_a_bin_bash_shebang() {
   assert_eq "$out" "" "hook output"
 }
 
-# A guard, not a regression test: the parent commit also accepted this, by deleting the NUL.
+# A guard, not a regression test: earlier versions of the hook also accepted this (a986ff6 by
+# deleting the NUL, 7f8dd99 by marking it as 0x01).
 test_pre_commit_accepts_a_nul_inside_an_env_bash_shebang() {
   sandbox
   printf '#!/usr/bin/env ba\0sh\n' >"$ROOT/blob.bin"
