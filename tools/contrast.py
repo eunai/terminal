@@ -4,8 +4,9 @@
   contrast.py [theme] [profile.json]   default profile: the theme's live iTerm2 Dynamic Profile,
                                        or themes/<theme>/profile.json before the first push
 
-A theme with Light and Dimmed palettes is graded in both modes; a theme with one palette
-(themes/<theme>/palette.json holds "palette") is graded once.
+A theme with a palette pair (SPRITE's Light and Dimmed palettes) is graded in both modes; a theme
+with a single palette is graded once. The Theme module (tools/theme.py) finds the theme, its live
+profile and the colors of each mode.
 
 Targets (see themes/sprite/design.md): text and ANSI 1-6, 9-14 >= 4.5 (AA);
 foreground >= 4.5; bright black (dim text) and cursor >= 3.0.
@@ -18,9 +19,9 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-THEMES = ROOT / "themes"
-LIVE_DIR = Path.home() / "Library/Application Support/iTerm2/DynamicProfiles"
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python3 -I leaves the script's folder out
+import theme  # noqa: E402
+
 low = False
 
 
@@ -44,12 +45,7 @@ def grade(r, target):
     return f"LOW (target {target})"
 
 
-def to_hex(c):
-    return "#%02X%02X%02X" % tuple(round(c[k] * 255) for k in ("Red Component", "Green Component", "Blue Component"))
-
-
-def report_mode(p, mode, title):
-    c = {k[:-len(mode) - 3]: to_hex(v) for k, v in p.items() if k.endswith(f"({mode})") and isinstance(v, dict)}
+def report_mode(title, c):
     bg = c["Background Color"]
     dark_bg = lum(bg) < 0.18
     print(f"\n== {title}  background {bg}")
@@ -79,26 +75,19 @@ def report_starship(path):
 
 
 def main(args):
-    theme = args[0] if args else "sprite"
-    d = THEMES / theme
-    if not (d / "profile.json").is_file():
-        known = " ".join(sorted(p.name for p in THEMES.iterdir() if (p / "profile.json").is_file()))
-        sys.exit(f"usage: contrast.py [theme] [profile.json]\nunknown theme {theme!r}; themes: {known}")
+    t = theme.load(args[0] if args else theme.DEFAULT)
     if len(args) > 1:
         path = Path(args[1])
-    elif (LIVE_DIR / f"{theme}.json").is_file():
-        path = LIVE_DIR / f"{theme}.json"
+    elif t.live_path.is_file():
+        path = t.live_path
     else:
-        path = d / "profile.json"
+        path = t.dir / "profile.json"
     profile = json.loads(path.read_text())["Profiles"][0]
-    print(f"theme: {theme}\nprofile: {path}")
-    if "palette" in json.loads((d / "palette.json").read_text()):
-        report_mode(profile, "Dark", f"{theme.upper()} palette")
-    else:
-        for mode in ("Dark", "Light"):
-            report_mode(profile, mode, mode)
-    if (d / "starship.toml").is_file():
-        report_starship(d / "starship.toml")
+    print(f"theme: {t.name}\nprofile: {path}")
+    for title, colors in t.modes(profile):
+        report_mode(title, colors)
+    if (t.dir / "starship.toml").is_file():
+        report_starship(t.dir / "starship.toml")
     sys.exit(1 if low else 0)
 
 
