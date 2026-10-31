@@ -99,3 +99,11 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 - After the NODE retro: `githooks/commit-msg` rejects AI attribution and non-Conventional subjects, and `githooks/pre-commit` rejects bash shebangs other than `#!/usr/bin/env bash`. `install.sh` sets `core.hooksPath`; `sync.sh status` reports it. Both rules left `AGENTS.md` except the line that overrides harness attribution instructions, which now also covers PR bodies (the person's choice).
 - Rejected: a script that flags glossary _Avoid_ terms in docs. A prototype found 37 hits, nearly all valid uses ("Dimmed palette" as SPRITE's term, "Nerd Font"), because each _Avoid_ list is scoped to one entry's meaning. It went to `CODING_STANDARDS.md` as a judgement call.
 - Not done for now: running `tests/run.sh` in a pre-commit hook or CI (the person's choice).
+
+## 2026-10-31: One Theme module for the Python tools
+
+- `tools/theme.py` (standard library only) now holds every theme fact the Python tools share: the default theme (`sprite`), theme lookup and its unknown-theme message, whether a theme has a palette pair or a single palette (only this module reads the `palette.json` shape), hex to iTerm2 conversion, preset names, the live profile path, and the build, extract and extract-triggers steps. `build-iterm.py` and `contrast.py` keep their commands, arguments and output; `same` stays in `build-iterm.py`. Before, the palette-shape check sat in four places and the lookup, conversion and live path were copied between tools.
+- Reverses "Tools stand alone" in `CODING_STANDARDS.md`: each tool puts its own folder on `sys.path` before `import theme`, so `python3 -I` still works from any folder (Python 3.14 under `-I` does not search the script's folder).
+- `contrast.py` now prints exactly the build tool's unknown-theme message, without its former `usage:` line.
+- `sync.sh` is unchanged and keeps its own theme list, live path and default theme; moving its sync decisions to Python is a later, separate change (candidate 2 of the architecture review). SPRITE's build stays byte-identical to the pinned pre-move commit.
+- Glossary gains Live profile, Preset, Palette pair and Single palette; code uses `paired` for a palette pair.

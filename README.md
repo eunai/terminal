@@ -23,7 +23,7 @@ themes/<theme>/      one folder per theme: profile.json (the iTerm2 profile), pa
   node/              NODE (bash/bashrc loads its starship.toml in NODE windows)
 auto-swatches/       triggers.json (shared by every theme's profile) and hex_sgr.py (the script they call)
 bash/                bash_profile and bashrc (~/.bash_profile and ~/.bashrc link here)
-tools/               build-iterm.py (palette ↔ profile), contrast.py (WCAG check per theme)
+tools/               build-iterm.py (palette ↔ profile), contrast.py (WCAG check per theme), theme.py (what both know about a theme)
 githooks/            commit-msg and pre-commit checks; install.sh turns them on
 tests/               run.sh runs the test suite; it works on temporary copies, never your real profiles
 docs/                decisions.md (what was chosen, when), research/ (sourced notes), references/, agents/

@@ -59,4 +59,24 @@ test_node_grades_one_palette_and_no_panels() {
   assert_not_contains "$(grep 'Ansi 7 Color' <<<"$out")" "no target" "ANSI 7 is text on a dark background"
 }
 
+test_build_tool_and_contrast_print_the_same_unknown_theme_message() {
+  sandbox
+  local build contrast
+  build="$(python3 -I "$ROOT/tools/build-iterm.py" build nerd 2>&1)" && fail "build-iterm.py exit status 0"
+  contrast="$(python3 -I "$ROOT/tools/contrast.py" nerd 2>&1)" && fail "contrast.py exit status 0"
+  assert_eq "$build" "unknown theme 'nerd'; themes: node sprite" "build-iterm.py message"
+  assert_eq "$contrast" "$build" "contrast.py message"
+}
+
+test_tools_import_the_theme_module_isolated_from_a_folder_outside_the_repo() {
+  sandbox
+  local out
+  cd "$HOME" || return
+  out="$(python3 -I "$ROOT/tools/build-iterm.py" build node 2>&1)" || fail "build-iterm.py: $out"
+  assert_contains "$out" "built themes/node/profile.json and NODE.itermcolors from palette.json"
+  out="$(python3 -I "$ROOT/tools/contrast.py" node 2>&1)" || fail "contrast.py: $out"
+  assert_contains "$out" "== NODE palette  background "
+  assert_eq "$(git -C "$ROOT" status --porcelain)" "" "committed files changed"
+}
+
 run_tests

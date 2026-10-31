@@ -1,0 +1,147 @@
+"""The Theme module: every fact about a theme in one place, for tools/build-iterm.py and tools/contrast.py.
+
+  theme.load(name) -> Theme      ends with "unknown theme ...; themes: ..." for an unknown name
+  theme.DEFAULT                  the theme a tool acts on when given none
+
+A Theme knows whether it has a palette pair (themes/<theme>/palette.json holds "light" and "dark",
+as SPRITE's Light and Dimmed palettes) or a single palette (it holds "palette", as the NODE palette);
+only this module reads that shape. It builds the profile and presets from the palette, extracts the
+palette and the Auto-swatches triggers back from the profile, gives the colors to grade per mode, and
+names its live profile. Standard library only: the tools run it under python3 -I.
+"""
+import json
+import plistlib
+import sys
+from pathlib import Path
+
+DEFAULT = "sprite"
+ROOT = Path(__file__).resolve().parent.parent
+THEMES = ROOT / "themes"
+LIVE_DIR = Path.home() / "Library/Application Support/iTerm2/DynamicProfiles"
+TRIGGERS = ROOT / "auto-swatches" / "triggers.json"
+TRIGGER_KEYS = ("Triggers Use Interpolated Strings", "Enable Triggers in Interactive Apps", "Triggers")
+TRIGGERS_NOTE = ("The Auto-swatches triggers, written into every theme's profile by tools/build-iterm.py. "
+                 "Edit here, then ./sync.sh push <theme> for each theme; "
+                 "./sync.sh pull brings edits made in iTerm2 Settings back here.")
+PALETTE_NOTE = "Edit hex values here, then run ./sync.sh push THEME. Keys are iTerm2 color names."
+MODES = ("Dark", "Light")
+CHANNELS = ("Red Component", "Green Component", "Blue Component")
+
+
+def to_hex(c):
+    """An iTerm2 color (float components) as a hex code."""
+    return "#%02X%02X%02X" % tuple(round(c[k] * 255) for k in CHANNELS)
+
+
+def to_iterm(h):
+    """A hex code as an iTerm2 color."""
+    h = h.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    return {"Red Component": r, "Green Component": g, "Blue Component": b,
+            "Alpha Component": 1.0, "Color Space": "sRGB"}
+
+
+def names():
+    return sorted(p.name for p in THEMES.iterdir() if (p / "profile.json").is_file())
+
+
+def load(name):
+    if not (THEMES / name / "profile.json").is_file():
+        sys.exit(f"unknown theme {name!r}; themes: {' '.join(names())}")
+    return Theme(name)
+
+
+def _color_keys(p, suffix):
+    keys = [k for k, v in p.items() if k.endswith(suffix) and isinstance(v, dict) and "Red Component" in v]
+    return sorted(keys, key=lambda k: (not k.startswith("Ansi"), int(k.split()[1]) if k.startswith("Ansi") else 0, k))
+
+
+class Theme:
+    def __init__(self, name):
+        self.name = name
+        self.dir = THEMES / name
+        self.live_path = LIVE_DIR / f"{name}.json"
+        self._profile_path = self.dir / "profile.json"
+        self._palette_path = self.dir / "palette.json"
+        self.paired = "palette" not in self._palette()
+
+    def _palette(self):
+        return json.loads(self._palette_path.read_text())
+
+    def _mode_palettes(self, palette):
+        """{mode: colors} for each macOS mode; a single palette serves both."""
+        if self.paired:
+            return {mode: palette[mode.lower()] for mode in MODES}
+        return {mode: palette["palette"] for mode in MODES}
+
+    def _presets(self, palette):
+        """{file name: colors}: <THEME>.itermcolors for a single palette, <THEME>-Dark/-Light for a pair."""
+        upper = self.name.upper()
+        if self.paired:
+            return {f"{upper}-{mode}.itermcolors": palette[mode.lower()] for mode in MODES}
+        return {f"{upper}.itermcolors": palette["palette"]}
+
+    def build(self):
+        """palette.json and the shared triggers -> profile.json and presets."""
+        palette = self._palette()
+        data = json.loads(self._profile_path.read_text())
+        p = data["Profiles"][0]
+        p["Use Separate Colors for Light and Dark Mode"] = True
+        for mode, colors in self._mode_palettes(palette).items():
+            for key, hexval in colors.items():
+                p[f"{key} ({mode})"] = to_iterm(hexval)
+                if mode == "Dark":
+                    p[key] = to_iterm(hexval)  # unsuffixed keys mirror dark for older iTerm2
+        if TRIGGERS.is_file():
+            shared = json.loads(TRIGGERS.read_text())
+            for key in TRIGGER_KEYS:
+                p[key] = shared[key]
+        self._profile_path.write_text(json.dumps(data, indent=2) + "\n")
+        presets = self._presets(palette)
+        for fname, colors in presets.items():
+            with open(self.dir / fname, "wb") as f:
+                plistlib.dump({k: to_iterm(v) for k, v in colors.items() if k != "Tab Color"}, f)
+        print(f"built themes/{self.name}/profile.json and {', '.join(presets)} from palette.json")
+
+    def extract(self, dest=None):
+        """profile.json colors -> palette.json (or dest)."""
+        dest = Path(dest) if dest else self._palette_path
+        current = self._palette()
+        p = json.loads(self._profile_path.read_text())["Profiles"][0]
+        out = {"_note": current.get("_note", PALETTE_NOTE)}
+        if self.paired:
+            for mode in MODES:
+                suffix = f" ({mode})"
+                out[mode.lower()] = {k[:-len(suffix)]: to_hex(p[k]) for k in _color_keys(p, suffix)}
+        else:
+            # One palette in three copies: (Dark), (Light) and unsuffixed. An edit made in iTerm2
+            # Settings changes one copy, so the copy that disagrees with the other two is the edit.
+            colors = {}
+            for k in _color_keys(p, " (Dark)"):
+                base = k[:-len(" (Dark)")]
+                dark, light, plain = (to_hex(p[x]) if x in p else None for x in (k, f"{base} (Light)", base))
+                colors[base] = light if (dark == plain and light and light != dark) else dark
+            out["palette"] = colors
+        dest.write_text(json.dumps(out, indent=2) + "\n")
+        print(f"extracted {dest} from themes/{self.name}/profile.json")
+
+    def extract_triggers(self, dest=None):
+        """profile.json triggers -> auto-swatches/triggers.json (or dest); nothing if the profile has none."""
+        dest = Path(dest) if dest else TRIGGERS
+        p = json.loads(self._profile_path.read_text())["Profiles"][0]
+        if not all(k in p for k in TRIGGER_KEYS):
+            return
+        out = {"_note": TRIGGERS_NOTE}
+        out.update({k: p[k] for k in TRIGGER_KEYS})
+        dest.write_text(json.dumps(out, indent=2) + "\n")
+        print(f"extracted {dest} from themes/{self.name}/profile.json")
+
+    def modes(self, profile):
+        """[(title, {color name: hex})] to grade in a profile: Dark and Light for a palette pair,
+        one "<THEME> palette" entry for a single palette."""
+        def colors(mode):
+            suffix = f" ({mode})"
+            return {k[:-len(suffix)]: to_hex(v) for k, v in profile.items() if k.endswith(suffix) and isinstance(v, dict)}
+        if self.paired:
+            return [(mode, colors(mode)) for mode in MODES]
+        return [(f"{self.name.upper()} palette", colors("Dark"))]
