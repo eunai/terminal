@@ -55,4 +55,14 @@ test_pre_commit_accepts_an_env_bash_shebang() {
   assert_status $? 0 "env bash shebang: $out"
 }
 
+test_pre_commit_accepts_a_binary_file_without_warnings() {
+  sandbox
+  printf '\xff\xd8\0JFIF\n' >"$ROOT/image.jpg"   # a NUL byte on the first line, as in a JPEG
+  git -C "$ROOT" add image.jpg
+  local out; out="$(git -C "$ROOT" -c user.name=test -c user.email=test@example.invalid -c core.hooksPath=githooks \
+    commit -q -m 'docs: add an image' 2>&1)"
+  assert_status $? 0 "binary commit: $out"
+  assert_eq "$out" "" "hook output"
+}
+
 run_tests

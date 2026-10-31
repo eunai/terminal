@@ -5,7 +5,8 @@ set -euo pipefail
 
 bad=0
 while IFS= read -r -d '' f; do
-  first="$(git show ":$f" 2>/dev/null | head -n 1)" || true
+  # tr drops NUL bytes (binary files): Bash warns when a command substitution holds one.
+  first="$(git show ":$f" 2>/dev/null | head -n 1 | LC_ALL=C tr -d '\0')" || true
   if [[ "$first" == '#!'*bash* && "$first" != '#!/usr/bin/env bash' ]]; then
     echo "pre-commit: $f starts with '$first'; use '#!/usr/bin/env bash'." >&2
     bad=1
