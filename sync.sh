@@ -96,7 +96,7 @@ status() {
   echo "symlinks:"
   check_link "$HOME/.bash_profile" "$ROOT/bash/bash_profile"
   check_link "$HOME/.bashrc" "$ROOT/bash/bashrc"
-  check_link "$HOME/.config/starship.toml" "$ROOT/themes/sprite/starship.toml"
+  check_link "$HOME/.config/starship.toml" "$ROOT/themes/phosphor/starship.toml"
   check_link "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py" "$ROOT/auto-swatches/hex_sgr.py"
 
   echo "git hooks:"

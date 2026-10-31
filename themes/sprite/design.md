@@ -80,4 +80,4 @@ I'm sorry -- you need to take another one. [1]
 
 ## iTerm2 global settings
 
-Set by `install.sh`, apply to every profile: Automatic theme (`TabStyleWithAutomaticOption = 4`; see Chrome above), margins 14 px sides and 10 px top and bottom, SPRITE as default profile. Each theme's profile inherits from this Mac's original profile through `Dynamic Profile Parent GUID`; on another Mac iTerm2 falls back to its own default for anything a theme leaves unset.
+Set by `install.sh`, apply to every profile: Automatic theme (`TabStyleWithAutomaticOption = 4`; see Chrome above), margins 14 px sides and 10 px top and bottom, PHOSPHOR as the default profile (SPRITE is picked per window). Each theme's profile inherits from the parent profile, this Mac's original profile named "Default", through `Dynamic Profile Parent GUID`; on another Mac iTerm2 falls back to its own default for anything a theme leaves unset.

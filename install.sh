@@ -5,9 +5,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BASH5=/opt/homebrew/bin/bash
-SPRITE_GUID=5B21D0C0-0221-4A11-9E00-07AC0D000221   # default profile
+SPRITE_GUID=5B21D0C0-0221-4A11-9E00-07AC0D000221   # themes/sprite/profile.json; picked per window
 NODE_GUID=986EFFD6-46A2-4E2A-A4B8-7548F4127980     # themes/node/profile.json; picked per window
-PHOSPHOR_GUID=66417556-39F6-45DE-AB0B-B4DB2A94DB55 # themes/phosphor/profile.json; picked per window
+PHOSPHOR_GUID=66417556-39F6-45DE-AB0B-B4DB2A94DB55 # themes/phosphor/profile.json; the default profile
 LAUNCHD_PATH=/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 
 step() { printf '\n==> %s\n' "$*"; }
@@ -39,7 +39,7 @@ link() {
 }
 link "$ROOT/bash/bash_profile" "$HOME/.bash_profile"
 link "$ROOT/bash/bashrc" "$HOME/.bashrc"
-link "$ROOT/themes/sprite/starship.toml" "$HOME/.config/starship.toml"   # SPRITE prompt; bash/bashrc picks other themes' configs
+link "$ROOT/themes/phosphor/starship.toml" "$HOME/.config/starship.toml"   # PHOSPHOR prompt (default profile); bash/bashrc picks each theme's config
 link "$ROOT/auto-swatches/hex_sgr.py" "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py"
 
 step "Git hooks (commit message and shebang checks)"
@@ -80,7 +80,7 @@ step "iTerm2 profiles and global settings"
 for theme in "$ROOT"/themes/*/; do
   "$ROOT/sync.sh" push "$(basename "$theme")"
 done
-defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "$SPRITE_GUID"
+defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "$PHOSPHOR_GUID"   # default profile: new windows open in PHOSPHOR
 defaults write com.googlecode.iterm2 TabStyleWithAutomaticOption -int 4   # Automatic theme: chrome follows macOS appearance
 defaults write com.googlecode.iterm2 TerminalMargin -int 14
 defaults write com.googlecode.iterm2 TerminalVMargin -int 10

@@ -3,7 +3,7 @@
 [![Visibility](https://img.shields.io/badge/visibility-private-lightgrey?style=flat-square)](#)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%2B%20iTerm2-blue?style=flat-square)](install.sh)
 
-My Bash 5 shell setup and terminal themes taken from screens, in games and on real displays: iTerm2 profiles and Starship prompts. From *Metal Gear Solid 2*: **SPRITE**, the default, is styled after Otacon's photo viewer; **NODE** after the Name Entry screen Raiden fills in at a Node. **PHOSPHOR** is amber on warm black, after 1980s amber CRTs and the Pip-Boy in *Fallout: New Vegas*. Pick NODE or PHOSPHOR per window from iTerm2's profile menu.
+My Bash 5 shell setup and terminal themes taken from screens, in games and on real displays: iTerm2 profiles and Starship prompts. **PHOSPHOR**, the default profile, is amber on warm black, after 1980s amber CRTs and the Pip-Boy in *Fallout: New Vegas*. From *Metal Gear Solid 2*: **SPRITE** is styled after Otacon's photo viewer; **NODE** after the Name Entry screen Raiden fills in at a Node. Pick SPRITE or NODE per window from iTerm2's profile menu.
 
 Needs macOS, iTerm2 and Homebrew; `install.sh` installs the rest (Bash 5, Starship, bash-completion, the fonts).
 
@@ -28,9 +28,10 @@ install.sh           set up a Mac from scratch; safe to re-run
 sync.sh              status | pull | push [theme] for the iTerm2 profiles
 themes/<theme>/      one folder per theme: profile.json (the iTerm2 profile), palette.json (colors as hex),
                      .itermcolors presets, starship.toml, design.md (why it looks this way), reference images
-  sprite/            SPRITE (~/.config/starship.toml links to its starship.toml)
+  sprite/            SPRITE (bash/bashrc loads its starship.toml in SPRITE windows)
   node/              NODE (bash/bashrc loads its starship.toml in NODE windows)
-  phosphor/          PHOSPHOR (bash/bashrc loads its starship.toml in PHOSPHOR windows)
+  phosphor/          PHOSPHOR, the default profile (bash/bashrc loads its starship.toml in PHOSPHOR windows;
+                     ~/.config/starship.toml links to it for shells outside a theme's window)
 auto-swatches/       triggers.json (shared by every theme's profile) and hex_sgr.py (the script they call)
 bash/                bash_profile and bashrc (~/.bash_profile and ~/.bashrc link here)
 tools/               build-iterm.py (palette ↔ profile), contrast.py (WCAG check per theme), theme.py (what both know about a theme)
@@ -41,18 +42,18 @@ docs/                decisions.md (what was chosen, when), research/ (sourced no
 
 ## Everyday use
 
-Theme names are the folder names in `themes/`. With no theme, `push`, `pull` and `contrast.py` act on SPRITE.
+Theme names are the folder names in `themes/`. With no theme, `push`, `pull` and `contrast.py` act on SPRITE; that tool default is separate from the default profile, PHOSPHOR.
 
 | I want to… | Do this |
 |---|---|
 | See if anything is out of sync | `./sync.sh status` (every theme) |
-| Keep a change I made in iTerm2's Settings window | `./sync.sh pull <theme>`, then commit |
+| Keep a change I made in iTerm2's Settings window (a Settings edit) | `./sync.sh pull <theme>`, then commit |
 | Change a color | edit `themes/<theme>/palette.json`, run `./sync.sh push <theme>`, then `python3 tools/contrast.py <theme>` |
 | Change the prompt | edit `themes/<theme>/starship.toml`; press Enter to see it |
 | See the colors behind hex codes (On-demand swatches) | `hexswatch themes/sprite/palette.json`, or pipe any output: `cmd \| hexswatch` |
 | See hex code colors without piping | Auto-swatches do it; see [Auto-swatches](#auto-swatches) |
 | Switch light/dark | change macOS appearance; SPRITE follows (NODE and PHOSPHOR show their single palette in both modes) |
-| Open a NODE or PHOSPHOR window | iTerm2 › Profiles › NODE or PHOSPHOR (new windows still open as SPRITE) |
+| Open a SPRITE or NODE window | iTerm2 › Profiles › SPRITE Ver.2.21 or NODE (new windows open as PHOSPHOR, the default profile) |
 | Check everything still works | `tests/run.sh` |
 | Set up a new Mac | clone or copy this folder to `~/.terminal`, run `./install.sh`, reboot |
 

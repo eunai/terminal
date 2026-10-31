@@ -1,7 +1,7 @@
 {
   "_note": "The PHOSPHOR palette: one set of colors, written to the (Light), (Dark) and unsuffixed keys so iTerm2 shows it in both macOS modes. Edit hex values here, then run ./sync.sh push phosphor. Keys are iTerm2 color names.",
   "palette": {
-    "Ansi 0 Color": "#0A0703",
+    "Ansi 0 Color": "#000000",
     "Ansi 1 Color": "#F5341C",
     "Ansi 2 Color": "#8F9D3E",
     "Ansi 3 Color": "#B59A2C",
@@ -25,7 +25,7 @@
     "Cursor Text Color": "#120D06",
     "Foreground Color": "#FFB000",
     "Link Color": "#9DAEC2",
-    "Selected Text Color": "#120D06",
+    "Selected Text Color": "#000000",
     "Selection Color": "#E6A000",
     "Tab Color": "#2E2210"
   }

@@ -9,9 +9,9 @@
         "Color Space": "sRGB"
       },
       "Selected Text Color": {
-        "Red Component": 0.07058823529411765,
-        "Green Component": 0.050980392156862744,
-        "Blue Component": 0.023529411764705882,
+        "Red Component": 0.0,
+        "Green Component": 0.0,
+        "Blue Component": 0.0,
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
@@ -30,9 +30,9 @@
         "Color Space": "sRGB"
       },
       "Ansi 0 Color (Dark)": {
-        "Red Component": 0.0392156862745098,
-        "Green Component": 0.027450980392156862,
-        "Blue Component": 0.011764705882352941,
+        "Red Component": 0.0,
+        "Green Component": 0.0,
+        "Blue Component": 0.0,
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
@@ -146,9 +146,9 @@
       },
       "Use Separate Colors for Light and Dark Mode": true,
       "Selected Text Color (Dark)": {
-        "Red Component": 0.07058823529411765,
-        "Green Component": 0.050980392156862744,
-        "Blue Component": 0.023529411764705882,
+        "Red Component": 0.0,
+        "Green Component": 0.0,
+        "Blue Component": 0.0,
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
@@ -160,9 +160,9 @@
         "Color Space": "sRGB"
       },
       "Selected Text Color (Light)": {
-        "Red Component": 0.07058823529411765,
-        "Green Component": 0.050980392156862744,
-        "Blue Component": 0.023529411764705882,
+        "Red Component": 0.0,
+        "Green Component": 0.0,
+        "Blue Component": 0.0,
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
@@ -261,9 +261,9 @@
         "Color Space": "sRGB"
       },
       "Keyboard Map": {
-        "0xf703-0x280000": {
-          "Action": 10,
-          "Text": "f"
+        "0xf728-0x0": {
+          "Action": 11,
+          "Text": "0x4"
         },
         "0xf702-0x280000": {
           "Action": 10,
@@ -272,6 +272,10 @@
         "0xf702-0x300000": {
           "Action": 11,
           "Text": "0x1"
+        },
+        "0xf703-0x280000": {
+          "Action": 10,
+          "Text": "f"
         },
         "0xf728-0x80000": {
           "Action": 10,
@@ -288,10 +292,6 @@
         "0x7f-0x80000": {
           "Action": 11,
           "Text": "0x1b 0x7f"
-        },
-        "0xf728-0x0": {
-          "Action": 11,
-          "Text": "0x4"
         }
       },
       "Ansi 14 Color": {
@@ -394,7 +394,7 @@
         "Color Space": "sRGB"
       },
       "Name": "PHOSPHOR",
-      "Guid": "66417556-39F6-45DE-AB0B-B4DB2A94DB55",
+      "Blinking Cursor": true,
       "Foreground Color (Light)": {
         "Red Component": 1.0,
         "Green Component": 0.6901960784313725,
@@ -402,6 +402,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
+      "Guid": "66417556-39F6-45DE-AB0B-B4DB2A94DB55",
       "Ansi 6 Color (Dark)": {
         "Red Component": 0.44313725490196076,
         "Green Component": 0.6313725490196078,
@@ -453,9 +454,9 @@
       },
       "Blur Radius": 4,
       "Ansi 0 Color": {
-        "Red Component": 0.0392156862745098,
-        "Green Component": 0.027450980392156862,
-        "Blue Component": 0.011764705882352941,
+        "Red Component": 0.0,
+        "Green Component": 0.0,
+        "Blue Component": 0.0,
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
@@ -489,9 +490,9 @@
         "Color Space": "sRGB"
       },
       "Ansi 0 Color (Light)": {
-        "Red Component": 0.0392156862745098,
-        "Green Component": 0.027450980392156862,
-        "Blue Component": 0.011764705882352941,
+        "Red Component": 0.0,
+        "Green Component": 0.0,
+        "Blue Component": 0.0,
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
@@ -604,7 +605,6 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Transparency": 0.011121899477806785,
       "Ansi 2 Color (Light)": {
         "Red Component": 0.5607843137254902,
         "Green Component": 0.615686274509804,
@@ -612,6 +612,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
+      "Transparency": 0.01,
       "Triggers Use Interpolated Strings": true,
       "Ansi 3 Color (Dark)": {
         "Red Component": 0.7098039215686275,
@@ -686,9 +687,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Enable Triggers in Interactive Apps": true,
-      "Cursor Type": 2,
-      "Blinking Cursor": true
+      "Enable Triggers in Interactive Apps": true
     }
   ]
 }

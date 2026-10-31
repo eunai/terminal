@@ -261,9 +261,9 @@
         "Color Space": "sRGB"
       },
       "Keyboard Map": {
-        "0xf728-0x0": {
-          "Text": "0x4",
-          "Action": 11
+        "0xf703-0x280000": {
+          "Text": "f",
+          "Action": 10
         },
         "0xf702-0x280000": {
           "Text": "b",
@@ -272,10 +272,6 @@
         "0xf702-0x300000": {
           "Text": "0x1",
           "Action": 11
-        },
-        "0xf703-0x280000": {
-          "Text": "f",
-          "Action": 10
         },
         "0xf728-0x80000": {
           "Text": "d",
@@ -291,6 +287,10 @@
         },
         "0x7f-0x80000": {
           "Text": "0x1b 0x7f",
+          "Action": 11
+        },
+        "0xf728-0x0": {
+          "Text": "0x4",
           "Action": 11
         }
       },

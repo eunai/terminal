@@ -2,24 +2,6 @@
 # Seam 1: sync.sh (and the build tool behind it) against a temporary HOME on a copy of the repo.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-# The SPRITE profile and presets as last changed on purpose (the Settings pull that added Esc+).
-# Move this pin only when SPRITE is changed on purpose.
-SPRITE_PIN=5103ccc
-
-test_sprite_build_matches_pinned_profile_byte_for_byte() {
-  sandbox
-  git -C "$REAL_ROOT" cat-file -e "$SPRITE_PIN" 2>/dev/null || { fail "commit $SPRITE_PIN not in $REAL_ROOT"; return; }
-  "$ROOT/sync.sh" push >/dev/null || fail "push failed"
-  local f
-  for f in profile.json SPRITE-Dark.itermcolors SPRITE-Light.itermcolors; do
-    git -C "$REAL_ROOT" show "$SPRITE_PIN:themes/sprite/$f" >"$TMP_BASE/$f"
-  done
-  assert_same_file "$ROOT/themes/sprite/profile.json" "$TMP_BASE/profile.json" "repo profile"
-  assert_same_file "$LIVE_DIR/sprite.json" "$TMP_BASE/profile.json" "live profile keeps its bytes"
-  assert_same_file "$ROOT/themes/sprite/SPRITE-Dark.itermcolors" "$TMP_BASE/SPRITE-Dark.itermcolors" "dark preset"
-  assert_same_file "$ROOT/themes/sprite/SPRITE-Light.itermcolors" "$TMP_BASE/SPRITE-Light.itermcolors" "light preset"
-}
-
 test_build_leaves_committed_files_unchanged() {
   sandbox
   "$ROOT/sync.sh" push >/dev/null || fail "push failed"
@@ -58,7 +40,7 @@ test_status_reports_broken_symlinks() {
   sandbox
   mkdir -p "$HOME/.config" && ln -s "$ROOT/starship/starship.toml" "$HOME/.config/starship.toml"
   local out; out="$("$ROOT/sync.sh" status)"
-  assert_contains "$out" "BROKEN   $HOME/.config/starship.toml (expected symlink to $ROOT/themes/sprite/starship.toml" "stale starship link"
+  assert_contains "$out" "BROKEN   $HOME/.config/starship.toml (expected symlink to $ROOT/themes/phosphor/starship.toml" "stale starship link"
   assert_contains "$out" "BROKEN   $HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py (expected symlink to $ROOT/auto-swatches/hex_sgr.py" "auto-swatches link"
 }
 
@@ -170,22 +152,31 @@ test_a_node_settings_edit_in_one_mode_comes_back_on_pull() {
   assert_eq "$(json_get "$f" "p['Ansi 2 Color (Light)'] == p['Ansi 2 Color (Dark)'] == p['Ansi 2 Color']")" "True" "copies back in step"
 }
 
-test_node_profile_identity_font_and_cursor() {
+# Identity tests check only what the repo owns: Name, Guid and parent profile. Fonts, cursor and other
+# settings are the person's to change in iTerm2's Settings window (Settings edits), so no test pins them.
+test_sprite_profile_identity() {
+  sandbox
+  local f="$ROOT/themes/sprite/profile.json" n="$ROOT/themes/node/profile.json" ph="$ROOT/themes/phosphor/profile.json"
+  assert_eq "$(json_get "$f" 'p["Name"]')" "SPRITE Ver.2.21"
+  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(grep -o 'SPRITE_GUID=[0-9A-F-]*' "$ROOT/install.sh" | cut -d= -f2)" "GUID recorded in install.sh"
+  [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$n" 'p["Guid"]')" ]] || fail "SPRITE reuses NODE's GUID"
+  [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$ph" 'p["Guid"]')" ]] || fail "SPRITE reuses PHOSPHOR's GUID"
+  assert_eq "$(json_get "$f" 'p["Dynamic Profile Parent GUID"]')" "$(json_get "$n" 'p["Dynamic Profile Parent GUID"]')" "parent profile"
+  [[ -f "$ROOT/themes/sprite/SPRITE-Dark.itermcolors" ]] || fail "SPRITE dark preset missing"
+  [[ -f "$ROOT/themes/sprite/SPRITE-Light.itermcolors" ]] || fail "SPRITE light preset missing"
+}
+
+test_node_profile_identity() {
   sandbox
   local f="$ROOT/themes/node/profile.json" s="$ROOT/themes/sprite/profile.json"
   assert_eq "$(json_get "$f" 'p["Name"]')" "NODE"
   assert_eq "$(json_get "$f" 'p["Guid"]')" "$(grep -o 'NODE_GUID=[0-9A-F-]*' "$ROOT/install.sh" | cut -d= -f2)" "GUID recorded in install.sh"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$s" 'p["Guid"]')" ]] || fail "NODE reuses SPRITE's GUID"
   assert_eq "$(json_get "$f" 'p["Dynamic Profile Parent GUID"]')" "$(json_get "$s" 'p["Dynamic Profile Parent GUID"]')" "parent profile"
-  assert_eq "$(json_get "$f" 'p["Normal Font"].split()[0]')" "ShareTechMono-Regular" "font"
-  assert_eq "$(json_get "$f" 'p["Non Ascii Font"]')" "$(json_get "$s" 'p["Non Ascii Font"]')" "non-ASCII font"
-  assert_eq "$(json_get "$f" 'p["Cursor Type"]')" "2" "block cursor"
-  assert_eq "$(json_get "$f" 'p["Use Tab Color"]')" "True" "tab color"
   [[ -f "$ROOT/themes/node/NODE.itermcolors" ]] || fail "NODE preset missing"
-  assert_contains "$(cat "$ROOT/install.sh")" '"Default Bookmark Guid" -string "$SPRITE_GUID"' "SPRITE stays default"
 }
 
-test_phosphor_profile_identity_font_and_blinking_cursor() {
+test_phosphor_profile_identity() {
   sandbox
   local f="$ROOT/themes/phosphor/profile.json" s="$ROOT/themes/sprite/profile.json" n="$ROOT/themes/node/profile.json"
   assert_eq "$(json_get "$f" 'p["Name"]')" "PHOSPHOR"
@@ -193,11 +184,13 @@ test_phosphor_profile_identity_font_and_blinking_cursor() {
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$s" 'p["Guid"]')" ]] || fail "PHOSPHOR reuses SPRITE's GUID"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$n" 'p["Guid"]')" ]] || fail "PHOSPHOR reuses NODE's GUID"
   assert_eq "$(json_get "$f" 'p["Dynamic Profile Parent GUID"]')" "$(json_get "$s" 'p["Dynamic Profile Parent GUID"]')" "parent profile"
-  assert_eq "$(json_get "$f" 'p["Normal Font"].split()[0]')" "ShareTechMono-Regular" "font"
-  assert_eq "$(json_get "$f" 'p["Cursor Type"]')" "2" "block cursor"
-  assert_eq "$(json_get "$f" 'p["Blinking Cursor"]')" "True" "blinking cursor"
-  assert_eq "$(json_get "$f" 'p.get("Background Image Location", "")')" "" "no scanline image"
   [[ -f "$ROOT/themes/phosphor/PHOSPHOR.itermcolors" ]] || fail "PHOSPHOR preset missing"
+}
+
+test_install_makes_phosphor_the_default_profile() {
+  sandbox
+  assert_contains "$(cat "$ROOT/install.sh")" '"Default Bookmark Guid" -string "$PHOSPHOR_GUID"' "PHOSPHOR is the default profile"
+  assert_contains "$(cat "$ROOT/install.sh")" 'link "$ROOT/themes/phosphor/starship.toml" "$HOME/.config/starship.toml"' "fallback prompt link"
 }
 
 test_push_phosphor_writes_only_the_phosphor_live_file() {

@@ -10,13 +10,21 @@ esac
 
 [[ -r "/opt/homebrew/etc/profile.d/bash_completion.sh" ]] && . "/opt/homebrew/etc/profile.d/bash_completion.sh"
 
-# Prompt per theme, chosen once per shell from the iTerm2 profile name: NODE and PHOSPHOR get
-# their own Starship config; anything else (SPRITE, unset) uses ~/.config/starship.toml, SPRITE's.
+# Prompt per theme, chosen once per shell from the iTerm2 profile name: SPRITE ("SPRITE Ver.2.21"),
+# NODE and PHOSPHOR each get their own Starship config; anything else (no profile name, another
+# profile) uses ~/.config/starship.toml, which links to PHOSPHOR's, the default profile's prompt.
+_terminal_theme=""
 case "${ITERM_PROFILE:-}" in
-  NODE | PHOSPHOR)
-    export STARSHIP_CONFIG="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)/themes/${ITERM_PROFILE,,}/starship.toml" ;;
-  *) unset STARSHIP_CONFIG ;;
+  SPRITE | "SPRITE Ver.2.21") _terminal_theme=sprite ;;
+  NODE) _terminal_theme=node ;;
+  PHOSPHOR) _terminal_theme=phosphor ;;
 esac
+if [[ -n "$_terminal_theme" ]]; then
+  export STARSHIP_CONFIG="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)/themes/$_terminal_theme/starship.toml"
+else
+  unset STARSHIP_CONFIG
+fi
+unset _terminal_theme
 
 eval "$(starship init bash)"
 
