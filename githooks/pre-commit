@@ -2,6 +2,11 @@
 # Staged scripts that run under bash must use `#!/usr/bin/env bash`: /bin/bash is macOS's Bash 3.2.
 # Installed by install.sh through `git config core.hooksPath githooks`.
 set -euo pipefail
+export LC_ALL=C   # bytes, not characters: macOS tr and grep reject invalid UTF-8 otherwise
+
+# first_line SHA: stream the blob's first line. It may be megabytes long with no newline,
+# so it is only piped into counters and `head -c`, never held whole in a variable.
+first_line() { git cat-file blob "$1" | head -n 1; }
 
 bad=0
 # Raw -z records: ":oldmode newmode oldsha newsha status" NUL path NUL; renames and copies add a second path.
@@ -10,13 +15,17 @@ while IFS= read -r -d '' meta; do
   read -r _ mode _ sha status <<<"$meta"
   if [[ "$status" == [RC]* ]]; then IFS= read -r -d '' f; fi
   [[ "$mode" == 100644 || "$mode" == 100755 ]] || continue   # skip symlinks and submodules
-  # Read at most 256 bytes. A NUL marks a binary; tr turns it into \1 (not deleting it, which could
-  # assemble a shebang) so Bash never sees a NUL in a command substitution.
-  first="$(git cat-file blob "$sha" | head -c 256 | head -n 1 | LC_ALL=C tr '\0' '\1')" || true
-  [[ "$first" == '#!'* && "$first" != *$'\1'* ]] || continue
-  if [[ "$first" == *bash* && "$first" != '#!/usr/bin/env bash' ]]; then
-    echo "pre-commit: $f starts with '$first'; use '#!/usr/bin/env bash'." >&2
-    bad=1
-  fi
+  # `|| true` throughout: head closing the pipe early makes git exit on SIGPIPE.
+  magic="$(git cat-file blob "$sha" | head -c 2 | od -An -tx1 | tr -d ' \n')" || true
+  [[ "$magic" == 2321 ]] || continue   # the bytes "#!"
+  hits="$(first_line "$sha" | grep -c bash)" || true
+  (( ${hits:-0} > 0 )) || continue
+  nuls="$(first_line "$sha" | tr -cd '\0' | wc -c)" || true
+  (( nuls == 0 )) || continue          # a NUL in the first line marks a binary
+  start="$(first_line "$sha" | head -c 81)" || true   # $(...) drops the newline, if it fits
+  [[ "$start" == '#!/usr/bin/env bash' ]] && continue
+  (( ${#start} <= 80 )) || start="${start:0:80}…"
+  echo "pre-commit: $f starts with '$start'; use '#!/usr/bin/env bash'." >&2
+  bad=1
 done < <(git diff --cached --raw -z --no-abbrev --diff-filter=ACMRT)
 exit "$bad"

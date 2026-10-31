@@ -79,6 +79,7 @@ test_pre_commit_accepts_a_nul_before_a_bin_bash_shebang() {
   assert_eq "$out" "" "hook output"
 }
 
+# A guard, not a regression test: the parent commit also accepted this, by deleting the NUL.
 test_pre_commit_accepts_a_nul_inside_an_env_bash_shebang() {
   sandbox
   printf '#!/usr/bin/env ba\0sh\n' >"$ROOT/blob.bin"
@@ -88,8 +89,38 @@ test_pre_commit_accepts_a_nul_inside_an_env_bash_shebang() {
   assert_eq "$out" "" "hook output"
 }
 
-# The hook reads a bounded prefix, so an 8 MiB line without a newline yields a short message.
-test_pre_commit_reports_a_long_first_line_from_a_bounded_prefix() {
+# The verdict rests on the whole first line, however long; only the quoted line is cut short.
+test_pre_commit_rejects_bash_past_byte_256_of_the_first_line() {
+  sandbox
+  { printf '#!/usr/bin/env'; printf '%242s' ''; printf 'bash\n'; } >"$ROOT/run.sh"
+  git -C "$ROOT" add run.sh
+  local out; out="$(commit_staged 'chore: add a script')"
+  assert_status $? 1 "bash after byte 256"
+  assert_contains "$out" "run.sh starts with '#!/usr/bin/env  " "names the file"
+  assert_contains "$out" "…'; use" "marks the cut"
+}
+
+test_pre_commit_accepts_a_nul_past_byte_256_of_the_first_line() {
+  sandbox
+  { printf '#!/bin/bash'; printf '%245s' '' | tr ' ' x; printf '\0\n'; } >"$ROOT/blob.bin"
+  git -C "$ROOT" add blob.bin
+  local out; out="$(commit_staged 'docs: add a blob')"
+  assert_status $? 0 "NUL after byte 256: $out"
+  assert_eq "$out" "" "hook output"
+}
+
+# A real 0x01 byte is not a NUL: env -S makes the rest of the line a comment, so this is a Bash script.
+test_pre_commit_rejects_a_bash_shebang_holding_a_soh_byte() {
+  sandbox
+  printf '#!/usr/bin/env -S bash -e #\1\necho hi\n' >"$ROOT/run.sh"
+  git -C "$ROOT" add run.sh
+  local out; out="$(commit_staged 'chore: add a script')"
+  assert_status $? 1 "SOH in shebang"
+  assert_contains "$out" "run.sh starts with" "names the file"
+}
+
+# An 8 MiB first line without a newline yields a short message.
+test_pre_commit_reports_a_long_first_line_in_a_short_message() {
   sandbox
   { printf '#!/bin/bash'; head -c 8388608 /dev/zero | tr '\0' x; } >"$ROOT/run.sh"
   git -C "$ROOT" add run.sh
@@ -97,6 +128,7 @@ test_pre_commit_reports_a_long_first_line_from_a_bounded_prefix() {
   assert_status $? 1 "long /bin/bash line"
   assert_contains "$out" "run.sh starts with '#!/bin/bash" "names the file"
   (( ${#out} < 1024 )) || fail "message is ${#out} bytes long"
+  assert_contains "$out" "…'; use" "marks the cut"
 }
 
 test_pre_commit_rejects_a_symlink_replaced_by_a_bin_bash_script() {
