@@ -17,7 +17,23 @@ The theme taken from Otacon's photo viewer ("SPRITE Ver.2.21"). The default prof
 The theme taken from the Name Entry screen Raiden fills in at a Node ("Not 'Nerd' — Node").
 _Avoid_: Nerd, login theme
 
+**Live profile**:
+The copy of a theme's profile that iTerm2 loads, `DynamicProfiles/<theme>.json`.
+_Avoid_: dynamic profile (when meaning this copy), installed profile
+
+**Preset**:
+A `.itermcolors` file that a build writes from a palette, for import into other iTerm2 profiles.
+_Avoid_: color scheme, theme
+
 ### Palettes
+
+**Palette pair**:
+A Light palette and the Dimmed palette derived from it; macOS mode picks which one shows. SPRITE has a palette pair. In code, `paired`.
+_Avoid_: two palettes, dual palette
+
+**Single palette**:
+One palette shown in both macOS modes. NODE has a single palette.
+_Avoid_: one-mode palette, unpaired palette
 
 **Light palette**:
 SPRITE's master set of terminal colors, shown when macOS is in Light mode. SPRITE's Dimmed palette is derived from it.
