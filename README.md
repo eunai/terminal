@@ -7,7 +7,10 @@ My Bash 5 shell setup and terminal themes taken from screens in *Metal Gear Soli
 
 Needs macOS, iTerm2 and Homebrew; `install.sh` installs the rest (Bash 5, Starship, bash-completion, the fonts).
 
-![SPRITE Ver.2.21 reference](themes/sprite/sprite-reference.png)
+<p>
+  <img src="themes/sprite/sprite-reference.png" alt="SPRITE: Otacon's photo viewer, SPRITE Ver.2.21" width="49%">
+  <img src="themes/node/node-reference.jpg" alt="NODE: the Name Entry screen" width="49%">
+</p>
 
 ## What's here
 
