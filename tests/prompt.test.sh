@@ -23,17 +23,28 @@ render() {
 
 strip_sgr() { sed -E $'s/\x1b\\[[0-9;:]*m//g; s/\\\\\\[|\\\\\\]//g'; }
 
-test_shell_without_iterm_profile_uses_sprite_prompt() {
+test_shell_without_iterm_profile_uses_phosphor_prompt() {
   sandbox; link_home
   local out; out="$(shell_prompt | strip_sgr)"
-  assert_contains "$out" " SPRITE "
+  assert_contains "$out" " PHOSPHOR "
+  assert_not_contains "$out" " SPRITE "
   assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
+}
+
+test_shell_in_another_profile_uses_phosphor_prompt() {
+  sandbox; link_home
+  local out; out="$(shell_prompt ITERM_PROFILE='Default' | strip_sgr)"
+  assert_contains "$out" " PHOSPHOR "
 }
 
 test_shell_in_sprite_profile_uses_sprite_prompt() {
   sandbox; link_home
   local out; out="$(shell_prompt ITERM_PROFILE='SPRITE Ver.2.21' | strip_sgr)"
   assert_contains "$out" " SPRITE "
+  assert_not_contains "$out" " PHOSPHOR "
+  out="$(shell_prompt ITERM_PROFILE=SPRITE | strip_sgr)"
+  assert_contains "$out" " SPRITE "
+  assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
 }
 
 test_sprite_prompt_renders_without_warnings_and_shows_otacon_on_failure() {
@@ -51,6 +62,7 @@ test_shell_in_node_profile_uses_node_prompt() {
   assert_contains "$out" "■ NODE"
   assert_contains "$out" "DIR : "
   assert_not_contains "$out" " SPRITE "
+  assert_not_contains "$out" " PHOSPHOR "
   assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
 }
 

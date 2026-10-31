@@ -11,7 +11,7 @@ A named look (iTerm2 profile, palette, prompt) taken from a game screen or a rea
 _Avoid_: skin, color scheme, preset
 
 **SPRITE**:
-The theme taken from Otacon's photo viewer ("SPRITE Ver.2.21"). The default profile.
+The theme taken from Otacon's photo viewer ("SPRITE Ver.2.21").
 
 **NODE**:
 The theme taken from the Name Entry screen Raiden fills in at a Node ("Not 'Nerd' — Node").
@@ -21,9 +21,21 @@ _Avoid_: Nerd, login theme
 The theme taken from amber phosphor screens: 1980s amber monochrome CRTs (the early Bloomberg Terminal) and the amber Pip-Boy in *Fallout: New Vegas*.
 _Avoid_: Pip-Boy theme, amber theme, CRT theme
 
+**Default profile**:
+The theme new iTerm2 windows open with. PHOSPHOR is the default profile.
+_Avoid_: main theme, "Default" (the parent profile's name)
+
 **Live profile**:
 The copy of a theme's profile that iTerm2 loads, `DynamicProfiles/<theme>.json`.
 _Avoid_: dynamic profile (when meaning this copy), installed profile
+
+**Parent profile**:
+The iTerm2 profile named "Default" that every theme's profile inherits from. A setting a theme's profile leaves out takes the parent profile's value.
+_Avoid_: Default profile, base profile
+
+**Settings edit**:
+A change the person makes to a live profile in iTerm2's Settings window. A pull brings it into the repo.
+_Avoid_: manual edit, iTerm2 change
 
 **Preset**:
 A `.itermcolors` file that a build writes from a palette, for import into other iTerm2 profiles.
