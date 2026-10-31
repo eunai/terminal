@@ -1,6 +1,5 @@
 # ~/.terminal: MGS2 terminal themes
 
-[![Status](https://img.shields.io/badge/status-active-brightgreen?style=flat-square)](docs/decisions.md)
 [![Visibility](https://img.shields.io/badge/visibility-private-lightgrey?style=flat-square)](#)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%2B%20iTerm2-blue?style=flat-square)](install.sh)
 
