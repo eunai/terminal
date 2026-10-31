@@ -107,3 +107,9 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 - `contrast.py` now prints exactly the build tool's unknown-theme message, without its former `usage:` line.
 - `sync.sh` is unchanged and keeps its own theme list, live path and default theme; moving its sync decisions to Python is a later, separate change (candidate 2 of the architecture review). SPRITE's build stays byte-identical to the pinned pre-move commit.
 - Glossary gains Live profile, Preset, Palette pair and Single palette; code uses `paired` for a palette pair.
+
+## 2026-10-31: Settings pull adds Esc+ and keeps iTerm2's default-dropping
+
+- SPRITE's Option key sends Esc+ (`Option Key Sends` 2), set in iTerm2 Settings and pulled into the repo.
+- iTerm2 leaves out keys equal to its defaults when it saves a profile (here `Window Type` 0 and NODE's `Cursor Type` 2, the block cursor) and writes keys in its own order. The repo keeps iTerm2's version rather than re-adding them, so the next pull does not show them as a difference again; the NODE cursor test reads an absent `Cursor Type` as the default block.
+- The SPRITE byte-for-byte test pin moves from the pre-move commit to this pull, the last deliberate SPRITE change.

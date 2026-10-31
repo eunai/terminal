@@ -2,20 +2,20 @@
 # Seam 1: sync.sh (and the build tool behind it) against a temporary HOME on a copy of the repo.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-# The SPRITE profile and presets as committed before the move to one folder per theme.
+# The SPRITE profile and presets as last changed on purpose (the Settings pull that added Esc+).
 # Move this pin only when SPRITE is changed on purpose.
-PRE_MOVE=20b6497
+SPRITE_PIN=5103ccc
 
-test_sprite_build_matches_pre_move_profile_byte_for_byte() {
+test_sprite_build_matches_pinned_profile_byte_for_byte() {
   sandbox
-  git -C "$REAL_ROOT" cat-file -e "$PRE_MOVE" 2>/dev/null || { fail "commit $PRE_MOVE not in $REAL_ROOT"; return; }
+  git -C "$REAL_ROOT" cat-file -e "$SPRITE_PIN" 2>/dev/null || { fail "commit $SPRITE_PIN not in $REAL_ROOT"; return; }
   "$ROOT/sync.sh" push >/dev/null || fail "push failed"
   local f
-  for f in sprite.json SPRITE-Dark.itermcolors SPRITE-Light.itermcolors; do
-    git -C "$REAL_ROOT" show "$PRE_MOVE:iterm2/$f" >"$TMP_BASE/$f"
+  for f in profile.json SPRITE-Dark.itermcolors SPRITE-Light.itermcolors; do
+    git -C "$REAL_ROOT" show "$SPRITE_PIN:themes/sprite/$f" >"$TMP_BASE/$f"
   done
-  assert_same_file "$ROOT/themes/sprite/profile.json" "$TMP_BASE/sprite.json" "repo profile"
-  assert_same_file "$LIVE_DIR/sprite.json" "$TMP_BASE/sprite.json" "live profile keeps its name and bytes"
+  assert_same_file "$ROOT/themes/sprite/profile.json" "$TMP_BASE/profile.json" "repo profile"
+  assert_same_file "$LIVE_DIR/sprite.json" "$TMP_BASE/profile.json" "live profile keeps its bytes"
   assert_same_file "$ROOT/themes/sprite/SPRITE-Dark.itermcolors" "$TMP_BASE/SPRITE-Dark.itermcolors" "dark preset"
   assert_same_file "$ROOT/themes/sprite/SPRITE-Light.itermcolors" "$TMP_BASE/SPRITE-Light.itermcolors" "light preset"
 }
