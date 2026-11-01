@@ -80,8 +80,18 @@ I'm sorry -- you need to take another one. [1]
 - Line 1: black `SPRITE` tag, sage directory block, charcoal panels for git and language versions, `TOOK` duration over 2 s, sage clock on the right.
 - The Otacon line appears only after a failed command, with the exit code.
 - `▸` is green on success, red on failure.
-- Panels use fixed hex and look the same in both modes. Items drawn on the terminal background use ANSI names so iTerm2's light/dark swap recolors them.
+- Panels use fixed hex and look the same in both modes. Items drawn on the terminal background use ANSI names so the terminal app's light/dark swap recolors them.
 
 ## iTerm2 global settings
 
 Set by `install.sh`, apply to every profile: Automatic theme (`TabStyleWithAutomaticOption = 4`; see Chrome above), margins 14 px sides and 10 px top and bottom, PHOSPHOR as the default profile (SPRITE is picked per window). Each theme's profile inherits from the parent profile, this Mac's original profile named "Default", through `Dynamic Profile Parent GUID`; on another Mac iTerm2 falls back to its own default for anything a theme leaves unset.
+
+## Windows
+
+On Windows the theme is a Windows Terminal profile, `windows-terminal/sprite/profile.json`, with two color schemes built from `palette.json`: `SPRITE Light` (Light palette) and `SPRITE Dimmed` (Dimmed palette). `install.sh` sets Windows Terminal's global `theme` to `system` once, so the scheme and the chrome follow Windows' light or dark mode, as Automatic does on macOS. What Windows Terminal cannot match:
+
+- **One font size.** Share Tech Mono and the icon font JetBrains Mono Nerd Font Mono share one size, 18 (`font.size`); there is no separate non-ASCII size of 14. Icons and the panel edges (Windows Terminal draws Powerline glyphs itself) are checked on the PC.
+- **No per-profile cursor blink.** The cursor follows Windows' cursor blink setting (see Cursor).
+- **No auto-swatches.** Only on-demand swatches (`hexswatch`); issue #25 keeps auto-swatches on Windows for later.
+- **Palette keys with no slot** in Windows Terminal's 20 scheme keys, which the build lists: Bold, Link, Cursor Text, Selected Text, Badge and Cursor Guide colors, and the Light palette's tab color (the profile has one `tabColor`, the Dimmed palette's `#464B46`). Bold text in the default color, link text, the text under the cursor and selected text therefore get Windows Terminal's own colors, not the palette's.
+- **The sent-message band** in Claude Code reads at 1.85:1 and 1.61:1 on both platforms (see Palette); the Claude Code theme is shared.
