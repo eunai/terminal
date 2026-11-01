@@ -14,7 +14,7 @@ stand_ins() {
   export CALLS REGISTRY WINDIR="$HOME/Windows"
   mkdir -p "$WINDIR/Fonts" && : >"$WINDIR/Fonts/JetBrainsMonoNerdFontMono-Regular.ttf"
   local c
-  for c in brew defaults launchctl sudo chsh dscl curl winget; do
+  for c in brew defaults launchctl sudo chsh dscl curl winget powershell.exe; do
     printf '#!/usr/bin/env bash\necho "%s $*" >>"$CALLS"\n' "$c" >"$STUBS/$c"
   done
   cat >"$STUBS/reg" <<'EOF'
@@ -131,13 +131,32 @@ test_windows_install_a_second_time_changes_nothing_and_status_is_all_ok() {
   out="$(install_windows)" || fail "second install failed: $out"
   assert_eq "$(grep -E '^ +(linked|moved|added|set) ' <<<"$out")" "" "second install made changes"
   assert_contains "$out" "    ok Share Tech Mono" "font ok"
-  assert_contains "$out" "    ok defaultProfile is $PHOSPHOR_WT" "default profile ok"
-  assert_contains "$out" "    ok theme is system" "theme ok"
   assert_eq "$(cat "$WT_SETTINGS")" "$before" "settings.json"
   assert_eq "$(cat "$REGISTRY")" "$registry" "registry"
   assert_eq "$(git -C "$ROOT" status --porcelain)" "" "repo"
   out="$(TERMINAL_APP=windows-terminal "$ROOT/sync.sh" status)"
   assert_eq "$(grep -vE '^[a-zA-Z].*:$|^  ok ' <<<"$out")" "" "non-ok status lines"
+}
+
+# Install sets the global settings once; a later Settings edit to them wins over a re-run.
+test_windows_install_again_keeps_global_settings_changed_in_settings() {
+  sandbox; stand_ins
+  install_windows >/dev/null || fail "first install failed"
+  python3 -I -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["defaultProfile"]="{b28a8902-9bff-412e-8014-bb640be8b9a3}"; d["theme"]="dark"; json.dump(d, open(p, "w"), indent=4)' "$WT_SETTINGS"
+  local out; out="$(install_windows)" || fail "second install failed: $out"
+  assert_eq "$(settings_get 'd["defaultProfile"], d["theme"]')" "('{b28a8902-9bff-412e-8014-bb640be8b9a3}', 'dark')" "global settings"
+  assert_contains "$out" "    ok global settings were set once" "report"
+}
+
+test_windows_install_loads_share_tech_mono_into_the_session() {
+  sandbox; stand_ins
+  local out; out="$(install_windows)" || fail "install failed: $out"
+  local call; call="$(grep '^powershell.exe ' "$CALLS")"
+  assert_contains "$call" "-File" "runs a script"
+  assert_contains "$call" "load-font.ps1" "the font loader"
+  assert_contains "$call" "ShareTechMono-Regular.ttf" "the installed font"
+  install_windows >/dev/null || fail "second install failed"
+  assert_eq "$(grep -c '^powershell.exe ' "$CALLS")" "1" "loaded again on the second run"
 }
 
 # Without Developer Mode (or with MSYS's default), Git Bash's `ln -s` copies instead of linking.

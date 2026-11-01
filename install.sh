@@ -108,7 +108,12 @@ if [[ "$APP" == windows-terminal ]]; then
     mkdir -p "$USER_FONTS"
     cp "$ROOT/windows-terminal/fonts/$font" "$USER_FONTS/$font"
     reg_fonts add /v "Share Tech Mono (TrueType)" /t REG_SZ /d "$(win_path "$USER_FONTS/$font")" /f >/dev/null
-    echo "    added Share Tech Mono for this user; restart Windows Terminal to use it"
+    if powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass \
+      -File "$(win_path "$ROOT/windows-terminal/load-font.ps1")" "$(win_path "$USER_FONTS/$font")"; then
+      echo "    added Share Tech Mono for this user; restart Windows Terminal to use it"
+    else
+      echo "    added Share Tech Mono for this user; sign out and back in to use it"
+    fi
   fi
   font=JetBrainsMonoNerdFontMono-Regular.ttf
   if [[ -f "$SYSTEM_FONTS/$font" || -f "$USER_FONTS/$font" ]]; then
@@ -123,8 +128,15 @@ if [[ "$APP" == windows-terminal ]]; then
   done
   source "$ROOT/windows-terminal/sync.sh"   # wt_tool: windows-terminal/build.py on the Python it finds
   indent() { tr -d '\r' | sed 's/^/    /'; }   # Python on Windows ends its lines with CRLF
-  wt_tool global defaultProfile "$PHOSPHOR_WT_GUID" | indent   # default profile: new windows open in PHOSPHOR
-  wt_tool global theme system | indent   # window chrome follows Windows' light or dark mode
+  # Set once: a later Settings edit to them wins, as ./sync.sh never touches global settings.
+  globals_set="$(git -C "$ROOT" rev-parse --absolute-git-dir)/windows-terminal-globals-set"
+  if [[ -f "$globals_set" ]]; then
+    echo "    ok global settings were set once ($(cat "$globals_set")); Settings edits to them stay"
+  else
+    wt_tool global defaultProfile "$PHOSPHOR_WT_GUID" | indent   # default profile: new windows open in PHOSPHOR
+    wt_tool global theme system | indent   # window chrome follows Windows' light or dark mode
+    date +%Y-%m-%d >"$globals_set"
+  fi
 else
   step "iTerm2 shell integration for bash"
   if [[ -f "$HOME/.iterm2_shell_integration.bash" ]]; then
