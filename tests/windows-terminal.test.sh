@@ -101,6 +101,18 @@ test_push_without_theme_acts_on_sprite_only() {
   assert_eq "$(settings_get '[p["name"] for p in d["profiles"]["list"]]')" "['Windows PowerShell', 'SPRITE Ver.2.21']" "profiles after push"
 }
 
+test_non_ascii_profile_settings_survive_build_and_push() {
+  sandbox; sample_settings
+  local f="$ROOT/windows-terminal/node/profile.json"
+  json_edit "$f" 'd["profiles"][0]["startingDirectory"] = "C:\\Users\\Jos\u00e9"'
+  wt push node >/dev/null || fail "push failed"
+  local before; before="$(cat "$f")"
+  wt push node >/dev/null || fail "second push failed"
+  assert_eq "$(cat "$f")" "$before" "repo profile after a second build"
+  assert_eq "$(json_get "$f" 'ascii(d["profiles"][0]["startingDirectory"])')" "'C:\\\\Users\\\\Jos\\xe9'" "repo profile"
+  assert_eq "$(settings_get "ascii($(profile_by_name NODE)[0]['startingDirectory'])")" "'C:\\\\Users\\\\Jos\\xe9'" "live profile"
+}
+
 test_pushing_twice_replaces_the_theme_in_place() {
   sandbox; sample_settings
   wt push node >/dev/null && wt push phosphor >/dev/null && wt push node >/dev/null || fail "push failed"
@@ -167,6 +179,17 @@ test_push_refuses_a_settings_file_it_cannot_read_and_leaves_it() {
   assert_status $? 1 "push"
   assert_contains "$out" "is not valid JSON" "message"
   assert_eq "$(cat "$WT_SETTINGS")" "$before" "settings.json"
+}
+
+# Git Bash may have only `python` or `py`, or a `python3` that is Windows' app-store stub and fails.
+test_push_and_status_fall_back_to_python_when_python3_fails() {
+  sandbox; sample_settings
+  local bin="$HOME/bin" real; real="$(command -v python3)"
+  mkdir -p "$bin"
+  printf '#!/bin/sh\nexit 9009\n' >"$bin/python3"; chmod +x "$bin/python3"
+  ln -s "$real" "$bin/python"
+  PATH="$bin:$PATH" wt push node >/dev/null || fail "push with python only"
+  assert_contains "$(PATH="$bin:$PATH" wt status node)" "ok       live node profile" "status with python only"
 }
 
 test_pull_is_refused_and_changes_nothing() {

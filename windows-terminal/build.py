@@ -87,7 +87,7 @@ def write_json(path, data, indent=2):
 def build(name, dest=None):
     t = theme.load(name)
     repo = t.windows_terminal_path
-    data = json.loads(repo.read_text())
+    data = json.loads(repo.read_text(encoding="utf-8"))
     profile = data["profiles"][0]
     palettes = t.mode_palettes()
     names = scheme_names(t)
@@ -114,7 +114,7 @@ def build(name, dest=None):
 
 def _theme_part(t, settings):
     """The theme's profile and schemes in a settings.json document, shaped like the repo file, or None."""
-    repo = json.loads(t.windows_terminal_path.read_text())
+    repo = json.loads(t.windows_terminal_path.read_text(encoding="utf-8"))
     guid = repo["profiles"][0]["guid"].lower()
     wanted = [s["name"] for s in repo["schemes"]]
     profile = next((p for p in _profile_list(settings) if str(p.get("guid", "")).lower() == guid), None)
@@ -152,7 +152,7 @@ def _replace_or_append(items, new, same):
 def push(name):
     t = theme.load(name)
     live = t.live(APP)
-    repo = json.loads(t.windows_terminal_path.read_text())
+    repo = json.loads(t.windows_terminal_path.read_text(encoding="utf-8"))
     settings = read_jsonc(live) if live.is_file() else {}
     if not isinstance(settings.get("profiles"), (dict, list)):
         settings["profiles"] = {"list": []}
@@ -169,7 +169,7 @@ def push(name):
 
 
 def same(a, b):
-    sys.exit(0 if json.loads(Path(a).read_text()) == json.loads(Path(b).read_text()) else 1)
+    sys.exit(0 if json.loads(Path(a).read_text(encoding="utf-8")) == json.loads(Path(b).read_text(encoding="utf-8")) else 1)
 
 
 if __name__ == "__main__":
