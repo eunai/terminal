@@ -4,7 +4,12 @@
 PATH="/Library/Frameworks/Python.framework/Versions/3.14/bin:${PATH}"
 export PATH
 
-# Homebrew (puts /opt/homebrew/bin ahead of /bin, so `bash` is 5.x)
-eval "$(/opt/homebrew/bin/brew shellenv bash)"
+# Homebrew (puts /opt/homebrew/bin ahead of /bin, so `bash` is 5.x). Only where it is
+# installed: Git Bash on Windows has no Homebrew. HOMEBREW_PREFIX is Homebrew's own variable.
+brew="${HOMEBREW_PREFIX:-/opt/homebrew}/bin/brew"
+if [[ -x "$brew" ]]; then
+  eval "$("$brew" shellenv bash)"
+fi
+unset brew
 
 [[ -r ~/.bashrc ]] && . ~/.bashrc

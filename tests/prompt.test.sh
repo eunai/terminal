@@ -205,4 +205,23 @@ test_phosphor_prompt_has_one_panel_and_ansi_names_elsewhere() {
   assert_eq "$(grep -vE 'bg:|^#' "$cfg" | grep -cE '#[0-9A-Fa-f]{6}')" "0" "fixed hex outside the panel"
 }
 
+test_login_shell_without_homebrew_prints_no_error() {
+  sandbox; link_home
+  local out; out="$(env -u ITERM_PROFILE -u WT_PROFILE_ID HOMEBREW_PREFIX="$TMP_BASE/no-homebrew" HOME="$HOME" TERM=xterm-256color bash -lic exit 2>&1)"
+  assert_not_contains "$out" "brew" "login shell output without Homebrew"
+}
+
+test_login_shell_runs_brew_shellenv_where_homebrew_is_installed() {
+  sandbox; link_home
+  local prefix="$TMP_BASE/fake-homebrew"
+  mkdir -p "$prefix/bin"
+  cat >"$prefix/bin/brew" <<'EOS'
+#!/usr/bin/env bash
+echo "export FAKE_BREW_SHELLENV='$*'"
+EOS
+  chmod +x "$prefix/bin/brew"
+  local out; out="$(env -u ITERM_PROFILE -u WT_PROFILE_ID HOMEBREW_PREFIX="$prefix" HOME="$HOME" TERM=xterm-256color bash -lic 'echo "ran=[$FAKE_BREW_SHELLENV]"' 2>&1)"
+  assert_contains "$out" "ran=[shellenv bash]" "login shell runs brew shellenv bash"
+}
+
 run_tests
