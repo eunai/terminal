@@ -63,3 +63,12 @@ Two lines of labels on the terminal background, with one panel for the theme tag
 - The failure line appears only after a failed command, in `red`, with the exit code: the RobCo terminal hacking warning from *Fallout*.
 - `▮` is amber on success and red on failure.
 - `bash/bashrc` loads this config (`themes/phosphor/starship.toml`) when `ITERM_PROFILE` is `PHOSPHOR` (iTerm2) or `WT_PROFILE_ID` is `PHOSPHOR_WT_GUID` from `install.sh` (Windows Terminal), once per shell. PHOSPHOR is the default profile, so `~/.config/starship.toml` links here too: a shell outside any theme's window (no profile name, or another profile) also gets this prompt.
+
+## Windows
+
+On Windows the theme is a Windows Terminal profile, `windows-terminal/phosphor/profile.json`, with one color scheme, `PHOSPHOR`, built from `palette.json` and named for both light and dark mode. `install.sh` makes it Windows Terminal's default profile (`defaultProfile`) once. What Windows Terminal cannot match:
+
+- **One font size.** Share Tech Mono and JetBrains Mono Nerd Font Mono share one size, 18 (`font.size`); there is no separate icon size of 14.
+- **No per-profile cursor blink.** The blinking cursor, the theme's one flicker effect, follows Windows' cursor blink setting, which blinks by default.
+- **No auto-swatches.** Only on-demand swatches (`hexswatch`); issue #25 keeps auto-swatches on Windows for later.
+- **Palette keys with no slot** in Windows Terminal's 20 scheme keys, which the build lists: Bold, Link, Cursor Text, Selected Text, Badge and Cursor Guide colors. PHOSPHOR depends most on the Bold color: Share Tech Mono has one weight, so on macOS bold shows only as the hotter `#FFD27A`; Windows Terminal has no slot for it, so bold text in the default color may look like normal amber. The dark text under the cursor and on the inverse-amber selection, and the blue links, also fall back to Windows Terminal's own colors. The PHOSPHOR panel in the prompt is unaffected (fixed hex).
