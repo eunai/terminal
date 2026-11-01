@@ -100,7 +100,7 @@ iTerm2 only: Windows has On-demand swatches (`hexswatch`) only. Eight iTerm2 tri
 - Terms for themes, palettes, the prompt and hex colors come from `GLOSSARY.md` (Light palette and Dimmed palette for SPRITE, NODE palette for NODE, PHOSPHOR palette for PHOSPHOR).
 - Commit messages follow Conventional Commits (`docs(readme): …`) and carry no AI attribution; `githooks/commit-msg` rejects anything else.
 - Bash scripts start with `#!/usr/bin/env bash`; `githooks/pre-commit` rejects other bash shebangs.
-- `install.sh` turns the hooks on (`git config core.hooksPath githooks`); `./sync.sh status` reports whether they are on.
+- `install.sh` turns the hooks on (`git config core.hooksPath githooks`); `./sync.sh status` reports whether they are on, and both accept an absolute path to this folder's `githooks/`, as Git worktree tools set it.
 - Review also reads `CODING_STANDARDS.md` for the judgement calls no hook can check.
 
 ## Undo it all

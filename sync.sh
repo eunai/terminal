@@ -54,6 +54,7 @@ check_link() {
 
 # python3 for the terminal app's part, also in Git Bash where only python or py exists.
 source "$ROOT/tools/python.sh"
+source "$ROOT/tools/githooks.sh"   # hooks_path_set
 # The terminal app's part: app_links, app_status, app_pull and app_push.
 source "$ROOT/$APP/sync.sh"
 
@@ -66,8 +67,8 @@ status() {
   app_links
 
   echo "git hooks:"
-  if [[ "$(git -C "$ROOT" config core.hooksPath 2>/dev/null)" == githooks ]]; then
-    echo "  ok       core.hooksPath -> githooks"
+  if hooks_path_set "$ROOT"; then
+    echo "  ok       core.hooksPath -> $(git -C "$ROOT" config core.hooksPath)"
   else
     echo "  MISSING  core.hooksPath is not githooks (run ./install.sh)"
   fi
