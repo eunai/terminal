@@ -1,0 +1,5 @@
+# LF in every text file on every checkout, also where Git for Windows sets core.autocrlf=true:
+# Bash refuses CRLF scripts, and the build writes LF, so CRLF JSON would show as edited.
+* text=auto eol=lf
+*.jpg binary
+*.png binary

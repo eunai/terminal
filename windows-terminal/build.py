@@ -80,7 +80,8 @@ def write_json(path, data, indent=2):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(data, indent=indent, ensure_ascii=False) + "\n", encoding="utf-8")
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:   # LF, also on Windows
+        f.write(json.dumps(data, indent=indent, ensure_ascii=False) + "\n")
     os.replace(tmp, path)   # one write, so Windows Terminal never reloads half a file
 
 

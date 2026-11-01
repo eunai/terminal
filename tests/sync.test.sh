@@ -38,7 +38,7 @@ test_status_without_theme_reports_every_theme_and_all_ok_after_push() {
 
 test_status_reports_broken_symlinks() {
   sandbox
-  mkdir -p "$HOME/.config" && ln -s "$ROOT/starship/starship.toml" "$HOME/.config/starship.toml"
+  mkdir -p "$HOME/.config" && ln -s "$ROOT/themes/sprite/starship.toml" "$HOME/.config/starship.toml"
   local out; out="$("$ROOT/sync.sh" status)"
   assert_contains "$out" "BROKEN   $HOME/.config/starship.toml (expected symlink to $ROOT/themes/phosphor/starship.toml" "stale starship link"
   assert_contains "$out" "BROKEN   $HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py (expected symlink to $ROOT/auto-swatches/hex_sgr.py" "auto-swatches link"
@@ -241,6 +241,58 @@ test_push_phosphor_writes_only_the_phosphor_live_file() {
   "$ROOT/sync.sh" push phosphor >/dev/null || fail "push phosphor failed"
   assert_eq "$(ls "$LIVE_DIR")" "phosphor.json" "live files after push phosphor"
   assert_same_file "$LIVE_DIR/phosphor.json" "$ROOT/iterm2/phosphor/profile.json" "live PHOSPHOR profile"
+}
+
+test_terminal_app_defaults_to_iterm2_on_macos() {
+  [[ "$(uname -s)" == Darwin ]] || skip "iTerm2 is the platform default only on macOS"
+  sandbox
+  env -u TERMINAL_APP "$ROOT/sync.sh" push node >/dev/null || fail "push without TERMINAL_APP failed"
+  assert_same_file "$LIVE_DIR/node.json" "$ROOT/iterm2/node/profile.json" "live NODE profile"
+}
+
+test_terminal_app_defaults_to_windows_terminal_on_windows() {
+  on_windows || skip "Windows Terminal is the platform default only on Windows"
+  sandbox
+  env -u TERMINAL_APP "$ROOT/sync.sh" push node >/dev/null || fail "push without TERMINAL_APP failed"
+  [[ -f "$WT_SETTINGS" ]] || fail "push wrote no Windows Terminal settings.json"
+  [[ ! -e "$LIVE_DIR" ]] || fail "push wrote iTerm2 live profiles"
+  assert_contains "$(env -u TERMINAL_APP "$ROOT/sync.sh" status node)" "ok       live node profile and schemes in settings.json match" "status"
+}
+
+# python.org's Windows installer provides python and py, and the python3 that Windows finds may be
+# the Microsoft Store stub, which exits 9009 without running anything. Both terminal apps' sync
+# get python3 from tools/python.sh.
+test_sync_finds_python_when_python3_is_the_store_stub() {
+  sandbox
+  local bin="$TMP_BASE/bin.$RANDOM" real stub
+  real="$(python3 -c 'import sys; print(sys.executable)')"   # the interpreter, not a shell function
+  if on_windows; then real="$(cygpath -u "$real")"; fi
+  mkdir -p "$bin"
+  for stub in python3 py; do   # only python works, so the test cannot pass through py -3
+    printf '#!/usr/bin/env bash\necho "Python was not found" >&2\nexit 9009\n' >"$bin/$stub"
+  done
+  printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$real" >"$bin/python"
+  chmod +x "$bin/python3" "$bin/py" "$bin/python"
+  local out; out="$(PATH="$bin:$PATH" "$ROOT/sync.sh" push node 2>&1)" || fail "push failed: $out"
+  assert_same_file "$LIVE_DIR/node.json" "$ROOT/iterm2/node/profile.json" "live NODE profile"
+  assert_contains "$(PATH="$bin:$PATH" "$ROOT/sync.sh" status node)" "ok       live node.json matches" "status"
+  out="$(PATH="$bin:$PATH" TERMINAL_APP=windows-terminal "$ROOT/sync.sh" push node 2>&1)" || fail "Windows Terminal push failed: $out"
+  assert_contains "$(PATH="$bin:$PATH" TERMINAL_APP=windows-terminal "$ROOT/sync.sh" status node)" \
+    "ok       live node profile and schemes in settings.json match" "Windows Terminal status"
+}
+
+# Python on Windows writes CRLF unless told otherwise; the repo's files keep LF.
+test_push_and_pull_write_lf() {
+  sandbox
+  "$ROOT/sync.sh" push sprite >/dev/null || fail "push failed"
+  json_edit "$LIVE_DIR/sprite.json" 'p["Blur Radius"] = 9'
+  "$ROOT/sync.sh" pull sprite >/dev/null || fail "pull failed"
+  TERMINAL_APP=windows-terminal "$ROOT/sync.sh" push sprite >/dev/null || fail "Windows Terminal push failed"
+  local f
+  for f in "$ROOT/iterm2/sprite/"* "$ROOT/themes/sprite/palette.json" "$ROOT/auto-swatches/triggers.json" "$LIVE_DIR/sprite.json" \
+    "$ROOT/windows-terminal/sprite/profile.json" "$WT_SETTINGS"; do
+    if grep -q $'\r' "$f"; then fail "CRLF in $f"; fi
+  done
 }
 
 run_tests
