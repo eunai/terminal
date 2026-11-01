@@ -59,6 +59,10 @@ _Avoid_: Claude theme (alone), /theme setting
 A `.itermcolors` file that a build writes from a palette, for import into other iTerm2 profiles.
 _Avoid_: color scheme, theme
 
+**Color scheme**:
+A Windows Terminal color set in `settings.json` that a build writes from a palette, with Windows Terminal's 20 keys. Each theme's Windows Terminal profile names a light and a dark one: `SPRITE Light` and `SPRITE Dimmed` for SPRITE's palette pair, and one scheme (`NODE`, `PHOSPHOR`) named for both modes for a single palette.
+_Avoid_: preset, palette (for the Windows Terminal copy)
+
 ### Palettes
 
 **Palette pair**:
