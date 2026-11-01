@@ -394,6 +394,7 @@
         "Color Space": "sRGB"
       },
       "Name": "SPRITE Ver.2.21",
+      "Blinking Cursor": true,
       "Guid": "5B21D0C0-0221-4A11-9E00-07AC0D000221",
       "Foreground Color (Light)": {
         "Red Component": 0.11764705882352941,
