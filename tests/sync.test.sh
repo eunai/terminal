@@ -91,6 +91,26 @@ test_status_reports_missing_git_hooks() {
   assert_contains "$out" "MISSING  core.hooksPath is not githooks (run ./install.sh)" "hooks line"
 }
 
+# Git worktree tools set core.hooksPath to the absolute path; both forms name the same folder.
+test_status_accepts_git_hooks_set_as_a_relative_or_an_absolute_path() {
+  sandbox
+  local value
+  for value in githooks "$ROOT/githooks" "$ROOT/bash/../githooks/"; do
+    git -C "$ROOT" config core.hooksPath "$value"
+    assert_contains "$("$ROOT/sync.sh" status)" "ok       core.hooksPath -> $value" "core.hooksPath=$value"
+  done
+}
+
+test_status_reports_git_hooks_set_to_another_folder_as_missing() {
+  sandbox
+  local value
+  mkdir -p "$ROOT/other"
+  for value in other "$ROOT/other" "$HOME/githooks"; do
+    git -C "$ROOT" config core.hooksPath "$value"
+    assert_contains "$("$ROOT/sync.sh" status)" "MISSING  core.hooksPath is not githooks (run ./install.sh)" "core.hooksPath=$value"
+  done
+}
+
 test_palette_edit_shows_as_unpushed() {
   sandbox
   "$ROOT/sync.sh" push >/dev/null

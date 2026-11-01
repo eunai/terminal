@@ -187,6 +187,37 @@ test_push_refuses_a_settings_file_it_cannot_read_and_leaves_it() {
   assert_eq "$(git -C "$ROOT" status --porcelain)" "" "repo after pull"
 }
 
+# A comment left open to the end of the file is a parse error, not a comment that ends the file.
+test_push_refuses_an_unterminated_block_comment_and_leaves_settings_unchanged() {
+  sandbox; sample_settings
+  printf '/* unfinished\n' >>"$WT_SETTINGS"
+  cp "$WT_SETTINGS" "$HOME/before.json"
+  local out; out="$(wt push node 2>&1)"
+  assert_status $? 1 "push"
+  assert_contains "$out" "unterminated /* comment" "message"
+  assert_same_file "$WT_SETTINGS" "$HOME/before.json" "settings.json"
+  assert_contains "$(wt status node 2>/dev/null)" "BROKEN   settings.json is not valid JSON" "status"
+}
+
+# A comment between two numbers separates them: 1/*x*/2 is two tokens, so not JSON.
+test_push_refuses_tokens_split_by_a_block_comment_and_leaves_settings_unchanged() {
+  sandbox; sample_settings
+  sed -i.bak 's|"copyOnSelect": false,|"copyOnSelect": 1/*x*/2,|' "$WT_SETTINGS" && rm -f "$WT_SETTINGS.bak"
+  cp "$WT_SETTINGS" "$HOME/before.json"
+  local out; out="$(wt push node 2>&1)"
+  assert_status $? 1 "push"
+  assert_contains "$out" "is not valid JSON" "message"
+  assert_same_file "$WT_SETTINGS" "$HOME/before.json" "settings.json"
+}
+
+# Comment markers inside strings (URLs, paths, globs) are text, not comments.
+test_push_keeps_comment_markers_inside_strings() {
+  sandbox; sample_settings
+  sed -i.bak 's|"actions": \[\],|"actions": [], "startupActions": "a /* b */ c // d \\" /* e",|' "$WT_SETTINGS" && rm -f "$WT_SETTINGS.bak"
+  wt push node >/dev/null || fail "push failed"
+  assert_eq "$(settings_get 'd["startupActions"]')" 'a /* b */ c // d " /* e' "string with comment markers"
+}
+
 # settings_edit STATEMENT: run a Python statement over the live settings.json `d` and save it, as a
 # Settings edit in Windows Terminal would.
 settings_edit() {

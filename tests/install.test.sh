@@ -72,6 +72,26 @@ EOF
   [[ ! -e "$HOME/.iterm2_shell_integration.bash" ]] || fail "install fetched iTerm2 shell integration"
 }
 
+test_windows_install_keeps_git_hooks_set_as_a_relative_or_an_absolute_path() {
+  sandbox; stand_ins
+  local value out
+  for value in githooks "$ROOT/githooks"; do
+    git -C "$ROOT" config core.hooksPath "$value"
+    out="$(install_windows)" || fail "install failed: $out"
+    assert_eq "$(git -C "$ROOT" config core.hooksPath)" "$value" "core.hooksPath kept"
+    assert_not_contains "$out" "set core.hooksPath" "install with core.hooksPath=$value"
+  done
+}
+
+test_windows_install_sets_git_hooks_set_to_another_folder() {
+  sandbox; stand_ins
+  mkdir -p "$ROOT/other"
+  git -C "$ROOT" config core.hooksPath "$ROOT/other"
+  local out; out="$(install_windows)" || fail "install failed: $out"
+  assert_eq "$(git -C "$ROOT" config core.hooksPath)" "githooks" "core.hooksPath"
+  assert_contains "$out" "set core.hooksPath to githooks" "install output"
+}
+
 # without_starship: set PATH_NO_STARSHIP to PATH minus every folder holding starship; the tools the
 # tests need from those folders (Homebrew's bash, python3 or python, git) stay reachable through links.
 without_starship() {

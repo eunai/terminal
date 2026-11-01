@@ -76,8 +76,9 @@ if [[ "$APP" == iterm2 ]]; then
 fi
 
 step "Git hooks (commit message and shebang checks)"
-if [[ "$(git -C "$ROOT" config core.hooksPath 2>/dev/null)" == githooks ]]; then
-  echo "    ok"
+source "$ROOT/tools/githooks.sh"   # hooks_path_set
+if hooks_path_set "$ROOT"; then
+  echo "    ok core.hooksPath is $(git -C "$ROOT" config core.hooksPath)"
 else
   git -C "$ROOT" config core.hooksPath githooks
   echo "    set core.hooksPath to githooks"
