@@ -62,4 +62,4 @@ Two lines of labels on the terminal background, with one panel for the theme tag
 - Labels as NODE: name and colon in `white` (ANSI 7, amber), value in `bright-white` (ANSI 15, pale amber). Git state is `green`. `TOOK` appears for commands over 2 s; the clock sits on the right in `white`.
 - The failure line appears only after a failed command, in `red`, with the exit code: the RobCo terminal hacking warning from *Fallout*.
 - `▮` is amber on success and red on failure.
-- `bash/bashrc` loads this config (`themes/phosphor/starship.toml`) when `ITERM_PROFILE` is `PHOSPHOR`, once per shell. PHOSPHOR is the default profile, so `~/.config/starship.toml` links here too: a shell outside any theme's window (no profile name, or another profile) also gets this prompt.
+- `bash/bashrc` loads this config (`themes/phosphor/starship.toml`) when `ITERM_PROFILE` is `PHOSPHOR` (iTerm2) or `WT_PROFILE_ID` is `PHOSPHOR_WT_GUID` from `install.sh` (Windows Terminal), once per shell. PHOSPHOR is the default profile, so `~/.config/starship.toml` links here too: a shell outside any theme's window (no profile name, or another profile) also gets this prompt.
