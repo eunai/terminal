@@ -44,13 +44,14 @@ link_home() {
 }
 
 # json_get FILE EXPR: print a Python expression over the first profile `p` (or the whole document `d`).
+# Files are UTF-8 with LF; Python on Windows would read cp1252 and write CRLF unless told.
 json_get() {
-  python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); p=d["Profiles"][0] if "Profiles" in d else d; print(eval(sys.argv[2]))' "$1" "$2"
+  python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); p=d["Profiles"][0] if "Profiles" in d else d; print(eval(sys.argv[2]))' "$1" "$2"
 }
 
 # json_edit FILE STATEMENT: run a Python statement over the profile `p` (or document `d`) and save.
 json_edit() {
-  python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); p=d["Profiles"][0] if "Profiles" in d else d; exec(sys.argv[2]); open(sys.argv[1],"w").write(json.dumps(d, indent=2)+"\n")' "$1" "$2"
+  python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); p=d["Profiles"][0] if "Profiles" in d else d; exec(sys.argv[2]); open(sys.argv[1], "w", encoding="utf-8", newline="\n").write(json.dumps(d, indent=2)+"\n")' "$1" "$2"
 }
 
 fail() { echo "    FAIL: $*"; FAILED_THIS=1; }
