@@ -8,6 +8,8 @@ merge them into Windows Terminal's settings.json.
                                  shaped like the repo file; exit 3 when either is missing there
   build.py live THEME            print the live settings.json path
   build.py same A B              exit 0 if two JSON files hold the same data
+  build.py global KEY VALUE      set a global setting (a top-level key) in the live settings.json to
+                                 the string VALUE, unless it already holds it; install.sh uses it
 
 THEME defaults to sprite. windows-terminal/<theme>/profile.json holds {"profiles": [profile],
 "schemes": [...]}: the profile's non-color keys are edited there; the build writes its colorScheme
@@ -169,6 +171,17 @@ def push(name):
     write_json(live, settings, indent=4)
 
 
+def set_global(key, value):
+    live = theme.load(theme.DEFAULT).live(APP)   # one settings.json for every theme
+    settings = read_jsonc(live) if live.is_file() else {}
+    if settings.get(key) == value:
+        print(f"ok {key} is {value}")
+        return
+    settings[key] = value
+    write_json(live, settings, indent=4)
+    print(f"set {key} to {value}")
+
+
 def same(a, b):
     sys.exit(0 if json.loads(Path(a).read_text(encoding="utf-8")) == json.loads(Path(b).read_text(encoding="utf-8")) else 1)
 
@@ -184,6 +197,8 @@ if __name__ == "__main__":
         live_part(args[1], args[2])
     elif cmd == "live" and len(args) == 2:
         print(theme.load(args[1]).live(APP))
+    elif cmd == "global" and len(args) == 3:
+        set_global(args[1], args[2])
     elif cmd == "same" and len(args) == 3:
         same(args[1], args[2])
     else:

@@ -24,7 +24,7 @@ Needs macOS, iTerm2 and Homebrew; `install.sh` installs the rest (Bash 5, Starsh
 AGENTS.md            instructions for coding agents (CLAUDE.md links to it)
 GLOSSARY.md          the terms for themes, palettes, window parts, the prompt and hex colors
 CODING_STANDARDS.md  judgement calls checked in review (the mechanical rules live in githooks/ and tests/)
-install.sh           set up a Mac from scratch; safe to re-run
+install.sh           set up a Mac (in Terminal) or a Windows PC (in Git Bash) from scratch; safe to re-run
 sync.sh              status | pull | push [theme] for the terminal app's profiles (macOS: iTerm2)
 themes/<theme>/      one folder per theme, shared by every platform: palette.json (colors as hex),
                      starship.toml, design.md (why it looks this way), reference images
@@ -58,6 +58,7 @@ Theme names are the folder names in `themes/`. With no theme, `push`, `pull` and
 | Open a SPRITE or NODE window | iTerm2 › Profiles › SPRITE Ver.2.21 or NODE (new windows open as PHOSPHOR, the default profile) |
 | Check everything still works | `tests/run.sh` (GitHub Actions also runs it on macOS and Windows for each PR) |
 | Set up a new Mac | clone or copy this folder to `~/.terminal`, run `./install.sh`, reboot |
+| Set up a Windows PC | turn on Developer Mode, clone this folder to `~/.terminal`, run `./install.sh` in Git Bash, restart Windows Terminal |
 
 Commit after each change; git history is the undo button.
 

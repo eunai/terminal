@@ -61,7 +61,7 @@ GitHub Actions (`.github/workflows/test.yml`) runs the suite on a macOS job and 
 - `docs/decisions.md`: before a change that reverses an earlier choice; append a dated entry after any design decision.
 - `docs/research/20261029_1855-iterm2-hex-color-preview/README.md`: before changing `hexswatch`, the `Auto-swatches` triggers, or `hex_sgr.py` (written when they lived in `iterm2/`); `docs/research/20261029_1952-iterm2-swatch-every-hex-code/README.md` for the per-position regexes and their generator.
 - `docs/references/theme-ideas.md`: before proposing a new theme, a variant palette, or UI inspiration.
-- `install.sh`: when setting up another Mac, adding a theme (record its profile GUID there), or repairing a symlink, the login shell, or the launchd PATH.
+- `install.sh`: when setting up another Mac or a Windows PC, adding a theme (record its iTerm2 and Windows Terminal profile GUIDs there), or repairing a symlink, the login shell, or the launchd PATH.
 
 ## Agent skills
 
