@@ -4,6 +4,20 @@ A personal terminal setup (Bash 5, Starship, iTerm2) with themes taken from scre
 
 ## Language
 
+### Platforms
+
+**Platform**:
+An operating system the themes run on: macOS or native Windows. Each platform has its own terminal app and shell (Windows: Windows Terminal and Bash in Git Bash); a theme's palette is shared by all platforms.
+_Avoid_: OS target, environment
+
+**Terminal app**:
+The program that draws the window and holds the profiles and colors. iTerm2 on macOS, Windows Terminal on Windows.
+_Avoid_: shell, terminal (alone), emulator
+
+**Shell**:
+The program that runs commands and draws the prompt inside a terminal app. Bash 5 on both platforms (Git Bash on Windows).
+_Avoid_: terminal, console
+
 ### Themes
 
 **Theme**:
@@ -22,11 +36,11 @@ The theme taken from amber phosphor screens: 1980s amber monochrome CRTs (the ea
 _Avoid_: Pip-Boy theme, amber theme, CRT theme
 
 **Default profile**:
-The theme new iTerm2 windows open with. PHOSPHOR is the default profile.
+The theme new windows open with, in the terminal app on each platform. PHOSPHOR is the default profile on macOS and Windows.
 _Avoid_: main theme, "Default" (the parent profile's name)
 
 **Live profile**:
-The copy of a theme's profile that iTerm2 loads, `DynamicProfiles/<theme>.json`.
+The copy of a theme's profile that the terminal app loads: `DynamicProfiles/<theme>.json` for iTerm2, the theme's profile and color schemes inside `settings.json` for Windows Terminal.
 _Avoid_: dynamic profile (when meaning this copy), installed profile
 
 **Parent profile**:
@@ -34,8 +48,12 @@ The iTerm2 profile named "Default" that every theme's profile inherits from. A s
 _Avoid_: Default profile, base profile
 
 **Settings edit**:
-A change the person makes to a live profile in iTerm2's Settings window. A pull brings it into the repo.
+A change the person makes to a live profile in the terminal app's Settings window (iTerm2 or Windows Terminal). A pull brings it into the repo.
 _Avoid_: manual edit, iTerm2 change
+
+**Claude Code theme**:
+The one color theme Claude Code uses in every window, on every platform. It takes its colors from the ANSI colors, so each window shows them in its own theme's palette.
+_Avoid_: Claude theme (alone), /theme setting
 
 **Preset**:
 A `.itermcolors` file that a build writes from a palette, for import into other iTerm2 profiles.
