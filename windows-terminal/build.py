@@ -4,8 +4,12 @@ merge them into Windows Terminal's settings.json.
 
   build.py build [THEME [out]]   palette.json -> windows-terminal/<theme>/profile.json (or out)
   build.py push THEME            windows-terminal/<theme>/profile.json -> the live settings.json
+  build.py pull THEME            the live settings.json -> windows-terminal/<theme>/profile.json, and
+                                 its colors -> palette.json; exit 3 when the theme is not there
   build.py live-part THEME out   the theme's profile and schemes in the live settings.json -> out,
-                                 shaped like the repo file; exit 3 when either is missing there
+                                 shaped like the repo file, with only the parts found there; exit 3
+                                 when none is (push, pull and live-part exit 4 when settings.json
+                                 does not parse)
   build.py live THEME            print the live settings.json path
   build.py same A B              exit 0 if two JSON files hold the same data
   build.py global KEY VALUE      set a global setting (a top-level key) in the live settings.json to
@@ -17,7 +21,10 @@ pair, its tabColor and the schemes. A palette pair gives two schemes, "<THEME> L
 "<THEME> Dimmed"; a single palette gives one scheme, "<THEME>", named for both modes. A push replaces
 the profile with the same guid and the schemes with the same names, and keeps every other key of
 settings.json. settings.json may hold comments and trailing commas; a push writes plain JSON back,
-so its comments are lost.
+so its comments are lost. A pull takes the profile and schemes found in settings.json, keeps the
+repo's copy of any part missing there (a scheme renamed or deleted in Settings), and writes the
+colors of the schemes the profile names, its color overrides and its tabColor back into palette.json;
+palette keys that have no slot in a scheme keep their values.
 """
 import json
 import os
@@ -75,7 +82,8 @@ def read_jsonc(path):
     try:
         return json.loads("".join(parts))
     except json.JSONDecodeError as e:
-        sys.exit(f"{path} is not valid JSON, even allowing comments and trailing commas: {e}")
+        print(f"{path} is not valid JSON, even allowing comments and trailing commas: {e}", file=sys.stderr)
+        sys.exit(4)
 
 
 def write_json(path, data, indent=2):
@@ -115,16 +123,21 @@ def build(name, dest=None):
     print(f"  no Windows Terminal slot: {', '.join(unslotted)}")
 
 
-def _theme_part(t, settings):
-    """The theme's profile and schemes in a settings.json document, shaped like the repo file, or None."""
+def _theme_part(t, settings, fill=None):
+    """The theme's profile and schemes in a settings.json document, shaped like the repo file, with
+    only the parts found there, or None when none is. With fill (the repo file's data), a missing
+    part is taken from it instead."""
     repo = json.loads(t.windows_terminal_path.read_text(encoding="utf-8"))
     guid = repo["profiles"][0]["guid"].lower()
-    wanted = [s["name"] for s in repo["schemes"]]
     profile = next((p for p in _profile_list(settings) if str(p.get("guid", "")).lower() == guid), None)
-    schemes = [next((s for s in settings.get("schemes", []) if s.get("name") == n), None) for n in wanted]
-    if profile is None or None in schemes:
+    schemes = [next((s for s in settings.get("schemes", []) if s.get("name") == r["name"]), None)
+               for r in repo["schemes"]]
+    if profile is None and not any(schemes):
         return None
-    return {"profiles": [profile], "schemes": schemes}
+    if fill:
+        profile = profile or fill["profiles"][0]
+        schemes = [s or r for s, r in zip(schemes, fill["schemes"])]
+    return {"profiles": [profile] if profile else [], "schemes": [s for s in schemes if s]}
 
 
 def _profile_list(settings):
@@ -135,13 +148,64 @@ def _profile_list(settings):
     return profiles.get("list", []) if isinstance(profiles, dict) else []
 
 
+def _live_settings(t):
+    live = t.live(APP)
+    return read_jsonc(live) if live.is_file() else {}
+
+
 def live_part(name, dest):
     t = theme.load(name)
-    live = t.live(APP)
-    part = _theme_part(t, read_jsonc(live)) if live.is_file() else None
+    part = _theme_part(t, _live_settings(t))
     if part is None:
         sys.exit(3)
     write_json(dest, part)
+
+
+def _hex(value):
+    """A Windows Terminal color (#RRGGBB or #rgb) as palette.json writes it: #RRGGBB in upper case."""
+    h = str(value).strip().lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    if not re.fullmatch(r"[0-9A-Fa-f]{6}", h):
+        sys.exit(f"{value!r} is not a #RRGGBB or #RGB color; fix it in Windows Terminal Settings, then pull")
+    return "#" + h.upper()
+
+
+def pull(name):
+    """The theme's part of settings.json -> the repo file, and its colors -> palette.json. Each mode
+    takes the colors of the scheme the profile names for it (the theme's own unless the person chose
+    another in Settings), then the profile's own color overrides, which move into the palette; the
+    build names the theme's schemes in the profile again."""
+    t = theme.load(name)
+    repo = json.loads(t.windows_terminal_path.read_text(encoding="utf-8"))
+    settings = _live_settings(t)
+    part = _theme_part(t, settings, fill=repo)
+    if part is None:
+        sys.exit(3)
+    profile = part["profiles"][0]
+    known = {s["name"]: s for s in part["schemes"]}
+    known.update({s.get("name"): s for s in settings.get("schemes", []) if isinstance(s, dict)})
+    chosen = profile.get("colorScheme")
+    chosen = {"light": chosen, "dark": chosen} if isinstance(chosen, str) else chosen if isinstance(chosen, dict) else {}
+    colors = {}
+    for mode, own in scheme_names(t).items():
+        name = chosen.get(mode.lower()) or own
+        if name not in known:   # a built-in scheme: its colors are in Windows Terminal's defaults.json
+            sys.exit(f"the {profile.get('name', t.name)} profile uses color scheme {name!r}, which settings.json "
+                     "does not define (a built-in scheme?). In Windows Terminal Settings, duplicate that scheme "
+                     "and choose the copy, or choose the theme's own scheme again; then pull.")
+        scheme = known[name]
+        colors[mode] = {key: _hex(scheme[slot]) for key, slot in SLOTS.items() if slot in scheme}
+    for key in ("Foreground Color", "Background Color", "Cursor Color", "Selection Color"):
+        if SLOTS[key] in profile:
+            value = _hex(profile.pop(SLOTS[key]))
+            for mode in colors:
+                colors[mode][key] = value
+    if profile.get("tabColor"):
+        colors["Dark"][TAB] = _hex(profile["tabColor"])
+    write_json(t.windows_terminal_path, part)
+    t.update_mode_palettes(colors)
+    print(f"pulled windows-terminal/{name}/profile.json and themes/{name}/palette.json from {t.live(APP)}")
 
 
 def _replace_or_append(items, new, same):
@@ -193,6 +257,8 @@ if __name__ == "__main__":
         build(*args[1:] or [theme.DEFAULT])
     elif cmd == "push" and len(args) == 2:
         push(args[1])
+    elif cmd == "pull" and len(args) == 2:
+        pull(args[1])
     elif cmd == "live-part" and len(args) == 3:
         live_part(args[1], args[2])
     elif cmd == "live" and len(args) == 2:
