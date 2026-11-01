@@ -51,6 +51,8 @@ check_link() {
   fi
 }
 
+# python3 for the terminal app's part, also in Git Bash where only python or py exists.
+source "$ROOT/tools/python.sh"
 # The terminal app's part: app_links, app_status, app_pull and app_push.
 source "$ROOT/$APP/sync.sh"
 

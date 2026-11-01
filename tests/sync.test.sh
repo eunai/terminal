@@ -38,7 +38,7 @@ test_status_without_theme_reports_every_theme_and_all_ok_after_push() {
 
 test_status_reports_broken_symlinks() {
   sandbox
-  mkdir -p "$HOME/.config" && ln -s "$ROOT/starship/starship.toml" "$HOME/.config/starship.toml"
+  mkdir -p "$HOME/.config" && ln -s "$ROOT/themes/sprite/starship.toml" "$HOME/.config/starship.toml"
   local out; out="$("$ROOT/sync.sh" status)"
   assert_contains "$out" "BROKEN   $HOME/.config/starship.toml (expected symlink to $ROOT/themes/phosphor/starship.toml" "stale starship link"
   assert_contains "$out" "BROKEN   $HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py (expected symlink to $ROOT/auto-swatches/hex_sgr.py" "auto-swatches link"
@@ -210,6 +210,39 @@ test_push_phosphor_writes_only_the_phosphor_live_file() {
   "$ROOT/sync.sh" push phosphor >/dev/null || fail "push phosphor failed"
   assert_eq "$(ls "$LIVE_DIR")" "phosphor.json" "live files after push phosphor"
   assert_same_file "$LIVE_DIR/phosphor.json" "$ROOT/iterm2/phosphor/profile.json" "live PHOSPHOR profile"
+}
+
+test_terminal_app_defaults_to_iterm2_on_macos() {
+  [[ "$(uname -s)" == Darwin ]] || skip "iTerm2 is the platform default only on macOS"
+  sandbox
+  env -u TERMINAL_APP "$ROOT/sync.sh" push node >/dev/null || fail "push without TERMINAL_APP failed"
+  assert_same_file "$LIVE_DIR/node.json" "$ROOT/iterm2/node/profile.json" "live NODE profile"
+}
+
+# python.org's Windows installer provides python and py, and the python3 that Windows finds may be
+# the Microsoft Store stub, which exits 9009 without running anything.
+test_sync_finds_python_when_python3_is_the_store_stub() {
+  sandbox
+  local bin="$TMP_BASE/bin.$RANDOM" real; real="$(command -v python3)"
+  mkdir -p "$bin"
+  printf '#!/usr/bin/env bash\necho "Python was not found" >&2\nexit 9009\n' >"$bin/python3"
+  printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$real" >"$bin/python"
+  chmod +x "$bin/python3" "$bin/python"
+  local out; out="$(PATH="$bin:$PATH" "$ROOT/sync.sh" push node 2>&1)" || fail "push failed: $out"
+  assert_same_file "$LIVE_DIR/node.json" "$ROOT/iterm2/node/profile.json" "live NODE profile"
+  assert_contains "$(PATH="$bin:$PATH" "$ROOT/sync.sh" status node)" "ok       live node.json matches" "status"
+}
+
+# Python on Windows writes CRLF unless told otherwise; the repo's files keep LF.
+test_push_and_pull_write_lf() {
+  sandbox
+  "$ROOT/sync.sh" push sprite >/dev/null || fail "push failed"
+  json_edit "$LIVE_DIR/sprite.json" 'p["Blur Radius"] = 9'
+  "$ROOT/sync.sh" pull sprite >/dev/null || fail "pull failed"
+  local f
+  for f in "$ROOT/iterm2/sprite/"* "$ROOT/themes/sprite/palette.json" "$ROOT/auto-swatches/triggers.json" "$LIVE_DIR/sprite.json"; do
+    if grep -q $'\r' "$f"; then fail "CRLF in $f"; fi
+  done
 }
 
 run_tests

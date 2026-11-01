@@ -47,6 +47,12 @@ def to_iterm(h):
             "Alpha Component": 1.0, "Color Space": "sRGB"}
 
 
+def _write_json(path, data):
+    """Write JSON with LF line ends: Python on Windows would write CRLF."""
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(data, indent=2) + "\n")
+
+
 def names():
     return sorted(p.name for p in THEMES.iterdir() if (p / "palette.json").is_file())
 
@@ -113,7 +119,7 @@ class Theme:
             shared = json.loads(TRIGGERS.read_text())
             for key in TRIGGER_KEYS:
                 p[key] = shared[key]
-        self.profile_path.write_text(json.dumps(data, indent=2) + "\n")
+        _write_json(self.profile_path, data)
         presets = self._presets(palette)
         for fname, colors in presets.items():
             with open(self.iterm2_dir / fname, "wb") as f:
@@ -139,7 +145,7 @@ class Theme:
                 dark, light, plain = (to_hex(p[x]) if x in p else None for x in (k, f"{base} (Light)", base))
                 colors[base] = light if (dark == plain and light and light != dark) else dark
             out["palette"] = colors
-        dest.write_text(json.dumps(out, indent=2) + "\n")
+        _write_json(dest, out)
         print(f"extracted {dest} from iterm2/{self.name}/profile.json")
 
     def extract_triggers(self, dest=None):
@@ -150,7 +156,7 @@ class Theme:
             return
         out = {"_note": TRIGGERS_NOTE}
         out.update({k: p[k] for k in TRIGGER_KEYS})
-        dest.write_text(json.dumps(out, indent=2) + "\n")
+        _write_json(dest, out)
         print(f"extracted {dest} from iterm2/{self.name}/profile.json")
 
     def modes(self, profile):
