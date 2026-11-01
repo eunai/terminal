@@ -74,11 +74,12 @@ EOF
 
 test_windows_install_keeps_git_hooks_set_as_a_relative_or_an_absolute_path() {
   sandbox; stand_ins
-  local value out
+  local value out stored
   for value in githooks "$ROOT/githooks"; do
     git -C "$ROOT" config core.hooksPath "$value"
+    stored="$(git -C "$ROOT" config core.hooksPath)"   # Git for Windows may store /c/... as C:/...
     out="$(install_windows)" || fail "install failed: $out"
-    assert_eq "$(git -C "$ROOT" config core.hooksPath)" "$value" "core.hooksPath kept"
+    assert_eq "$(git -C "$ROOT" config core.hooksPath)" "$stored" "core.hooksPath kept"
     assert_not_contains "$out" "set core.hooksPath" "install with core.hooksPath=$value"
   done
 }

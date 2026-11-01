@@ -94,10 +94,11 @@ test_status_reports_missing_git_hooks() {
 # Git worktree tools set core.hooksPath to the absolute path; both forms name the same folder.
 test_status_accepts_git_hooks_set_as_a_relative_or_an_absolute_path() {
   sandbox
-  local value
+  local value stored
   for value in githooks "$ROOT/githooks" "$ROOT/bash/../githooks/"; do
     git -C "$ROOT" config core.hooksPath "$value"
-    assert_contains "$("$ROOT/sync.sh" status)" "ok       core.hooksPath -> $value" "core.hooksPath=$value"
+    stored="$(git -C "$ROOT" config core.hooksPath)"   # Git for Windows may store /c/... as C:/...
+    assert_contains "$("$ROOT/sync.sh" status)" "ok       core.hooksPath -> $stored" "core.hooksPath=$value"
   done
 }
 
