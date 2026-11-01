@@ -26,6 +26,7 @@ sandbox() {
   git -C "$ROOT" -c user.name=test -c user.email=test@example.invalid commit -qm sandbox
   export HOME="$dir/home"
   [[ "$HOME" != "$REAL_HOME" ]] || { echo "refusing to run with the real HOME" >&2; exit 1; }
+  export MSYS="${MSYS:+$MSYS }winsymlinks:nativestrict"   # Git Bash: ln -s makes a real link or fails, never a copy
   export TERMINAL_APP=iterm2   # tests of Windows Terminal set TERMINAL_APP=windows-terminal per command
   LIVE_DIR="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
   export LOCALAPPDATA="$HOME/AppData/Local"   # Windows Terminal's settings.json lives under it
