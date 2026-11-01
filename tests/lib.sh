@@ -22,6 +22,7 @@ sandbox() {
   mkdir -p "$ROOT" "$dir/home"
   (cd "$REAL_ROOT" && tar --exclude ./.git --exclude ./tests --exclude '*/__pycache__' -cf - .) | tar -xf - -C "$ROOT"
   git -C "$ROOT" init -q
+  git -C "$ROOT" config core.symlinks true   # Git for Windows may set it false system-wide; links here are real (MSYS below)
   git -C "$ROOT" -c user.name=test -c user.email=test@example.invalid add -A
   git -C "$ROOT" -c user.name=test -c user.email=test@example.invalid commit -qm sandbox
   export HOME="$dir/home"
