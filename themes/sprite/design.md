@@ -54,6 +54,10 @@ These targets are shared by every theme; other themes' design docs point here. W
 
 The profile's 1% transparency with blur barely shifts the background; ratios assume an opaque one.
 
+## Cursor
+
+The cursor blinks on both platforms. iTerm2 sets it in the profile (`Blinking Cursor` true); its block shape comes from the parent profile. Windows Terminal has no per-profile blink setting, so on Windows the cursor follows the system's cursor blink setting.
+
 ## Fonts
 
 | Use | Font | Why |
