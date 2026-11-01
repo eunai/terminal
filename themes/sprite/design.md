@@ -34,7 +34,7 @@ Terms (Light palette, Dimmed palette, Surface color, Dim text) are defined in [`
 - **ANSI hues** stay muted, desaturated toward gray-green, with red still reading as red.
 - **Bright black** (ANSI 8) is dim text: comments, autosuggestions, agent hints. It stays at 3:1 on purpose, so it reads as secondary.
 - **ANSI 0, 7, 15** are background-ish by convention and have no contrast target.
-- **Pair with a light Claude Code theme** in both macOS modes; both backgrounds are light.
+- **The Claude Code theme** (`claude-code/terminal.json`, shared by every theme) draws text in ANSI colors that read on these light backgrounds; it avoids ANSI 0, 7 and 15.
 
 ## Chrome
 

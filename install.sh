@@ -40,6 +40,7 @@ link() {
 link "$ROOT/bash/bash_profile" "$HOME/.bash_profile"
 link "$ROOT/bash/bashrc" "$HOME/.bashrc"
 link "$ROOT/themes/phosphor/starship.toml" "$HOME/.config/starship.toml"   # PHOSPHOR prompt (default profile); bash/bashrc picks each theme's config
+link "$ROOT/claude-code/terminal.json" "$HOME/.claude/themes/terminal.json"   # Claude Code theme; select it once with /theme
 link "$ROOT/auto-swatches/hex_sgr.py" "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py"
 
 step "Git hooks (commit message and shebang checks)"

@@ -42,6 +42,37 @@ test_status_reports_broken_symlinks() {
   local out; out="$("$ROOT/sync.sh" status)"
   assert_contains "$out" "BROKEN   $HOME/.config/starship.toml (expected symlink to $ROOT/themes/phosphor/starship.toml" "stale starship link"
   assert_contains "$out" "BROKEN   $HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py (expected symlink to $ROOT/auto-swatches/hex_sgr.py" "auto-swatches link"
+  assert_contains "$out" "BROKEN   $HOME/.claude/themes/terminal.json (expected symlink to $ROOT/claude-code/terminal.json" "Claude Code theme link"
+}
+
+test_status_shows_the_claude_code_theme_link_ok() {
+  sandbox; link_home
+  local out; out="$("$ROOT/sync.sh" status)"
+  assert_contains "$out" "ok       $HOME/.claude/themes/terminal.json -> $ROOT/claude-code/terminal.json" "Claude Code theme link"
+}
+
+test_install_links_the_claude_code_theme() {
+  sandbox
+  grep -qF 'link "$ROOT/claude-code/terminal.json" "$HOME/.claude/themes/terminal.json"' "$ROOT/install.sh" ||
+    fail "install.sh does not link the Claude Code theme"
+}
+
+test_claude_code_theme_is_dark_daltonized_with_ansi_overrides_only() {
+  sandbox
+  local out
+  out="$(python3 -I -c '
+import json, sys
+names = {c + b for c in ("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white") for b in ("", "Bright")}
+d = json.load(open(sys.argv[1]))
+print("base", d.get("base"))
+print("overrides", len(d.get("overrides", {})))
+for token, color in d.get("overrides", {}).items():
+    if not (isinstance(color, str) and color.startswith("ansi:") and color[5:] in names):
+        print("not ansi:", token, color)
+' "$ROOT/claude-code/terminal.json" 2>&1)" || fail "theme file is not valid JSON: $out"
+  assert_contains "$out" "base dark-daltonized" "base preset"
+  assert_not_contains "$out" "overrides 0" "theme has overrides"
+  assert_not_contains "$out" "not ansi:" "every override is an ansi: color"
 }
 
 test_status_reports_missing_git_hooks() {
