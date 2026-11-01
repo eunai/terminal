@@ -5,7 +5,8 @@
 # Sourced by ./sync.sh, which sets ROOT, and THEME and PALETTE before each call; not run on its own.
 #   app_links    status lines for Windows Terminal's own symlinks (none)
 #   app_status   status lines for THEME: live profile and schemes, palette
-#   app_pull     settings.json -> windows-terminal/<theme>/profile.json -> palette.json
+#   app_pull     settings.json -> windows-terminal/<theme>/profile.json -> palette.json (parts missing
+#                from settings.json are restored from the repo)
 #   app_push     palette.json -> windows-terminal/<theme>/profile.json -> settings.json
 
 WT_TOOL="$ROOT/windows-terminal/build.py"
@@ -98,13 +99,12 @@ app_pull() {
     exit 1
   fi
   local rc=0
-  wt_tool live-part "$THEME" "$WT_REPO" || rc=$?
+  wt_tool pull "$THEME" >/dev/null || rc=$?
   if [[ $rc -eq 3 ]]; then
     echo "no live $THEME profile or schemes in $WT_LIVE to pull (run ./sync.sh push $THEME)." >&2
     exit 1
   fi
   [[ $rc -eq 0 ]] || exit 1
-  wt_tool extract "$THEME"
   wt_tool build "$THEME" >/dev/null   # the colorScheme pair and schemes again, in the repo's format
   wt_write_live
   echo "pulled live $THEME profile and schemes from $WT_LIVE into $ROOT"

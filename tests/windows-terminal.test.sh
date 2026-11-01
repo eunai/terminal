@@ -295,4 +295,22 @@ test_pull_without_a_live_theme_fails_and_changes_nothing() {
   assert_eq "$(git -C "$ROOT" status --porcelain)" "" "repo"
 }
 
+
+# A Settings edit may rename or delete the theme's scheme while the profile carries other edits.
+test_a_settings_edit_that_drops_a_scheme_is_pulled_not_pushed_over() {
+  sandbox; sample_settings
+  wt push node >/dev/null || fail "push failed"
+  settings_edit "$(profile_by_name NODE)[0]['font']['size'] = 21; $(scheme_by_name NODE)[0]['name'] = 'NODE copy'"
+  assert_contains "$(wt status node)" "-> ./sync.sh pull node" "status"
+  local before; before="$(cat "$WT_SETTINGS")"
+  wt push node >/dev/null 2>&1
+  assert_status $? 1 "push"
+  assert_eq "$(cat "$WT_SETTINGS")" "$before" "settings.json after the refused push"
+  wt pull node >/dev/null || fail "pull failed"
+  assert_eq "$(json_get "$ROOT/windows-terminal/node/profile.json" 'd["profiles"][0]["font"]["size"]')" "21" "profile edit pulled"
+  assert_eq "$(settings_get "len($(scheme_by_name NODE)), len($(scheme_by_name 'NODE copy'))")" "(1, 1)" "NODE scheme restored, the renamed copy left"
+  assert_eq "$(git -C "$ROOT" status --porcelain themes/node)" "" "palette.json unchanged"
+  assert_contains "$(wt status node)" "ok       live node profile" "status after pull"
+}
+
 run_tests

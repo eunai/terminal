@@ -4,6 +4,8 @@ and tools/contrast.py.
   theme.load(name) -> Theme      ends with "unknown theme ...; themes: ..." for an unknown name
   theme.DEFAULT                  the theme a tool acts on when given none
   Theme.live(app)                the live location in a terminal app ("iterm2" or "windows-terminal")
+  Theme.mode_palettes()          {"Dark": colors, "Light": colors} from palette.json
+  Theme.update_mode_palettes(c)  write {mode: {key: hex}} back into palette.json
 
 A Theme knows whether it has a palette pair (themes/<theme>/palette.json holds "light" and "dark",
 as SPRITE's Light and Dimmed palettes) or a single palette (it holds "palette", as the NODE palette);
@@ -92,6 +94,15 @@ class Theme:
     def mode_palettes(self):
         """{"Dark": colors, "Light": colors} from palette.json; a single palette serves both modes."""
         return self._mode_palettes(self._palette())
+
+    def update_mode_palettes(self, colors):
+        """Write {mode: {key: hex}} into palette.json, leaving every other key as it is. A single
+        palette takes both modes' colors (they are the same for a single palette)."""
+        palette = self._palette()
+        for mode, changes in colors.items():
+            self._mode_palettes(palette)[mode].update(changes)
+        with open(self._palette_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(palette, indent=2) + "\n")
 
     def _mode_palettes(self, palette):
         """{mode: colors} for each macOS mode; a single palette serves both."""

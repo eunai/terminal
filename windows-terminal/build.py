@@ -4,10 +4,12 @@ merge them into Windows Terminal's settings.json.
 
   build.py build [THEME [out]]   palette.json -> windows-terminal/<theme>/profile.json (or out)
   build.py push THEME            windows-terminal/<theme>/profile.json -> the live settings.json
-  build.py extract THEME         windows-terminal/<theme>/profile.json colors -> palette.json
+  build.py pull THEME            the live settings.json -> windows-terminal/<theme>/profile.json, and
+                                 its colors -> palette.json; exit 3 when the theme is not there
   build.py live-part THEME out   the theme's profile and schemes in the live settings.json -> out,
-                                 shaped like the repo file; exit 3 when either is missing there
-                                 (push and live-part exit 4 when settings.json does not parse)
+                                 shaped like the repo file, with only the parts found there; exit 3
+                                 when none is (push, pull and live-part exit 4 when settings.json
+                                 does not parse)
   build.py live THEME            print the live settings.json path
   build.py same A B              exit 0 if two JSON files hold the same data
 
@@ -17,8 +19,10 @@ pair, its tabColor and the schemes. A palette pair gives two schemes, "<THEME> L
 "<THEME> Dimmed"; a single palette gives one scheme, "<THEME>", named for both modes. A push replaces
 the profile with the same guid and the schemes with the same names, and keeps every other key of
 settings.json. settings.json may hold comments and trailing commas; a push writes plain JSON back,
-so its comments are lost. An extract writes the schemes' colors and the profile's tabColor back into
-palette.json and keeps the palette keys that have no slot in a scheme.
+so its comments are lost. A pull takes the profile and schemes found in settings.json, keeps the
+repo's copy of any part missing there (a scheme renamed or deleted in Settings), and writes the
+schemes' colors and the profile's tabColor back into palette.json; palette keys that have no slot in
+a scheme keep their values.
 """
 import json
 import os
@@ -117,37 +121,21 @@ def build(name, dest=None):
     print(f"  no Windows Terminal slot: {', '.join(unslotted)}")
 
 
-def extract(name):
-    """The repo file's schemes and tabColor -> palette.json, as hex in upper case. Keys a scheme has
-    no slot for keep their palette.json values."""
-    t = theme.load(name)
-    repo = json.loads(t.windows_terminal_path.read_text(encoding="utf-8"))
-    schemes = {s["name"]: s for s in repo["schemes"]}
-    tab = repo["profiles"][0].get("tabColor")
-    path = t.dir / "palette.json"
-    palette = json.loads(path.read_text(encoding="utf-8"))
-    for mode, scheme_name in scheme_names(t).items():
-        colors = palette[mode.lower()] if t.paired else palette["palette"]
-        scheme = schemes[scheme_name]
-        for key, slot in SLOTS.items():
-            if slot in scheme:
-                colors[key] = scheme[slot].upper()
-        if mode == "Dark" and tab:
-            colors[TAB] = tab.upper()
-    write_json(path, palette)
-    print(f"extracted themes/{name}/palette.json from windows-terminal/{name}/profile.json")
-
-
-def _theme_part(t, settings):
-    """The theme's profile and schemes in a settings.json document, shaped like the repo file, or None."""
+def _theme_part(t, settings, fill=None):
+    """The theme's profile and schemes in a settings.json document, shaped like the repo file, with
+    only the parts found there, or None when none is. With fill (the repo file's data), a missing
+    part is taken from it instead."""
     repo = json.loads(t.windows_terminal_path.read_text(encoding="utf-8"))
     guid = repo["profiles"][0]["guid"].lower()
-    wanted = [s["name"] for s in repo["schemes"]]
     profile = next((p for p in _profile_list(settings) if str(p.get("guid", "")).lower() == guid), None)
-    schemes = [next((s for s in settings.get("schemes", []) if s.get("name") == n), None) for n in wanted]
-    if profile is None or None in schemes:
+    schemes = [next((s for s in settings.get("schemes", []) if s.get("name") == r["name"]), None)
+               for r in repo["schemes"]]
+    if profile is None and not any(schemes):
         return None
-    return {"profiles": [profile], "schemes": schemes}
+    if fill:
+        profile = profile or fill["profiles"][0]
+        schemes = [s or r for s, r in zip(schemes, fill["schemes"])]
+    return {"profiles": [profile] if profile else [], "schemes": [s for s in schemes if s]}
 
 
 def _profile_list(settings):
@@ -158,13 +146,36 @@ def _profile_list(settings):
     return profiles.get("list", []) if isinstance(profiles, dict) else []
 
 
+def _live_settings(t):
+    live = t.live(APP)
+    return read_jsonc(live) if live.is_file() else {}
+
+
 def live_part(name, dest):
     t = theme.load(name)
-    live = t.live(APP)
-    part = _theme_part(t, read_jsonc(live)) if live.is_file() else None
+    part = _theme_part(t, _live_settings(t))
     if part is None:
         sys.exit(3)
     write_json(dest, part)
+
+
+def pull(name):
+    t = theme.load(name)
+    repo = json.loads(t.windows_terminal_path.read_text(encoding="utf-8"))
+    part = _theme_part(t, _live_settings(t), fill=repo)
+    if part is None:
+        sys.exit(3)
+    write_json(t.windows_terminal_path, part)
+    schemes = {s["name"]: s for s in part["schemes"]}
+    colors = {}
+    for mode, scheme_name in scheme_names(t).items():
+        scheme = schemes[scheme_name]
+        colors[mode] = {key: scheme[slot].upper() for key, slot in SLOTS.items() if slot in scheme}
+    tab = part["profiles"][0].get("tabColor")
+    if tab:
+        colors["Dark"][TAB] = tab.upper()
+    t.update_mode_palettes(colors)
+    print(f"pulled windows-terminal/{name}/profile.json and themes/{name}/palette.json from {t.live(APP)}")
 
 
 def _replace_or_append(items, new, same):
@@ -205,8 +216,8 @@ if __name__ == "__main__":
         build(*args[1:] or [theme.DEFAULT])
     elif cmd == "push" and len(args) == 2:
         push(args[1])
-    elif cmd == "extract" and len(args) == 2:
-        extract(args[1])
+    elif cmd == "pull" and len(args) == 2:
+        pull(args[1])
     elif cmd == "live-part" and len(args) == 3:
         live_part(args[1], args[2])
     elif cmd == "live" and len(args) == 2:
