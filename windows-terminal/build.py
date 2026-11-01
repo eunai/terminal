@@ -21,8 +21,8 @@ the profile with the same guid and the schemes with the same names, and keeps ev
 settings.json. settings.json may hold comments and trailing commas; a push writes plain JSON back,
 so its comments are lost. A pull takes the profile and schemes found in settings.json, keeps the
 repo's copy of any part missing there (a scheme renamed or deleted in Settings), and writes the
-schemes' colors and the profile's tabColor back into palette.json; palette keys that have no slot in
-a scheme keep their values.
+colors of the schemes the profile names, its color overrides and its tabColor back into palette.json;
+palette keys that have no slot in a scheme keep their values.
 """
 import json
 import os
@@ -159,21 +159,44 @@ def live_part(name, dest):
     write_json(dest, part)
 
 
+def _hex(value):
+    """A Windows Terminal color (#RRGGBB or #rgb) as palette.json writes it: #RRGGBB in upper case."""
+    h = str(value).strip().lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    if not re.fullmatch(r"[0-9A-Fa-f]{6}", h):
+        sys.exit(f"{value!r} is not a #RRGGBB or #RGB color; fix it in Windows Terminal Settings, then pull")
+    return "#" + h.upper()
+
+
 def pull(name):
+    """The theme's part of settings.json -> the repo file, and its colors -> palette.json. Each mode
+    takes the colors of the scheme the profile names for it (the theme's own unless the person chose
+    another in Settings), then the profile's own color overrides, which move into the palette; the
+    build names the theme's schemes in the profile again."""
     t = theme.load(name)
     repo = json.loads(t.windows_terminal_path.read_text(encoding="utf-8"))
-    part = _theme_part(t, _live_settings(t), fill=repo)
+    settings = _live_settings(t)
+    part = _theme_part(t, settings, fill=repo)
     if part is None:
         sys.exit(3)
-    write_json(t.windows_terminal_path, part)
-    schemes = {s["name"]: s for s in part["schemes"]}
+    profile = part["profiles"][0]
+    known = {s["name"]: s for s in part["schemes"]}
+    known.update({s.get("name"): s for s in settings.get("schemes", []) if isinstance(s, dict)})
+    chosen = profile.get("colorScheme")
+    chosen = {"light": chosen, "dark": chosen} if isinstance(chosen, str) else chosen if isinstance(chosen, dict) else {}
     colors = {}
-    for mode, scheme_name in scheme_names(t).items():
-        scheme = schemes[scheme_name]
-        colors[mode] = {key: scheme[slot].upper() for key, slot in SLOTS.items() if slot in scheme}
-    tab = part["profiles"][0].get("tabColor")
-    if tab:
-        colors["Dark"][TAB] = tab.upper()
+    for mode, own in scheme_names(t).items():
+        scheme = known.get(chosen.get(mode.lower())) or known[own]
+        colors[mode] = {key: _hex(scheme[slot]) for key, slot in SLOTS.items() if slot in scheme}
+    for key in ("Foreground Color", "Background Color", "Cursor Color", "Selection Color"):
+        if SLOTS[key] in profile:
+            value = _hex(profile.pop(SLOTS[key]))
+            for mode in colors:
+                colors[mode][key] = value
+    if profile.get("tabColor"):
+        colors["Dark"][TAB] = _hex(profile["tabColor"])
+    write_json(t.windows_terminal_path, part)
     t.update_mode_palettes(colors)
     print(f"pulled windows-terminal/{name}/profile.json and themes/{name}/palette.json from {t.live(APP)}")
 

@@ -201,7 +201,7 @@ test_push_and_status_fall_back_to_python_when_python3_fails() {
 # settings_edit STATEMENT: run a Python statement over the live settings.json `d` and save it, as a
 # Settings edit in Windows Terminal would.
 settings_edit() {
-  python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); exec(sys.argv[2]); open(sys.argv[1],"w",encoding="utf-8").write(json.dumps(d, indent=4)+"\n")' "$WT_SETTINGS" "$1"
+  python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); exec(sys.argv[2]); open(sys.argv[1],"w",encoding="utf-8",newline="\n").write(json.dumps(d, indent=4)+"\n")' "$WT_SETTINGS" "$1"
 }
 
 test_pull_brings_a_settings_edit_into_the_repo_and_status_is_ok_after() {
@@ -310,6 +310,50 @@ test_a_settings_edit_that_drops_a_scheme_is_pulled_not_pushed_over() {
   assert_eq "$(json_get "$ROOT/windows-terminal/node/profile.json" 'd["profiles"][0]["font"]["size"]')" "21" "profile edit pulled"
   assert_eq "$(settings_get "len($(scheme_by_name NODE)), len($(scheme_by_name 'NODE copy'))")" "(1, 1)" "NODE scheme restored, the renamed copy left"
   assert_eq "$(git -C "$ROOT" status --porcelain themes/node)" "" "palette.json unchanged"
+  assert_contains "$(wt status node)" "ok       live node profile" "status after pull"
+}
+
+
+# Windows Terminal accepts #rgb; palette.json holds #RRGGBB, which iTerm2's build needs.
+test_pull_expands_short_hex_colors() {
+  sandbox; sample_settings
+  wt push node >/dev/null || fail "push failed"
+  settings_edit "$(scheme_by_name NODE)[0]['red'] = '#abc'; $(profile_by_name NODE)[0]['tabColor'] = '#123'"
+  wt pull node >/dev/null || fail "pull failed"
+  assert_eq "$(json_get "$ROOT/themes/node/palette.json" 'd["palette"]["Ansi 1 Color"], d["palette"]["Tab Color"]')" "('#AABBCC', '#112233')" "palette"
+  TERMINAL_APP=iterm2 "$ROOT/sync.sh" push node >/dev/null || fail "iTerm2 push of the pulled palette"
+}
+
+test_pull_refuses_a_color_it_cannot_read_and_changes_nothing() {
+  sandbox; sample_settings
+  wt push node >/dev/null || fail "push failed"
+  settings_edit "$(scheme_by_name NODE)[0]['red'] = 'reddish'"
+  local out; out="$(wt pull node 2>&1)"
+  assert_status $? 1 "pull"
+  assert_contains "$out" "'reddish' is not a #RRGGBB or #RGB color" "message"
+  assert_eq "$(git -C "$ROOT" status --porcelain)" "" "repo"
+}
+
+# A profile's own foreground, background, cursor or selection color overrides its scheme.
+test_pull_moves_profile_color_overrides_into_the_palette() {
+  sandbox; sample_settings
+  wt push sprite >/dev/null || fail "push failed"
+  settings_edit "$(profile_by_name 'SPRITE Ver.2.21')[0]['foreground'] = '#111111'"
+  wt pull sprite >/dev/null || fail "pull failed"
+  assert_eq "$(json_get "$ROOT/themes/sprite/palette.json" 'd["light"]["Foreground Color"], d["dark"]["Foreground Color"]')" "('#111111', '#111111')" "both SPRITE palettes"
+  assert_eq "$(json_get "$ROOT/windows-terminal/sprite/profile.json" '"foreground" in d["profiles"][0]')" "False" "override left in the repo profile"
+  assert_eq "$(settings_get "'foreground' in $(profile_by_name 'SPRITE Ver.2.21')[0]")" "False" "override left in settings.json"
+  assert_contains "$(wt status sprite)" "ok       live sprite profile" "status after pull"
+}
+
+# Choosing another scheme for the theme's profile in Settings changes the theme's colors.
+test_pull_takes_the_colors_of_the_scheme_chosen_in_settings() {
+  sandbox; sample_settings
+  wt push node >/dev/null || fail "push failed"
+  settings_edit "c = dict($(scheme_by_name NODE)[0], name='NODE copy', red='#222222'); d['schemes'].append(c); $(profile_by_name NODE)[0]['colorScheme'] = 'NODE copy'"
+  wt pull node >/dev/null || fail "pull failed"
+  assert_eq "$(json_get "$ROOT/themes/node/palette.json" 'd["palette"]["Ansi 1 Color"]')" "#222222" "palette"
+  assert_eq "$(settings_get "$(profile_by_name NODE)[0]['colorScheme'], $(scheme_by_name NODE)[0]['red']")" "({'light': 'NODE', 'dark': 'NODE'}, '#222222')" "profile back on the theme's scheme, with the chosen colors"
   assert_contains "$(wt status node)" "ok       live node profile" "status after pull"
 }
 
