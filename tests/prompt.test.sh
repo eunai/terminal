@@ -104,6 +104,7 @@ test_windows_terminal_profile_guid_matches_in_any_case() {
 }
 
 test_shell_in_an_unknown_windows_terminal_profile_uses_phosphor_prompt() {
+  needs_home_config
   sandbox; link_home
   local out; out="$(shell_prompt WT_PROFILE_ID='{61c54bbd-c2c6-5271-96e7-009a87ff44bf}' | strip_sgr)"
   assert_contains "$out" " PHOSPHOR "
@@ -112,6 +113,7 @@ test_shell_in_an_unknown_windows_terminal_profile_uses_phosphor_prompt() {
 }
 
 test_windows_terminal_prompt_follows_the_guid_recorded_in_install_sh() {
+  needs_home_config
   sandbox; link_home
   local old new='{00000000-0000-4000-8000-000000000019}'
   old="$(wt_guid sprite)"
