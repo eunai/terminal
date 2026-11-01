@@ -56,7 +56,12 @@ def scheme_names(t):
 
 
 def read_jsonc(path):
-    """Parse JSON that may hold // and /* */ comments and trailing commas, as settings.json may."""
+    """Parse JSON that may hold // and /* */ comments and trailing commas, as settings.json may.
+    Exit 4 when it does not parse, a /* comment left open among the causes."""
+    def invalid(reason):
+        print(f"{path} is not valid JSON, even allowing comments and trailing commas: {reason}", file=sys.stderr)
+        sys.exit(4)
+
     text = Path(path).read_text(encoding="utf-8-sig")
     out, i, n = [], 0, len(text)
     while i < n:
@@ -71,7 +76,9 @@ def read_jsonc(path):
             i = n if i < 0 else i
         elif text.startswith("/*", i):
             end = text.find("*/", i + 2)
-            i = n if end < 0 else end + 2
+            if end < 0:
+                invalid(f"unterminated /* comment at character {i}")
+            out.append(" "); i = end + 2   # whitespace, so the tokens on either side stay apart
         else:
             out.append(c); i += 1
     # A comma followed only by whitespace and a closing bracket is a trailing comma. Strings are
@@ -82,8 +89,7 @@ def read_jsonc(path):
     try:
         return json.loads("".join(parts))
     except json.JSONDecodeError as e:
-        print(f"{path} is not valid JSON, even allowing comments and trailing commas: {e}", file=sys.stderr)
-        sys.exit(4)
+        invalid(e)
 
 
 def write_json(path, data, indent=2):
