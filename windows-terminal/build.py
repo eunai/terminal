@@ -4,8 +4,10 @@ merge them into Windows Terminal's settings.json.
 
   build.py build [THEME [out]]   palette.json -> windows-terminal/<theme>/profile.json (or out)
   build.py push THEME            windows-terminal/<theme>/profile.json -> the live settings.json
+  build.py extract THEME         windows-terminal/<theme>/profile.json colors -> palette.json
   build.py live-part THEME out   the theme's profile and schemes in the live settings.json -> out,
                                  shaped like the repo file; exit 3 when either is missing there
+                                 (push and live-part exit 4 when settings.json does not parse)
   build.py live THEME            print the live settings.json path
   build.py same A B              exit 0 if two JSON files hold the same data
 
@@ -15,7 +17,8 @@ pair, its tabColor and the schemes. A palette pair gives two schemes, "<THEME> L
 "<THEME> Dimmed"; a single palette gives one scheme, "<THEME>", named for both modes. A push replaces
 the profile with the same guid and the schemes with the same names, and keeps every other key of
 settings.json. settings.json may hold comments and trailing commas; a push writes plain JSON back,
-so its comments are lost.
+so its comments are lost. An extract writes the schemes' colors and the profile's tabColor back into
+palette.json and keeps the palette keys that have no slot in a scheme.
 """
 import json
 import os
@@ -73,14 +76,16 @@ def read_jsonc(path):
     try:
         return json.loads("".join(parts))
     except json.JSONDecodeError as e:
-        sys.exit(f"{path} is not valid JSON, even allowing comments and trailing commas: {e}")
+        print(f"{path} is not valid JSON, even allowing comments and trailing commas: {e}", file=sys.stderr)
+        sys.exit(4)
 
 
 def write_json(path, data, indent=2):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(data, indent=indent, ensure_ascii=False) + "\n", encoding="utf-8")
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:   # LF on Windows too
+        f.write(json.dumps(data, indent=indent, ensure_ascii=False) + "\n")
     os.replace(tmp, path)   # one write, so Windows Terminal never reloads half a file
 
 
@@ -110,6 +115,27 @@ def build(name, dest=None):
         unslotted.append(f"{TAB} (Light palette)")
     print(f"built windows-terminal/{name}/profile.json from palette.json")
     print(f"  no Windows Terminal slot: {', '.join(unslotted)}")
+
+
+def extract(name):
+    """The repo file's schemes and tabColor -> palette.json, as hex in upper case. Keys a scheme has
+    no slot for keep their palette.json values."""
+    t = theme.load(name)
+    repo = json.loads(t.windows_terminal_path.read_text(encoding="utf-8"))
+    schemes = {s["name"]: s for s in repo["schemes"]}
+    tab = repo["profiles"][0].get("tabColor")
+    path = t.dir / "palette.json"
+    palette = json.loads(path.read_text(encoding="utf-8"))
+    for mode, scheme_name in scheme_names(t).items():
+        colors = palette[mode.lower()] if t.paired else palette["palette"]
+        scheme = schemes[scheme_name]
+        for key, slot in SLOTS.items():
+            if slot in scheme:
+                colors[key] = scheme[slot].upper()
+        if mode == "Dark" and tab:
+            colors[TAB] = tab.upper()
+    write_json(path, palette)
+    print(f"extracted themes/{name}/palette.json from windows-terminal/{name}/profile.json")
 
 
 def _theme_part(t, settings):
@@ -179,6 +205,8 @@ if __name__ == "__main__":
         build(*args[1:] or [theme.DEFAULT])
     elif cmd == "push" and len(args) == 2:
         push(args[1])
+    elif cmd == "extract" and len(args) == 2:
+        extract(args[1])
     elif cmd == "live-part" and len(args) == 3:
         live_part(args[1], args[2])
     elif cmd == "live" and len(args) == 2:

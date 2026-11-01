@@ -178,7 +178,13 @@ test_push_refuses_a_settings_file_it_cannot_read_and_leaves_it() {
   out="$(wt push node 2>&1)"
   assert_status $? 1 "push"
   assert_contains "$out" "is not valid JSON" "message"
+  assert_not_contains "$out" "have changes" "not taken for a Settings edit"
   assert_eq "$(cat "$WT_SETTINGS")" "$before" "settings.json"
+  assert_contains "$(wt status node 2>/dev/null)" "BROKEN   settings.json is not valid JSON" "status"
+  wt pull node >/dev/null 2>&1
+  assert_status $? 1 "pull"
+  assert_eq "$(cat "$WT_SETTINGS")" "$before" "settings.json after pull"
+  assert_eq "$(git -C "$ROOT" status --porcelain)" "" "repo after pull"
 }
 
 # Git Bash may have only `python` or `py`, or a `python3` that is Windows' app-store stub and fails.
@@ -192,13 +198,100 @@ test_push_and_status_fall_back_to_python_when_python3_fails() {
   assert_contains "$(PATH="$bin:$PATH" wt status node)" "ok       live node profile" "status with python only"
 }
 
-test_pull_is_refused_and_changes_nothing() {
+# settings_edit STATEMENT: run a Python statement over the live settings.json `d` and save it, as a
+# Settings edit in Windows Terminal would.
+settings_edit() {
+  python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); exec(sys.argv[2]); open(sys.argv[1],"w",encoding="utf-8").write(json.dumps(d, indent=4)+"\n")' "$WT_SETTINGS" "$1"
+}
+
+test_pull_brings_a_settings_edit_into_the_repo_and_status_is_ok_after() {
+  sandbox; link_home; sample_settings
+  wt push node >/dev/null || fail "push failed"
+  settings_edit "$(profile_by_name NODE)[0]['font']['size'] = 21; $(scheme_by_name NODE)[0]['red'] = '#a1b2c3'"
+  wt pull node >/dev/null || fail "pull failed"
+  assert_eq "$(json_get "$ROOT/windows-terminal/node/profile.json" 'd["profiles"][0]["font"]["size"]')" "21" "non-color key in the repo profile"
+  assert_eq "$(json_get "$ROOT/themes/node/palette.json" 'd["palette"]["Ansi 1 Color"]')" "#A1B2C3" "color in palette.json"
+  assert_eq "$(grep -vE '^[a-zA-Z].*:$|^  ok ' <<<"$(wt status node)")" "" "non-ok status lines after pull"
+}
+
+
+test_status_says_push_after_a_repo_edit_and_pull_after_a_settings_edit() {
   sandbox; sample_settings
-  wt push node >/dev/null
-  local before; before="$(cat "$WT_SETTINGS")"
-  wt pull node >/dev/null 2>&1
-  assert_status $? 1 "pull"
+  wt push node >/dev/null || fail "push failed"
+  json_edit "$ROOT/windows-terminal/node/profile.json" 'd["profiles"][0]["opacity"] = 80'
+  assert_contains "$(wt status node)" "DIFFERS  windows-terminal/node/profile.json has unpushed edits -> ./sync.sh push node" "repo edit"
+  wt push node >/dev/null || fail "push of the repo edit failed"
+  assert_contains "$(wt status node)" "ok       live node profile" "after push"
+  settings_edit "$(profile_by_name NODE)[0]['opacity'] = 70"
+  assert_contains "$(wt status node)" "DIFFERS  live node profile or schemes in settings.json changed (edited in Windows Terminal Settings?) -> ./sync.sh pull node" "settings edit"
+}
+
+# Before the first push or pull there is no snapshot; the committed repo file stands in for it.
+test_status_before_any_sync_compares_with_the_committed_profile() {
+  sandbox; sample_settings
+  wt push node >/dev/null || fail "push failed"
+  rm -f "$(git -C "$ROOT" rev-parse --absolute-git-dir)"/node-*last-sync*.json
+  settings_edit "$(scheme_by_name NODE)[0]['red'] = '#123456'"
+  assert_contains "$(wt status node)" "-> ./sync.sh pull node" "settings edit without a snapshot"
+}
+
+test_push_refuses_over_a_settings_edit_and_changes_nothing() {
+  sandbox; sample_settings
+  wt push node >/dev/null || fail "push failed"
+  settings_edit "$(scheme_by_name NODE)[0]['red'] = '#123456'"
+  local before out; before="$(cat "$WT_SETTINGS")"
+  out="$(wt push node 2>&1)"
+  assert_status $? 1 "push"
+  assert_contains "$out" "live node profile or schemes in settings.json have changes that are not in windows-terminal/node/profile.json" "message"
   assert_eq "$(cat "$WT_SETTINGS")" "$before" "settings.json"
+  assert_eq "$(git -C "$ROOT" status --porcelain)" "" "repo"
+}
+
+
+test_pull_refuses_when_palette_has_unpushed_edits_and_changes_nothing() {
+  sandbox; sample_settings
+  wt push node >/dev/null || fail "push failed"
+  settings_edit "$(scheme_by_name NODE)[0]['red'] = '#123456'"
+  json_edit "$ROOT/themes/node/palette.json" 'd["palette"]["Ansi 2 Color"] = "#654321"'
+  local before repo out; before="$(cat "$WT_SETTINGS")"; repo="$(git -C "$ROOT" status --porcelain)"
+  out="$(wt pull node 2>&1)"
+  assert_status $? 1 "pull"
+  assert_contains "$out" "themes/node/palette.json has unpushed edits and pull would replace them." "message"
+  assert_eq "$(cat "$WT_SETTINGS")" "$before" "settings.json"
+  assert_eq "$(git -C "$ROOT" status --porcelain)" "$repo" "repo"
+  assert_eq "$(json_get "$ROOT/themes/node/palette.json" 'd["palette"]["Ansi 2 Color"]')" "#654321" "palette edit kept"
+}
+
+test_pull_without_theme_acts_on_sprite_and_maps_both_schemes() {
+  sandbox; sample_settings
+  wt push sprite >/dev/null && wt push node >/dev/null || fail "push failed"
+  settings_edit "$(scheme_by_name 'SPRITE Light')[0]['blue'] = '#102030'; $(scheme_by_name 'SPRITE Dimmed')[0]['blue'] = '#405060'; $(scheme_by_name NODE)[0]['red'] = '#123456'"
+  wt pull >/dev/null || fail "pull failed"
+  assert_eq "$(json_get "$ROOT/themes/sprite/palette.json" 'd["light"]["Ansi 4 Color"], d["dark"]["Ansi 4 Color"]')" "('#102030', '#405060')" "SPRITE Light and Dimmed palettes"
+  assert_eq "$(git -C "$ROOT" status --porcelain themes/node windows-terminal/node)" "" "NODE untouched"
+  assert_contains "$(wt status node)" "-> ./sync.sh pull node" "NODE's Settings edit still waits"
+}
+
+test_pull_changes_only_the_edited_palette_key_and_leaves_other_settings() {
+  sandbox; sample_settings
+  wt push node >/dev/null || fail "push failed"
+  settings_edit "$(scheme_by_name NODE)[0]['red'] = '#123456'"
+  wt pull node >/dev/null || fail "pull failed"
+  assert_eq "$(git -C "$ROOT" diff -U0 themes/node/palette.json | grep '^[-+] ')" \
+    "-    \"Ansi 1 Color\": \"#F23F4C\","$'\n'"+    \"Ansi 1 Color\": \"#123456\"," "palette.json diff"
+  assert_eq "$(git -C "$ROOT" status --porcelain)" " M themes/node/palette.json"$'\n'" M windows-terminal/node/profile.json" "files changed by pull"
+  assert_eq "$(settings_get 'd["defaultProfile"], d["theme"], d["copyOnSelect"], d["actions"], d["profiles"]["defaults"]')" \
+    "('{61c54bbd-c2c6-5271-96e7-009a87ff44bf}', 'dark', False, [], {'font': {'size': 12}})" "globals"
+  assert_eq "$(settings_get "$(profile_by_name 'Windows PowerShell')[0]['colorScheme'], $(scheme_by_name Campbell)")" \
+    "('Campbell', [{'name': 'Campbell', 'foreground': '#CCCCCC', 'background': '#0C0C0C', 'url': 'http://example.com/not-a-comment'}])" "other profile and scheme"
+  assert_eq "$(settings_get 'len(d["profiles"]["list"]), len(d["schemes"])')" "(2, 2)" "nothing added"
+}
+
+test_pull_without_a_live_theme_fails_and_changes_nothing() {
+  sandbox; sample_settings
+  local out; out="$(wt pull node 2>&1)"
+  assert_status $? 1 "pull"
+  assert_contains "$out" "no live node profile or schemes" "message"
   assert_eq "$(git -C "$ROOT" status --porcelain)" "" "repo"
 }
 
