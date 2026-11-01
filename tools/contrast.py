@@ -2,7 +2,7 @@
 """Print WCAG 2.x contrast ratios for a theme (default: sprite).
 
   contrast.py [theme] [profile.json]   default profile: the theme's live iTerm2 Dynamic Profile,
-                                       or themes/<theme>/profile.json before the first push
+                                       or iterm2/<theme>/profile.json before the first push
 
 A theme with a palette pair (SPRITE's Light and Dimmed palettes) is graded in both modes; a theme
 with a single palette is graded once. The Theme module (tools/theme.py) finds the theme, its live
@@ -78,10 +78,10 @@ def main(args):
     t = theme.load(args[0] if args else theme.DEFAULT)
     if len(args) > 1:
         path = Path(args[1])
-    elif t.live_path.is_file():
-        path = t.live_path
+    elif t.live("iterm2").is_file():
+        path = t.live("iterm2")
     else:
-        path = t.dir / "profile.json"
+        path = t.profile_path
     profile = json.loads(path.read_text())["Profiles"][0]
     print(f"theme: {t.name}\nprofile: {path}")
     for title, colors in t.modes(profile):

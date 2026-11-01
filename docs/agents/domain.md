@@ -11,6 +11,7 @@ Single-context. This repo keeps decisions in one dated log, `docs/decisions.md`,
 ├── GLOSSARY.md
 ├── docs/
 │   └── decisions.md      ← dated decision log, newest last
+├── iterm2/               ← iTerm2's tools and each theme's iTerm2 profile and presets
 └── themes/
     └── <theme>/
         └── design.md     ← that theme's color roles, font, prompt layout

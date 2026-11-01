@@ -1,15 +1,20 @@
-"""The Theme module: every fact about a theme in one place, for tools/build-iterm.py and tools/contrast.py.
+"""The Theme module: every fact about a theme in one place, for iterm2/build.py and tools/contrast.py.
 
   theme.load(name) -> Theme      ends with "unknown theme ...; themes: ..." for an unknown name
   theme.DEFAULT                  the theme a tool acts on when given none
+  Theme.live(app)                the live location in a terminal app ("iterm2" or "windows-terminal")
 
 A Theme knows whether it has a palette pair (themes/<theme>/palette.json holds "light" and "dark",
 as SPRITE's Light and Dimmed palettes) or a single palette (it holds "palette", as the NODE palette);
 only this module reads that shape. It builds the profile and presets from the palette, extracts the
 palette and the Auto-swatches triggers back from the profile, gives the colors to grade per mode, and
-names its live profile. Standard library only: the tools run it under python3 -I.
+names its live profile in each terminal app. A theme is a folder in themes/ with a palette.json; its
+iTerm2 profile and presets live in iterm2/<theme>/. Live locations are computed from the environment
+(HOME, LOCALAPPDATA) at each call, so tests redirect them. Standard library only: the tools run it
+under python3 -I.
 """
 import json
+import os
 import plistlib
 import sys
 from pathlib import Path
@@ -17,10 +22,11 @@ from pathlib import Path
 DEFAULT = "sprite"
 ROOT = Path(__file__).resolve().parent.parent
 THEMES = ROOT / "themes"
-LIVE_DIR = Path.home() / "Library/Application Support/iTerm2/DynamicProfiles"
+ITERM2 = ROOT / "iterm2"
+WINDOWS_TERMINAL_PACKAGE = "Microsoft.WindowsTerminal_8wekyb3d8bbwe"
 TRIGGERS = ROOT / "auto-swatches" / "triggers.json"
 TRIGGER_KEYS = ("Triggers Use Interpolated Strings", "Enable Triggers in Interactive Apps", "Triggers")
-TRIGGERS_NOTE = ("The Auto-swatches triggers, written into every theme's profile by tools/build-iterm.py. "
+TRIGGERS_NOTE = ("The Auto-swatches triggers, written into every theme's profile by iterm2/build.py. "
                  "Edit here, then ./sync.sh push <theme> for each theme; "
                  "./sync.sh pull brings edits made in iTerm2 Settings back here.")
 PALETTE_NOTE = "Edit hex values here, then run ./sync.sh push THEME. Keys are iTerm2 color names."
@@ -42,11 +48,11 @@ def to_iterm(h):
 
 
 def names():
-    return sorted(p.name for p in THEMES.iterdir() if (p / "profile.json").is_file())
+    return sorted(p.name for p in THEMES.iterdir() if (p / "palette.json").is_file())
 
 
 def load(name):
-    if not (THEMES / name / "profile.json").is_file():
+    if not (THEMES / name / "palette.json").is_file():
         sys.exit(f"unknown theme {name!r}; themes: {' '.join(names())}")
     return Theme(name)
 
@@ -60,10 +66,21 @@ class Theme:
     def __init__(self, name):
         self.name = name
         self.dir = THEMES / name
-        self.live_path = LIVE_DIR / f"{name}.json"
-        self._profile_path = self.dir / "profile.json"
+        self.iterm2_dir = ITERM2 / name
+        self.profile_path = self.iterm2_dir / "profile.json"
         self._palette_path = self.dir / "palette.json"
         self.paired = "palette" not in self._palette()
+
+    def live(self, app):
+        """The live location of this theme in a terminal app, from the current environment:
+        iTerm2's Dynamic Profile file, or the settings.json Windows Terminal shares between profiles."""
+        home = Path(os.environ.get("HOME") or Path.home())  # HOME first: Python on Windows ignores it
+        if app == "iterm2":
+            return home / "Library/Application Support/iTerm2/DynamicProfiles" / f"{self.name}.json"
+        if app == "windows-terminal":
+            local = Path(os.environ.get("LOCALAPPDATA") or home / "AppData/Local")
+            return local / "Packages" / WINDOWS_TERMINAL_PACKAGE / "LocalState/settings.json"
+        raise ValueError(f"unknown terminal app {app!r}")
 
     def _palette(self):
         return json.loads(self._palette_path.read_text())
@@ -84,7 +101,7 @@ class Theme:
     def build(self):
         """palette.json and the shared triggers -> profile.json and presets."""
         palette = self._palette()
-        data = json.loads(self._profile_path.read_text())
+        data = json.loads(self.profile_path.read_text())
         p = data["Profiles"][0]
         p["Use Separate Colors for Light and Dark Mode"] = True
         for mode, colors in self._mode_palettes(palette).items():
@@ -96,18 +113,18 @@ class Theme:
             shared = json.loads(TRIGGERS.read_text())
             for key in TRIGGER_KEYS:
                 p[key] = shared[key]
-        self._profile_path.write_text(json.dumps(data, indent=2) + "\n")
+        self.profile_path.write_text(json.dumps(data, indent=2) + "\n")
         presets = self._presets(palette)
         for fname, colors in presets.items():
-            with open(self.dir / fname, "wb") as f:
+            with open(self.iterm2_dir / fname, "wb") as f:
                 plistlib.dump({k: to_iterm(v) for k, v in colors.items() if k != "Tab Color"}, f)
-        print(f"built themes/{self.name}/profile.json and {', '.join(presets)} from palette.json")
+        print(f"built iterm2/{self.name}/profile.json and {', '.join(presets)} from palette.json")
 
     def extract(self, dest=None):
         """profile.json colors -> palette.json (or dest)."""
         dest = Path(dest) if dest else self._palette_path
         current = self._palette()
-        p = json.loads(self._profile_path.read_text())["Profiles"][0]
+        p = json.loads(self.profile_path.read_text())["Profiles"][0]
         out = {"_note": current.get("_note", PALETTE_NOTE)}
         if self.paired:
             for mode in MODES:
@@ -123,18 +140,18 @@ class Theme:
                 colors[base] = light if (dark == plain and light and light != dark) else dark
             out["palette"] = colors
         dest.write_text(json.dumps(out, indent=2) + "\n")
-        print(f"extracted {dest} from themes/{self.name}/profile.json")
+        print(f"extracted {dest} from iterm2/{self.name}/profile.json")
 
     def extract_triggers(self, dest=None):
         """profile.json triggers -> auto-swatches/triggers.json (or dest); nothing if the profile has none."""
         dest = Path(dest) if dest else TRIGGERS
-        p = json.loads(self._profile_path.read_text())["Profiles"][0]
+        p = json.loads(self.profile_path.read_text())["Profiles"][0]
         if not all(k in p for k in TRIGGER_KEYS):
             return
         out = {"_note": TRIGGERS_NOTE}
         out.update({k: p[k] for k in TRIGGER_KEYS})
         dest.write_text(json.dumps(out, indent=2) + "\n")
-        print(f"extracted {dest} from themes/{self.name}/profile.json")
+        print(f"extracted {dest} from iterm2/{self.name}/profile.json")
 
     def modes(self, profile):
         """[(title, {color name: hex})] to grade in a profile: Dark and Light for a palette pair,

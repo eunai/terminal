@@ -61,7 +61,7 @@ The profile's 1% transparency with blur barely shifts the background; ratios ass
 | Text | Share Tech Mono 18 | Squared techno monospace; the closest match to the screen's wide capitals. It has a single weight, so `Use Bold Font` is off and bold text uses the brighter bold color. |
 | Icons and other non-ASCII | JetBrains Mono Nerd Font Mono 14 | Share Tech Mono has no Nerd Font glyphs. iTerm2's non-ASCII font fills them in. |
 
-The non-ASCII font is 14 while text is 18; raise it in [`profile.json`](profile.json) if icons look small next to text. Ligatures are on. Hack and Iosevka Nerd Fonts are also installed if a swap is wanted.
+The non-ASCII font is 14 while text is 18; raise it in [`iterm2/sprite/profile.json`](../../iterm2/sprite/profile.json) if icons look small next to text. Ligatures are on. Hack and Iosevka Nerd Fonts are also installed if a swap is wanted.
 
 ## Prompt
 

@@ -8,11 +8,11 @@ Name domain concepts with the terms in `GLOSSARY.md`. An _Avoid_ list applies on
 
 ## Existing commands keep working
 
-When a tool or `sync.sh` gains an argument, its old call keeps working with a default (`sprite` for a theme), and a test calls it the old way. The spec for NODE asked for this and the first build of it broke `build-iterm.py build`.
+When a tool or `sync.sh` gains an argument, its old call keeps working with a default (`sprite` for a theme), and a test calls it the old way. The spec for NODE asked for this and the first build of it broke `build-iterm.py build` (now `iterm2/build.py build`).
 
 ## Theme facts live in the Theme module
 
-`tools/theme.py` is the one place that knows a theme: lookup and the unknown-theme message, the default theme, palette pair or single palette, hex to iTerm2 conversion, preset names and the live profile path. `build-iterm.py` and `contrast.py` ask it rather than reading `themes/` themselves. `sync.sh` runs the tools as `python3 -I`, which drops the script's folder from the import path, so each tool puts its own folder on `sys.path` before `import theme`. `sync.sh` still keeps its own theme list and live path until its sync decisions move to Python.
+`tools/theme.py` is the one place that knows a theme: lookup and the unknown-theme message, the default theme, palette pair or single palette, hex to iTerm2 conversion, preset names and each terminal app's live location (from `HOME` and `LOCALAPPDATA`, so tests redirect it). `iterm2/build.py` and `tools/contrast.py` ask it rather than reading `themes/` themselves, and `iterm2/sync.sh` asks `iterm2/build.py live THEME` for the live profile path. The tools run as `python3 -I`, which drops the script's folder from the import path, so each tool puts `tools/` on `sys.path` before `import theme`. `sync.sh` still keeps its own theme list until its sync decisions move to Python.
 
 ## Tests drive commands from outside
 

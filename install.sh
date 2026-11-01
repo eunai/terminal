@@ -5,9 +5,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BASH5=/opt/homebrew/bin/bash
-SPRITE_GUID=5B21D0C0-0221-4A11-9E00-07AC0D000221   # themes/sprite/profile.json; picked per window
-NODE_GUID=986EFFD6-46A2-4E2A-A4B8-7548F4127980     # themes/node/profile.json; picked per window
-PHOSPHOR_GUID=66417556-39F6-45DE-AB0B-B4DB2A94DB55 # themes/phosphor/profile.json; the default profile
+SPRITE_GUID=5B21D0C0-0221-4A11-9E00-07AC0D000221   # iterm2/sprite/profile.json; picked per window
+NODE_GUID=986EFFD6-46A2-4E2A-A4B8-7548F4127980     # iterm2/node/profile.json; picked per window
+PHOSPHOR_GUID=66417556-39F6-45DE-AB0B-B4DB2A94DB55 # iterm2/phosphor/profile.json; the default profile
 LAUNCHD_PATH=/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 
 step() { printf '\n==> %s\n' "$*"; }
