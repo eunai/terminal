@@ -223,11 +223,15 @@ test_terminal_app_defaults_to_iterm2_on_macos() {
 # the Microsoft Store stub, which exits 9009 without running anything.
 test_sync_finds_python_when_python3_is_the_store_stub() {
   sandbox
-  local bin="$TMP_BASE/bin.$RANDOM" real; real="$(command -v python3)"
+  local bin="$TMP_BASE/bin.$RANDOM" real stub
+  real="$(python3 -c 'import sys; print(sys.executable)')"   # the interpreter, not a shell function
+  if on_windows; then real="$(cygpath -u "$real")"; fi
   mkdir -p "$bin"
-  printf '#!/usr/bin/env bash\necho "Python was not found" >&2\nexit 9009\n' >"$bin/python3"
+  for stub in python3 py; do   # only python works, so the test cannot pass through py -3
+    printf '#!/usr/bin/env bash\necho "Python was not found" >&2\nexit 9009\n' >"$bin/$stub"
+  done
   printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$real" >"$bin/python"
-  chmod +x "$bin/python3" "$bin/python"
+  chmod +x "$bin/python3" "$bin/py" "$bin/python"
   local out; out="$(PATH="$bin:$PATH" "$ROOT/sync.sh" push node 2>&1)" || fail "push failed: $out"
   assert_same_file "$LIVE_DIR/node.json" "$ROOT/iterm2/node/profile.json" "live NODE profile"
   assert_contains "$(PATH="$bin:$PATH" "$ROOT/sync.sh" status node)" "ok       live node.json matches" "status"
