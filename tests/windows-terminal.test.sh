@@ -187,17 +187,6 @@ test_push_refuses_a_settings_file_it_cannot_read_and_leaves_it() {
   assert_eq "$(git -C "$ROOT" status --porcelain)" "" "repo after pull"
 }
 
-# Git Bash may have only `python` or `py`, or a `python3` that is Windows' app-store stub and fails.
-test_push_and_status_fall_back_to_python_when_python3_fails() {
-  sandbox; sample_settings
-  local bin="$HOME/bin" real; real="$(command -v python3)"
-  mkdir -p "$bin"
-  printf '#!/bin/sh\nexit 9009\n' >"$bin/python3"; chmod +x "$bin/python3"
-  ln -s "$real" "$bin/python"
-  PATH="$bin:$PATH" wt push node >/dev/null || fail "push with python only"
-  assert_contains "$(PATH="$bin:$PATH" wt status node)" "ok       live node profile" "status with python only"
-}
-
 # settings_edit STATEMENT: run a Python statement over the live settings.json `d` and save it, as a
 # Settings edit in Windows Terminal would.
 settings_edit() {

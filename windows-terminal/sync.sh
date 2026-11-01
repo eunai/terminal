@@ -11,19 +11,9 @@
 
 WT_TOOL="$ROOT/windows-terminal/build.py"
 
-# wt_python: the first of python3, python, py that runs Python 3. Git Bash may lack python3, or find
-# Windows' app-store stub under that name, which only fails.
-wt_python() {
-  local c
-  for c in python3 python py; do
-    if "$c" -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1; then echo "$c"; return; fi
-  done
-  echo "no Python 3 found as python3, python or py" >&2
-  return 1
-}
-WT_PY="$(wt_python)" || exit 1
-
-wt_tool() { "$WT_PY" -I "$WT_TOOL" "$@"; }
+# python3 comes from tools/python.sh (sourced by ./sync.sh): it finds Python 3 in Git Bash and
+# drops the CR Python on Windows writes, so $(wt_tool live ...) is a clean path.
+wt_tool() { python3 -I "$WT_TOOL" "$@"; }
 
 # wt_theme: point WT_LIVE, WT_REPO_REL, WT_REPO and WT_SYNCED at THEME. The Theme module names the
 # live file. WT_SYNCED holds the theme's part of settings.json as of the last push or pull; it lives

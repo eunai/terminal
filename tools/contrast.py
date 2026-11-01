@@ -65,7 +65,7 @@ def report_mode(title, c):
 
 def report_starship(path):
     panels = [m for m in (re.search(r'fg:(#[0-9A-Fa-f]{6}).*bg:(#[0-9A-Fa-f]{6})', line)
-                          for line in path.read_text().splitlines()) if m]
+                          for line in path.read_text(encoding="utf-8").splitlines()) if m]
     if not panels:
         return
     print(f"\n== Starship panels (fixed hex, same in both modes)")

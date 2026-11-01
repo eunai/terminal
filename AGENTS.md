@@ -19,7 +19,7 @@ Edit the non-color keys in `iterm2/<theme>/profile.json`, then `./sync.sh push <
 
 ## Change the prompt
 
-Edit `themes/<theme>/starship.toml`; the next prompt picks it up. `bash/bashrc` loads SPRITE's, NODE's or PHOSPHOR's config when `ITERM_PROFILE` is `SPRITE Ver.2.21` (or `SPRITE`), `NODE` or `PHOSPHOR`, and `~/.config/starship.toml` (PHOSPHOR's, the Default profile's) otherwise, once per shell. Give anything drawn directly on the terminal background an ANSI color name (`red`, `green`, `yellow`), so it follows the palette (and SPRITE's light/dark swap). SPRITE's panels with their own `bg:` keep fixed hex; NODE uses labels only, with no `bg:` and no hex; PHOSPHOR uses labels plus one panel, its tag. Done when `starship prompt` renders without warnings and `tools/contrast.py <theme>` grades the panels `ok`.
+Edit `themes/<theme>/starship.toml`; the next prompt picks it up. `bash/bashrc` loads SPRITE's, NODE's or PHOSPHOR's config when `ITERM_PROFILE` (iTerm2) is `SPRITE Ver.2.21` (or `SPRITE`), `NODE` or `PHOSPHOR`, or when `WT_PROFILE_ID` (Windows Terminal) is that theme's `<THEME>_WT_GUID` in `install.sh`, and `~/.config/starship.toml` (PHOSPHOR's, the Default profile's) otherwise, once per shell. Give anything drawn directly on the terminal background an ANSI color name (`red`, `green`, `yellow`), so it follows the palette (and SPRITE's light/dark swap). SPRITE's panels with their own `bg:` keep fixed hex; NODE uses labels only, with no `bg:` and no hex; PHOSPHOR uses labels plus one panel, its tag. Done when `starship prompt` renders without warnings and `tools/contrast.py <theme>` grades the panels `ok`.
 
 ## Change the Claude Code theme
 
@@ -42,7 +42,9 @@ Edit `claude-code/terminal.json` (linked as `~/.claude/themes/terminal.json`); C
 
 ## Tests
 
-`tests/run.sh` runs the whole suite (Bash 5, Python 3 standard library, `starship`); run one file with `tests/sync.test.sh`, one test with `ONLY=<part of name> tests/sync.test.sh`. Each test works on a temporary copy of the repo with `HOME` set to a temporary folder, so the suite never touches the real iTerm2 profiles. Tests drive the repo's own commands (`sync.sh`, `contrast.py`, an interactive `bash`, `starship prompt`) and assert what they print or write; add new tests the same way.
+`tests/run.sh` runs the whole suite (Bash 5, Python 3 standard library, `starship`) on macOS and in Git Bash on Windows; run one file with `tests/sync.test.sh`, one test with `ONLY=<part of name> tests/sync.test.sh`. Each test works on a temporary copy of the repo with `HOME` and `LOCALAPPDATA` set to a temporary folder and `TERMINAL_APP=iterm2`, so the suite never touches the real iTerm2 profiles or Windows Terminal's `settings.json`. Tests drive the repo's own commands (`sync.sh`, `contrast.py`, an interactive `bash`, `starship prompt`) and assert what they print or write; add new tests the same way.
+
+GitHub Actions (`.github/workflows/test.yml`) runs the suite on a macOS job and a Windows job in Git Bash for each PR to `master`, on pushes to `feat/windows-platform`, and on pushes to `ci/**` branches (so a CI change runs before its PR). A test that cannot run on one platform starts with `skip "<reason>"` from `tests/lib.sh`, which prints the reason; it never passes silently. Bash scripts that run the Python tools source `tools/python.sh`, which finds Python 3 where `python3` is missing and drops the CR that Python on Windows writes; Python tools write files with `newline="\n"`. `.gitattributes` keeps LF in every checkout.
 
 ## Rules
 
