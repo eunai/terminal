@@ -1,0 +1,48 @@
+{
+  "profiles": [
+    {
+      "guid": "{86c03665-c316-45e1-82e5-02be01627b92}",
+      "name": "NODE",
+      "commandline": "\"C:\\Program Files\\Git\\bin\\bash.exe\" --login -i",
+      "startingDirectory": "%USERPROFILE%",
+      "hidden": false,
+      "font": {
+        "face": "Share Tech Mono, JetBrainsMono Nerd Font Mono",
+        "size": 18
+      },
+      "cursorShape": "filledBox",
+      "opacity": 99,
+      "useAcrylic": true,
+      "colorScheme": {
+        "light": "NODE",
+        "dark": "NODE"
+      },
+      "tabColor": "#2C332E"
+    }
+  ],
+  "schemes": [
+    {
+      "name": "NODE",
+      "foreground": "#AEBAAF",
+      "background": "#141A16",
+      "cursorColor": "#5FB27D",
+      "selectionBackground": "#33443A",
+      "black": "#0A0D0B",
+      "red": "#F23F4C",
+      "green": "#6FAE84",
+      "yellow": "#ABA67C",
+      "blue": "#7F9CB0",
+      "purple": "#A88FA4",
+      "cyan": "#78A8A2",
+      "white": "#AEBAAF",
+      "brightBlack": "#5F6B62",
+      "brightRed": "#FF5A66",
+      "brightGreen": "#8CC59E",
+      "brightYellow": "#C3BE95",
+      "brightBlue": "#9AB5C8",
+      "brightPurple": "#C0A8BC",
+      "brightCyan": "#93C0BA",
+      "brightWhite": "#DDE6DF"
+    }
+  ]
+}

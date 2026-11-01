@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Build a theme's Windows Terminal profile and color schemes from themes/<theme>/palette.json, and
+merge them into Windows Terminal's settings.json.
+
+  build.py build [THEME [out]]   palette.json -> windows-terminal/<theme>/profile.json (or out)
+  build.py push THEME            windows-terminal/<theme>/profile.json -> the live settings.json
+  build.py live-part THEME out   the theme's profile and schemes in the live settings.json -> out,
+                                 shaped like the repo file; exit 3 when either is missing there
+  build.py live THEME            print the live settings.json path
+  build.py same A B              exit 0 if two JSON files hold the same data
+
+THEME defaults to sprite. windows-terminal/<theme>/profile.json holds {"profiles": [profile],
+"schemes": [...]}: the profile's non-color keys are edited there; the build writes its colorScheme
+pair, its tabColor and the schemes. A palette pair gives two schemes, "<THEME> Light" and
+"<THEME> Dimmed"; a single palette gives one scheme, "<THEME>", named for both modes. A push replaces
+the profile with the same guid and the schemes with the same names, and keeps every other key of
+settings.json. settings.json may hold comments and trailing commas; a push writes plain JSON back,
+so its comments are lost.
+"""
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+# python3 -I leaves the script's folder out of the import path; the Theme module is in tools/.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import theme  # noqa: E402
+
+APP = "windows-terminal"
+ANSI = ("black", "red", "green", "yellow", "blue", "purple", "cyan", "white",
+        "brightBlack", "brightRed", "brightGreen", "brightYellow",
+        "brightBlue", "brightPurple", "brightCyan", "brightWhite")
+# Palette key -> Windows Terminal scheme key: the 20 keys a scheme has.
+SLOTS = {"Foreground Color": "foreground", "Background Color": "background",
+         "Cursor Color": "cursorColor", "Selection Color": "selectionBackground",
+         **{f"Ansi {i} Color": name for i, name in enumerate(ANSI)}}
+TAB = "Tab Color"   # goes to the profile's tabColor, one per profile: the Dark palette's
+
+
+def scheme_names(t):
+    """{mode: scheme name} for a theme."""
+    upper = t.name.upper()
+    if t.paired:
+        return {"Light": f"{upper} Light", "Dark": f"{upper} Dimmed"}
+    return {"Light": upper, "Dark": upper}
+
+
+def read_jsonc(path):
+    """Parse JSON that may hold // and /* */ comments and trailing commas, as settings.json may."""
+    text = Path(path).read_text(encoding="utf-8-sig")
+    out, i, n = [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+            out.append(text[i:j + 1]); i = j + 1
+        elif text.startswith("//", i):
+            i = text.find("\n", i)
+            i = n if i < 0 else i
+        elif text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            i = n if end < 0 else end + 2
+        else:
+            out.append(c); i += 1
+    # A comma followed only by whitespace and a closing bracket is a trailing comma. Strings are
+    # copied whole above, so match outside them by splitting on string tokens.
+    parts = re.split(r'("(?:\\.|[^"\\])*")', "".join(out))
+    for k in range(0, len(parts), 2):
+        parts[k] = re.sub(r",(\s*[}\]])", r"\1", parts[k])
+    try:
+        return json.loads("".join(parts))
+    except json.JSONDecodeError as e:
+        sys.exit(f"{path} is not valid JSON, even allowing comments and trailing commas: {e}")
+
+
+def write_json(path, data, indent=2):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(data, indent=indent, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp, path)   # one write, so Windows Terminal never reloads half a file
+
+
+def build(name, dest=None):
+    t = theme.load(name)
+    repo = t.windows_terminal_path
+    data = json.loads(repo.read_text(encoding="utf-8"))
+    profile = data["profiles"][0]
+    palettes = t.mode_palettes()
+    names = scheme_names(t)
+    schemes = []
+    for mode in ("Light", "Dark"):
+        if any(s["name"] == names[mode] for s in schemes):
+            continue
+        colors = palettes[mode]
+        scheme = {"name": names[mode]}
+        scheme.update({slot: colors[key] for key, slot in SLOTS.items()})
+        schemes.append(scheme)
+    profile["colorScheme"] = {"light": names["Light"], "dark": names["Dark"]}
+    profile["tabColor"] = palettes["Dark"][TAB]
+    data["schemes"] = schemes
+    write_json(Path(dest) if dest else repo, data)
+    if dest:
+        return
+    unslotted = [k for k in sorted(set(palettes["Dark"]) | set(palettes["Light"])) if k not in SLOTS and k != TAB]
+    if t.paired:
+        unslotted.append(f"{TAB} (Light palette)")
+    print(f"built windows-terminal/{name}/profile.json from palette.json")
+    print(f"  no Windows Terminal slot: {', '.join(unslotted)}")
+
+
+def _theme_part(t, settings):
+    """The theme's profile and schemes in a settings.json document, shaped like the repo file, or None."""
+    repo = json.loads(t.windows_terminal_path.read_text(encoding="utf-8"))
+    guid = repo["profiles"][0]["guid"].lower()
+    wanted = [s["name"] for s in repo["schemes"]]
+    profile = next((p for p in _profile_list(settings) if str(p.get("guid", "")).lower() == guid), None)
+    schemes = [next((s for s in settings.get("schemes", []) if s.get("name") == n), None) for n in wanted]
+    if profile is None or None in schemes:
+        return None
+    return {"profiles": [profile], "schemes": schemes}
+
+
+def _profile_list(settings):
+    """settings.json's profile list: "profiles" is {"defaults", "list"} or, in old files, a list."""
+    profiles = settings.get("profiles")
+    if isinstance(profiles, list):
+        return profiles
+    return profiles.get("list", []) if isinstance(profiles, dict) else []
+
+
+def live_part(name, dest):
+    t = theme.load(name)
+    live = t.live(APP)
+    part = _theme_part(t, read_jsonc(live)) if live.is_file() else None
+    if part is None:
+        sys.exit(3)
+    write_json(dest, part)
+
+
+def _replace_or_append(items, new, same):
+    for i, item in enumerate(items):
+        if same(item):
+            items[i] = new
+            return
+    items.append(new)
+
+
+def push(name):
+    t = theme.load(name)
+    live = t.live(APP)
+    repo = json.loads(t.windows_terminal_path.read_text(encoding="utf-8"))
+    settings = read_jsonc(live) if live.is_file() else {}
+    if not isinstance(settings.get("profiles"), (dict, list)):
+        settings["profiles"] = {"list": []}
+    profiles = settings["profiles"]
+    if isinstance(profiles, dict):
+        profiles.setdefault("list", [])
+        profiles = profiles["list"]
+    new = repo["profiles"][0]
+    _replace_or_append(profiles, new, lambda p: str(p.get("guid", "")).lower() == new["guid"].lower())
+    schemes = settings.setdefault("schemes", [])
+    for scheme in repo["schemes"]:
+        _replace_or_append(schemes, scheme, lambda s, n=scheme["name"]: s.get("name") == n)
+    write_json(live, settings, indent=4)
+
+
+def same(a, b):
+    sys.exit(0 if json.loads(Path(a).read_text(encoding="utf-8")) == json.loads(Path(b).read_text(encoding="utf-8")) else 1)
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    cmd = args[0] if args else ""
+    if cmd == "build" and len(args) in (1, 2, 3):
+        build(*args[1:] or [theme.DEFAULT])
+    elif cmd == "push" and len(args) == 2:
+        push(args[1])
+    elif cmd == "live-part" and len(args) == 3:
+        live_part(args[1], args[2])
+    elif cmd == "live" and len(args) == 2:
+        print(theme.load(args[1]).live(APP))
+    elif cmd == "same" and len(args) == 3:
+        same(args[1], args[2])
+    else:
+        sys.exit(__doc__)

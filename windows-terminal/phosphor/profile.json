@@ -1,0 +1,48 @@
+{
+  "profiles": [
+    {
+      "guid": "{e71e1ddd-fac9-43fd-8e9b-c955cd0d8fee}",
+      "name": "PHOSPHOR",
+      "commandline": "\"C:\\Program Files\\Git\\bin\\bash.exe\" --login -i",
+      "startingDirectory": "%USERPROFILE%",
+      "hidden": false,
+      "font": {
+        "face": "Share Tech Mono, JetBrainsMono Nerd Font Mono",
+        "size": 18
+      },
+      "cursorShape": "filledBox",
+      "opacity": 99,
+      "useAcrylic": true,
+      "colorScheme": {
+        "light": "PHOSPHOR",
+        "dark": "PHOSPHOR"
+      },
+      "tabColor": "#2E2210"
+    }
+  ],
+  "schemes": [
+    {
+      "name": "PHOSPHOR",
+      "foreground": "#FFB000",
+      "background": "#120D06",
+      "cursorColor": "#FFB000",
+      "selectionBackground": "#E6A000",
+      "black": "#000000",
+      "red": "#F5341C",
+      "green": "#8F9D3E",
+      "yellow": "#B59A2C",
+      "blue": "#8494A8",
+      "purple": "#BD7F83",
+      "cyan": "#71A182",
+      "white": "#FFB000",
+      "brightBlack": "#7A5C2E",
+      "brightRed": "#FF5A3D",
+      "brightGreen": "#9EB73D",
+      "brightYellow": "#D1B51F",
+      "brightBlue": "#9DAEC2",
+      "brightPurple": "#D29899",
+      "brightCyan": "#86B797",
+      "brightWhite": "#FFD27A"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
-"""The Theme module: every fact about a theme in one place, for iterm2/build.py and tools/contrast.py.
+"""The Theme module: every fact about a theme in one place, for iterm2/build.py, windows-terminal/build.py
+and tools/contrast.py.
 
   theme.load(name) -> Theme      ends with "unknown theme ...; themes: ..." for an unknown name
   theme.DEFAULT                  the theme a tool acts on when given none
@@ -9,7 +10,8 @@ as SPRITE's Light and Dimmed palettes) or a single palette (it holds "palette", 
 only this module reads that shape. It builds the profile and presets from the palette, extracts the
 palette and the Auto-swatches triggers back from the profile, gives the colors to grade per mode, and
 names its live profile in each terminal app. A theme is a folder in themes/ with a palette.json; its
-iTerm2 profile and presets live in iterm2/<theme>/. Live locations are computed from the environment
+iTerm2 profile and presets live in iterm2/<theme>/, its Windows Terminal profile and color schemes in
+windows-terminal/<theme>/profile.json. Live locations are computed from the environment
 (HOME, LOCALAPPDATA) at each call, so tests redirect them. Standard library only: the tools run it
 under python3 -I.
 """
@@ -23,6 +25,7 @@ DEFAULT = "sprite"
 ROOT = Path(__file__).resolve().parent.parent
 THEMES = ROOT / "themes"
 ITERM2 = ROOT / "iterm2"
+WINDOWS_TERMINAL = ROOT / "windows-terminal"
 WINDOWS_TERMINAL_PACKAGE = "Microsoft.WindowsTerminal_8wekyb3d8bbwe"
 TRIGGERS = ROOT / "auto-swatches" / "triggers.json"
 TRIGGER_KEYS = ("Triggers Use Interpolated Strings", "Enable Triggers in Interactive Apps", "Triggers")
@@ -68,6 +71,7 @@ class Theme:
         self.dir = THEMES / name
         self.iterm2_dir = ITERM2 / name
         self.profile_path = self.iterm2_dir / "profile.json"
+        self.windows_terminal_path = WINDOWS_TERMINAL / name / "profile.json"
         self._palette_path = self.dir / "palette.json"
         self.paired = "palette" not in self._palette()
 
@@ -84,6 +88,10 @@ class Theme:
 
     def _palette(self):
         return json.loads(self._palette_path.read_text())
+
+    def mode_palettes(self):
+        """{"Dark": colors, "Light": colors} from palette.json; a single palette serves both modes."""
+        return self._mode_palettes(self._palette())
 
     def _mode_palettes(self, palette):
         """{mode: colors} for each macOS mode; a single palette serves both."""
