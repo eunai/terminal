@@ -7,7 +7,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 shell_prompt() {
   local work="$TMP_BASE/work.$RANDOM"
   mkdir -p "$work/lockpaw" && git -C "$work/lockpaw" init -q -b main
-  (cd "$work/lockpaw" && env -u ITERM_PROFILE -u STARSHIP_CONFIG "$@" HOME="$HOME" TERM=xterm-256color \
+  (cd "$work/lockpaw" && env -u ITERM_PROFILE -u WT_PROFILE_ID -u STARSHIP_CONFIG "$@" HOME="$HOME" TERM=xterm-256color \
     bash --noprofile --rcfile "$HOME/.bashrc" -i -c 'starship prompt --status=0 2>"$HOME/stderr"' 2>/dev/null)
   echo "--stderr--"; cat "$HOME/stderr"
 }
@@ -20,6 +20,9 @@ render() {
   (cd "$work/lockpaw" && STARSHIP_CONFIG="$config" TERM=xterm-256color starship prompt "$@" 2>"$TMP_BASE/stderr")
   echo "--stderr--"; cat "$TMP_BASE/stderr"
 }
+
+# wt_guid THEME: the theme's Windows Terminal profile GUID, as recorded in install.sh.
+wt_guid() { sed -nE "s/^${1^^}_WT_GUID='([^']*)'.*/\1/p" "$ROOT/install.sh"; }
 
 strip_sgr() { sed -E $'s/\x1b\\[[0-9;:]*m//g; s/\\\\\\[|\\\\\\]//g'; }
 
@@ -52,6 +55,60 @@ test_shell_in_sprite_profile_uses_sprite_prompt() {
   out="$(shell_prompt ITERM_PROFILE=SPRITE | strip_sgr)"
   assert_contains "$out" " SPRITE "
   assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
+}
+
+test_shell_in_sprite_windows_terminal_profile_uses_sprite_prompt() {
+  sandbox; link_home
+  local guid; guid="$(wt_guid sprite)"
+  assert_contains "$guid" "{"
+  local out; out="$(shell_prompt WT_PROFILE_ID="$guid" | strip_sgr)"
+  assert_contains "$out" " SPRITE "
+  assert_not_contains "$out" " PHOSPHOR "
+  assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
+}
+
+test_shell_in_node_windows_terminal_profile_uses_node_prompt() {
+  sandbox; link_home
+  local out; out="$(shell_prompt WT_PROFILE_ID="$(wt_guid node)" | strip_sgr)"
+  assert_contains "$out" "■ NODE"
+  assert_not_contains "$out" " PHOSPHOR "
+  assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
+}
+
+test_shell_in_phosphor_windows_terminal_profile_uses_phosphor_prompt() {
+  sandbox; link_home
+  local out; out="$(shell_prompt WT_PROFILE_ID="$(wt_guid phosphor)" | strip_sgr)"
+  assert_contains "$out" " PHOSPHOR "
+  assert_contains "$out" "DIR : "
+  assert_not_contains "$out" " SPRITE "
+  assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
+}
+
+test_windows_terminal_profile_guid_matches_in_any_case() {
+  sandbox; link_home
+  local guid; guid="$(wt_guid node)"
+  local out; out="$(shell_prompt WT_PROFILE_ID="${guid^^}" | strip_sgr)"
+  assert_contains "$out" "■ NODE"
+}
+
+test_shell_in_an_unknown_windows_terminal_profile_uses_phosphor_prompt() {
+  sandbox; link_home
+  local out; out="$(shell_prompt WT_PROFILE_ID='{61c54bbd-c2c6-5271-96e7-009a87ff44bf}' | strip_sgr)"
+  assert_contains "$out" " PHOSPHOR "
+  assert_not_contains "$out" " SPRITE "
+  assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
+}
+
+test_windows_terminal_prompt_follows_the_guid_recorded_in_install_sh() {
+  sandbox; link_home
+  local old new='{00000000-0000-4000-8000-000000000019}'
+  old="$(wt_guid sprite)"
+  sed -i.bak "s/^SPRITE_WT_GUID='[^']*'/SPRITE_WT_GUID='$new'/" "$ROOT/install.sh" && rm "$ROOT/install.sh.bak"
+  local out; out="$(shell_prompt WT_PROFILE_ID="$new" | strip_sgr)"
+  assert_contains "$out" " SPRITE "
+  out="$(shell_prompt WT_PROFILE_ID="$old" | strip_sgr)"
+  assert_contains "$out" " PHOSPHOR "
+  assert_not_contains "$out" " SPRITE "
 }
 
 test_sprite_prompt_renders_without_warnings_and_shows_otacon_on_failure() {

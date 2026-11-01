@@ -175,6 +175,10 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 - A push replaces the profile with the same GUID and the schemes with the same names in `settings.json`, keeps every other key, and writes the whole file at once. `settings.json` may hold comments and trailing commas; the push writes plain JSON back, so its comments are lost (Windows Terminal's own Settings saves drop them too). A missing `settings.json` is created with just the theme. A file that does not parse even as JSON with comments stops the push and is left as it was.
 - Status reports `ok`, `MISSING` or `DIFFERS` for the live profile and schemes, and whether `palette.json` has unpushed edits. Pull, and the last-sync snapshot that tells an unpushed repo edit from a Settings edit, come next (#18); until then pull refuses and a push replaces Settings edits to the theme's own profile and schemes.
 
+## 2026-10-31: Prompt from the Windows Terminal profile
+
+- In Windows Terminal, `bash/bashrc` picks the theme's Starship config from `WT_PROFILE_ID`, the profile GUID Windows Terminal sets. It reads the GUIDs from the `<THEME>_WT_GUID` lines in `install.sh` at shell start, so they stay recorded in one place; a test changes a GUID there and checks the prompt follows. The match ignores case and braces. `ITERM_PROFILE` is checked first and behaves as before; an unknown or missing GUID gives PHOSPHOR's prompt. Rejected: a copy of the GUIDs in `bash/bashrc`, which could drift from `install.sh`; reading them from `windows-terminal/<theme>/profile.json`, which needs a JSON parser at every shell start.
+
 ## 2026-10-31: Windows branch of install.sh
 
 - One `install.sh` picks its branch from the platform (macOS: iTerm2; Git Bash: Windows Terminal), and `TERMINAL_APP=iterm2|windows-terminal` overrides it as it does for `./sync.sh`, so the tests run the Windows branch on a Mac against stand-ins for `winget` and `reg`. Both branches make the four links (`~/.bash_profile`, `~/.bashrc`, `~/.config/starship.toml`, the Claude Code theme) and set the hooks path. macOS only: Homebrew, the AutoLaunch link, iTerm2 shell integration, login shell, launchd PATH, `defaults`.

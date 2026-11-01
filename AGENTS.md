@@ -19,7 +19,7 @@ Edit the non-color keys in `iterm2/<theme>/profile.json`, then `./sync.sh push <
 
 ## Change the prompt
 
-Edit `themes/<theme>/starship.toml`; the next prompt picks it up. `bash/bashrc` loads SPRITE's, NODE's or PHOSPHOR's config when `ITERM_PROFILE` is `SPRITE Ver.2.21` (or `SPRITE`), `NODE` or `PHOSPHOR`, and `~/.config/starship.toml` (PHOSPHOR's, the Default profile's) otherwise, once per shell. Give anything drawn directly on the terminal background an ANSI color name (`red`, `green`, `yellow`), so it follows the palette (and SPRITE's light/dark swap). SPRITE's panels with their own `bg:` keep fixed hex; NODE uses labels only, with no `bg:` and no hex; PHOSPHOR uses labels plus one panel, its tag. Done when `starship prompt` renders without warnings and `tools/contrast.py <theme>` grades the panels `ok`.
+Edit `themes/<theme>/starship.toml`; the next prompt picks it up. `bash/bashrc` loads SPRITE's, NODE's or PHOSPHOR's config when `ITERM_PROFILE` (iTerm2) is `SPRITE Ver.2.21` (or `SPRITE`), `NODE` or `PHOSPHOR`, or when `WT_PROFILE_ID` (Windows Terminal) is that theme's `<THEME>_WT_GUID` in `install.sh`, and `~/.config/starship.toml` (PHOSPHOR's, the Default profile's) otherwise, once per shell. Give anything drawn directly on the terminal background an ANSI color name (`red`, `green`, `yellow`), so it follows the palette (and SPRITE's light/dark swap). SPRITE's panels with their own `bg:` keep fixed hex; NODE uses labels only, with no `bg:` and no hex; PHOSPHOR uses labels plus one panel, its tag. Done when `starship prompt` renders without warnings and `tools/contrast.py <theme>` grades the panels `ok`.
 
 ## Change the Claude Code theme
 
