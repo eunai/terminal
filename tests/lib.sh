@@ -1,6 +1,6 @@
 # Shared helpers for the test suite. Sourced by tests/*.test.sh; run them with tests/run.sh.
 # Every test works on a temporary copy of the repo with HOME pointing at a temporary folder,
-# so nothing here reads or writes the real iTerm2 DynamicProfiles folder.
+# so nothing here reads or writes the real iTerm2 DynamicProfiles folder or Windows Terminal settings.json.
 
 set -uo pipefail
 
@@ -26,6 +26,7 @@ sandbox() {
   git -C "$ROOT" -c user.name=test -c user.email=test@example.invalid commit -qm sandbox
   export HOME="$dir/home"
   [[ "$HOME" != "$REAL_HOME" ]] || { echo "refusing to run with the real HOME" >&2; exit 1; }
+  export LOCALAPPDATA="$HOME/AppData/Local"   # Windows Terminal's settings.json lives under it
   export TERMINAL_APP=iterm2   # the platform default on Windows is windows-terminal
   LIVE_DIR="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
 }

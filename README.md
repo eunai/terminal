@@ -56,7 +56,7 @@ Theme names are the folder names in `themes/`. With no theme, `push`, `pull` and
 | See hex code colors without piping | Auto-swatches do it; see [Auto-swatches](#auto-swatches) |
 | Switch light/dark | change macOS appearance; SPRITE follows (NODE and PHOSPHOR show their single palette in both modes) |
 | Open a SPRITE or NODE window | iTerm2 › Profiles › SPRITE Ver.2.21 or NODE (new windows open as PHOSPHOR, the default profile) |
-| Check everything still works | `tests/run.sh` |
+| Check everything still works | `tests/run.sh` (GitHub Actions also runs it on macOS and Windows for each PR) |
 | Set up a new Mac | clone or copy this folder to `~/.terminal`, run `./install.sh`, reboot |
 
 Commit after each change; git history is the undo button.

@@ -16,7 +16,7 @@ jobs:
   macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install Bash 5 and Starship
         run: brew install bash starship
       - name: Run the suite
@@ -32,12 +32,12 @@ jobs:
       run:
         shell: bash   # Git Bash
     env:
-      MSYS: winsymlinks:nativestrict   # ln -s makes native links or fails, as install.sh does
+      MSYS: winsymlinks:nativestrict   # ln -s makes native links or fails, never copies
     steps:
       - name: Check out with CRLF conversion on
         run: git config --global core.autocrlf true   # as Git for Windows installs it; .gitattributes must win
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
       - name: Install Starship
