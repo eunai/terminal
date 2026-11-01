@@ -11,8 +11,8 @@ test_build_leaves_committed_files_unchanged() {
 
 test_build_tool_without_theme_acts_on_sprite() {
   sandbox
-  python3 -I "$ROOT/tools/build-iterm.py" build >/dev/null || fail "build without theme failed"
-  python3 -I "$ROOT/tools/build-iterm.py" extract >/dev/null || fail "extract without theme failed"
+  python3 -I "$ROOT/iterm2/build.py" build >/dev/null || fail "build without theme failed"
+  python3 -I "$ROOT/iterm2/build.py" extract >/dev/null || fail "extract without theme failed"
   assert_eq "$(git -C "$ROOT" status --porcelain)" "" "build and extract without theme changed committed files"
 }
 
@@ -74,7 +74,7 @@ test_pull_brings_back_a_settings_edit() {
   "$ROOT/sync.sh" push >/dev/null
   json_edit "$LIVE_DIR/sprite.json" 'p["Blur Radius"] = 9; p["Background Color (Light)"]["Red Component"] = 0.0'
   "$ROOT/sync.sh" pull >/dev/null || fail "pull failed"
-  assert_eq "$(json_get "$ROOT/themes/sprite/profile.json" 'p["Blur Radius"]')" "9" "repo profile"
+  assert_eq "$(json_get "$ROOT/iterm2/sprite/profile.json" 'p["Blur Radius"]')" "9" "repo profile"
   assert_eq "$(json_get "$ROOT/themes/sprite/palette.json" 'd["light"]["Background Color"]')" "#00CFC2" "palette"
 }
 
@@ -95,7 +95,7 @@ test_trigger_edit_in_one_theme_comes_back_and_reaches_every_theme() {
 test_every_profile_holds_the_same_eight_triggers() {
   sandbox
   local t first=""
-  for t in "$ROOT"/themes/*/profile.json; do
+  for t in "$ROOT"/iterm2/*/profile.json; do
     local trig; trig="$(json_get "$t" 'json.dumps([p["Triggers"], p["Triggers Use Interpolated Strings"], p["Enable Triggers in Interactive Apps"]])')"
     assert_eq "$(json_get "$t" 'len(p["Triggers"])')" "8" "$t trigger count"
     assert_eq "$(json_get "$t" '" ".join(x["name"] for x in p["Triggers"])')" "Auto-swatches 1 Auto-swatches 2 Auto-swatches 3 Auto-swatches 4 Auto-swatches 5 Auto-swatches 6 Auto-swatches 7 Auto-swatches 8" "$t trigger names"
@@ -107,11 +107,11 @@ test_every_profile_holds_the_same_eight_triggers() {
 test_build_without_auto_swatches_folder_leaves_triggers_alone() {
   sandbox
   rm -r "$ROOT/auto-swatches"
-  json_edit "$ROOT/themes/sprite/profile.json" 'p["Triggers"][0]["disabled"] = True; p["Enable Triggers in Interactive Apps"] = False'
+  json_edit "$ROOT/iterm2/sprite/profile.json" 'p["Triggers"][0]["disabled"] = True; p["Enable Triggers in Interactive Apps"] = False'
   local keys='json.dumps([p[k] for k in ("Triggers", "Triggers Use Interpolated Strings", "Enable Triggers in Interactive Apps")])'
-  local before; before="$(json_get "$ROOT/themes/sprite/profile.json" "$keys")"
+  local before; before="$(json_get "$ROOT/iterm2/sprite/profile.json" "$keys")"
   "$ROOT/sync.sh" push sprite >/dev/null || fail "push failed"
-  assert_eq "$(json_get "$ROOT/themes/sprite/profile.json" "$keys")" "$before" "trigger keys"
+  assert_eq "$(json_get "$ROOT/iterm2/sprite/profile.json" "$keys")" "$before" "trigger keys"
   [[ ! -e "$ROOT/auto-swatches" ]] || fail "build recreated auto-swatches/"
 }
 
@@ -125,21 +125,33 @@ test_unknown_theme_fails_with_usage_listing_themes() {
   assert_eq "$(ls "$LIVE_DIR" 2>/dev/null)" "" "nothing written"
 }
 
+test_terminal_app_override_selects_iterm2() {
+  sandbox
+  TERMINAL_APP=iterm2 "$ROOT/sync.sh" push node >/dev/null || fail "push with TERMINAL_APP=iterm2 failed"
+  assert_same_file "$LIVE_DIR/node.json" "$ROOT/iterm2/node/profile.json" "live NODE profile"
+  local out rc
+  out="$(TERMINAL_APP=nope "$ROOT/sync.sh" push sprite 2>&1)"; rc=$?
+  [[ $rc -ne 0 ]] || fail "unknown terminal app: exit status 0"
+  assert_contains "$out" "unknown terminal app: nope"
+  assert_contains "$out" "TERMINAL_APP" "usage names the override"
+  assert_eq "$(ls "$LIVE_DIR")" "node.json" "nothing written for an unknown terminal app"
+}
+
 test_push_node_writes_only_the_node_live_file() {
   sandbox
   "$ROOT/sync.sh" push node >/dev/null || fail "push node failed"
   assert_eq "$(ls "$LIVE_DIR")" "node.json" "live files after push node"
-  assert_same_file "$LIVE_DIR/node.json" "$ROOT/themes/node/profile.json" "live NODE profile"
+  assert_same_file "$LIVE_DIR/node.json" "$ROOT/iterm2/node/profile.json" "live NODE profile"
 }
 
 test_node_palette_is_written_to_light_dark_and_unsuffixed_keys() {
   sandbox
   "$ROOT/sync.sh" push node >/dev/null
-  local f="$ROOT/themes/node/profile.json" key
+  local f="$ROOT/iterm2/node/profile.json" key
   for key in "Background Color" "Foreground Color" "Bold Color" "Cursor Color" "Cursor Text Color" "Ansi 1 Color" "Ansi 9 Color" "Selection Color" "Tab Color"; do
     assert_eq "$(json_get "$f" "p['$key (Light)'] == p['$key (Dark)'] == p['$key']")" "True" "$key in three copies"
   done
-  assert_contains "$("$ROOT/sync.sh" status node)" "ok       palette.json matches themes/node/profile.json" "palette round trip"
+  assert_contains "$("$ROOT/sync.sh" status node)" "ok       palette.json matches iterm2/node/profile.json" "palette round trip"
 }
 
 test_a_node_settings_edit_in_one_mode_comes_back_on_pull() {
@@ -148,7 +160,7 @@ test_a_node_settings_edit_in_one_mode_comes_back_on_pull() {
   json_edit "$LIVE_DIR/node.json" 'p["Ansi 2 Color (Light)"]["Red Component"] = 0.0'
   "$ROOT/sync.sh" pull node >/dev/null || fail "pull node failed"
   assert_eq "$(json_get "$ROOT/themes/node/palette.json" 'd["palette"]["Ansi 2 Color"][:3]')" "#00" "palette took the edit"
-  local f="$ROOT/themes/node/profile.json"
+  local f="$ROOT/iterm2/node/profile.json"
   assert_eq "$(json_get "$f" "p['Ansi 2 Color (Light)'] == p['Ansi 2 Color (Dark)'] == p['Ansi 2 Color']")" "True" "copies back in step"
 }
 
@@ -156,35 +168,35 @@ test_a_node_settings_edit_in_one_mode_comes_back_on_pull() {
 # settings are the person's to change in iTerm2's Settings window (Settings edits), so no test pins them.
 test_sprite_profile_identity() {
   sandbox
-  local f="$ROOT/themes/sprite/profile.json" n="$ROOT/themes/node/profile.json" ph="$ROOT/themes/phosphor/profile.json"
+  local f="$ROOT/iterm2/sprite/profile.json" n="$ROOT/iterm2/node/profile.json" ph="$ROOT/iterm2/phosphor/profile.json"
   assert_eq "$(json_get "$f" 'p["Name"]')" "SPRITE Ver.2.21"
   assert_eq "$(json_get "$f" 'p["Guid"]')" "$(grep -o 'SPRITE_GUID=[0-9A-F-]*' "$ROOT/install.sh" | cut -d= -f2)" "GUID recorded in install.sh"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$n" 'p["Guid"]')" ]] || fail "SPRITE reuses NODE's GUID"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$ph" 'p["Guid"]')" ]] || fail "SPRITE reuses PHOSPHOR's GUID"
   assert_eq "$(json_get "$f" 'p["Dynamic Profile Parent GUID"]')" "$(json_get "$n" 'p["Dynamic Profile Parent GUID"]')" "parent profile"
-  [[ -f "$ROOT/themes/sprite/SPRITE-Dark.itermcolors" ]] || fail "SPRITE dark preset missing"
-  [[ -f "$ROOT/themes/sprite/SPRITE-Light.itermcolors" ]] || fail "SPRITE light preset missing"
+  [[ -f "$ROOT/iterm2/sprite/SPRITE-Dark.itermcolors" ]] || fail "SPRITE dark preset missing"
+  [[ -f "$ROOT/iterm2/sprite/SPRITE-Light.itermcolors" ]] || fail "SPRITE light preset missing"
 }
 
 test_node_profile_identity() {
   sandbox
-  local f="$ROOT/themes/node/profile.json" s="$ROOT/themes/sprite/profile.json"
+  local f="$ROOT/iterm2/node/profile.json" s="$ROOT/iterm2/sprite/profile.json"
   assert_eq "$(json_get "$f" 'p["Name"]')" "NODE"
   assert_eq "$(json_get "$f" 'p["Guid"]')" "$(grep -o 'NODE_GUID=[0-9A-F-]*' "$ROOT/install.sh" | cut -d= -f2)" "GUID recorded in install.sh"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$s" 'p["Guid"]')" ]] || fail "NODE reuses SPRITE's GUID"
   assert_eq "$(json_get "$f" 'p["Dynamic Profile Parent GUID"]')" "$(json_get "$s" 'p["Dynamic Profile Parent GUID"]')" "parent profile"
-  [[ -f "$ROOT/themes/node/NODE.itermcolors" ]] || fail "NODE preset missing"
+  [[ -f "$ROOT/iterm2/node/NODE.itermcolors" ]] || fail "NODE preset missing"
 }
 
 test_phosphor_profile_identity() {
   sandbox
-  local f="$ROOT/themes/phosphor/profile.json" s="$ROOT/themes/sprite/profile.json" n="$ROOT/themes/node/profile.json"
+  local f="$ROOT/iterm2/phosphor/profile.json" s="$ROOT/iterm2/sprite/profile.json" n="$ROOT/iterm2/node/profile.json"
   assert_eq "$(json_get "$f" 'p["Name"]')" "PHOSPHOR"
   assert_eq "$(json_get "$f" 'p["Guid"]')" "$(grep -o 'PHOSPHOR_GUID=[0-9A-F-]*' "$ROOT/install.sh" | cut -d= -f2)" "GUID recorded in install.sh"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$s" 'p["Guid"]')" ]] || fail "PHOSPHOR reuses SPRITE's GUID"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$n" 'p["Guid"]')" ]] || fail "PHOSPHOR reuses NODE's GUID"
   assert_eq "$(json_get "$f" 'p["Dynamic Profile Parent GUID"]')" "$(json_get "$s" 'p["Dynamic Profile Parent GUID"]')" "parent profile"
-  [[ -f "$ROOT/themes/phosphor/PHOSPHOR.itermcolors" ]] || fail "PHOSPHOR preset missing"
+  [[ -f "$ROOT/iterm2/phosphor/PHOSPHOR.itermcolors" ]] || fail "PHOSPHOR preset missing"
 }
 
 test_install_makes_phosphor_the_default_profile() {
@@ -197,7 +209,7 @@ test_push_phosphor_writes_only_the_phosphor_live_file() {
   sandbox
   "$ROOT/sync.sh" push phosphor >/dev/null || fail "push phosphor failed"
   assert_eq "$(ls "$LIVE_DIR")" "phosphor.json" "live files after push phosphor"
-  assert_same_file "$LIVE_DIR/phosphor.json" "$ROOT/themes/phosphor/profile.json" "live PHOSPHOR profile"
+  assert_same_file "$LIVE_DIR/phosphor.json" "$ROOT/iterm2/phosphor/profile.json" "live PHOSPHOR profile"
 }
 
 run_tests

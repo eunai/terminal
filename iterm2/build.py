@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Convert a theme's colors between themes/<theme>/palette.json (hex) and themes/<theme>/profile.json
+"""Convert a theme's colors between themes/<theme>/palette.json (hex) and iterm2/<theme>/profile.json
 (iTerm2 floats), and write the shared Auto-swatches triggers into the profile.
 
-  build-iterm.py build [THEME]               palette.json + auto-swatches/triggers.json -> profile.json + presets
-  build-iterm.py extract [THEME [out]]       profile.json colors -> palette.json (or out)
-  build-iterm.py extract-triggers THEME [out]  profile.json triggers -> auto-swatches/triggers.json (or out)
-  build-iterm.py same A B                    exit 0 if two JSON files hold the same data
+  build.py build [THEME]               palette.json + auto-swatches/triggers.json -> profile.json + presets
+  build.py extract [THEME [out]]       profile.json colors -> palette.json (or out)
+  build.py extract-triggers THEME [out]  profile.json triggers -> auto-swatches/triggers.json (or out)
+  build.py live THEME                  print the theme's live iTerm2 profile path
+  build.py same A B                    exit 0 if two JSON files hold the same data
 
 THEME defaults to sprite. The theme commands are carried out by the Theme module, tools/theme.py.
 """
@@ -13,7 +14,8 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))  # python3 -I leaves the script's folder out
+# python3 -I leaves the script's folder out of the import path; the Theme module is in tools/.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import theme  # noqa: E402
 
 
@@ -30,6 +32,8 @@ if __name__ == "__main__":
         theme.load(*args[1:2] or [theme.DEFAULT]).extract(*args[2:])
     elif cmd == "extract-triggers" and len(args) in (2, 3):
         theme.load(args[1]).extract_triggers(*args[2:])
+    elif cmd == "live" and len(args) == 2:
+        print(theme.load(args[1]).live("iterm2"))
     elif cmd == "same" and len(args) == 3:
         same(args[1], args[2])
     else:

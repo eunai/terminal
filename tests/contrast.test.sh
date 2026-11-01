@@ -31,7 +31,7 @@ test_no_theme_means_sprite() {
 test_unpushed_profile_is_graded_from_the_repo() {
   sandbox
   local out; out="$(python3 -I "$ROOT/tools/contrast.py" sprite)" || fail "exit status"
-  assert_contains "$out" "profile: $ROOT/themes/sprite/profile.json"
+  assert_contains "$out" "profile: $ROOT/iterm2/sprite/profile.json"
 }
 
 test_bad_palette_value_grades_low() {
@@ -72,9 +72,9 @@ test_phosphor_grades_one_palette_and_its_one_panel() {
 test_build_tool_and_contrast_print_the_same_unknown_theme_message() {
   sandbox
   local build contrast
-  build="$(python3 -I "$ROOT/tools/build-iterm.py" build nerd 2>&1)" && fail "build-iterm.py exit status 0"
+  build="$(python3 -I "$ROOT/iterm2/build.py" build nerd 2>&1)" && fail "build.py exit status 0"
   contrast="$(python3 -I "$ROOT/tools/contrast.py" nerd 2>&1)" && fail "contrast.py exit status 0"
-  assert_eq "$build" "unknown theme 'nerd'; themes: node phosphor sprite" "build-iterm.py message"
+  assert_eq "$build" "unknown theme 'nerd'; themes: node phosphor sprite" "build.py message"
   assert_eq "$contrast" "$build" "contrast.py message"
 }
 
@@ -82,8 +82,8 @@ test_tools_import_the_theme_module_isolated_from_a_folder_outside_the_repo() {
   sandbox
   local out
   cd "$HOME" || return
-  out="$(python3 -I "$ROOT/tools/build-iterm.py" build node 2>&1)" || fail "build-iterm.py: $out"
-  assert_contains "$out" "built themes/node/profile.json and NODE.itermcolors from palette.json"
+  out="$(python3 -I "$ROOT/iterm2/build.py" build node 2>&1)" || fail "build.py: $out"
+  assert_contains "$out" "built iterm2/node/profile.json and NODE.itermcolors from palette.json"
   out="$(python3 -I "$ROOT/tools/contrast.py" node 2>&1)" || fail "contrast.py: $out"
   assert_contains "$out" "== NODE palette  background "
   assert_eq "$(git -C "$ROOT" status --porcelain)" "" "committed files changed"

@@ -148,3 +148,10 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 - One Claude Code theme for every window and platform, kept in the repo and linked into `~/.claude/themes/`. It uses `ansi:` colors, so each window shows its own theme's palette. Rejected: three fixed-hex Claude Code themes switched by hand with `/theme`.
 - Tests: `tests/run.sh` on the Mac checks the Windows files the build writes, and a GitHub Actions Windows runner runs the Windows tests on each PR. Visual checks run on the person's Windows PC.
 - The glossary gains Platform, Terminal app, Shell and Claude Code theme; Default profile, Live profile and Settings edit now cover both terminal apps.
+
+## 2026-10-31: iTerm2 folder (prefactor for the Windows platform)
+
+- Each theme's iTerm2 profile and `.itermcolors` presets move to `iterm2/<theme>/`; `tools/build-iterm.py` becomes `iterm2/build.py`; the per-theme iTerm2 sync moves to `iterm2/sync.sh`. A theme is now a `themes/<theme>/` folder with a `palette.json` (before, one with a `profile.json`). The live profiles and every command's output stay as they were, apart from the new paths in messages.
+- Root `./sync.sh` keeps the verbs, defaults, usage, theme list, the shared symlink and git hooks lines, and sources the chosen terminal app's `<app>/sync.sh`, which defines `app_links`, `app_status`, `app_pull` and `app_push` acting on `THEME`. Rejected: running the app's script as its own command, which would split the status output's symlinks section or repeat the shared helpers in each app.
+- The platform picks the terminal app (macOS: `iterm2`; Git Bash: `windows-terminal`), and `TERMINAL_APP=<folder>` overrides it, so tests can drive either app on one machine.
+- The Theme module gains `Theme.live(app)`, the live location per terminal app, computed at each call from `HOME` (read before Python's own home lookup, which ignores `HOME` on Windows) and `LOCALAPPDATA`. `iterm2/sync.sh` asks for it through `iterm2/build.py live THEME` instead of building the path itself.

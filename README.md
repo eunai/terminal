@@ -25,16 +25,18 @@ AGENTS.md            instructions for coding agents (CLAUDE.md links to it)
 GLOSSARY.md          the terms for themes, palettes, window parts, the prompt and hex colors
 CODING_STANDARDS.md  judgement calls checked in review (the mechanical rules live in githooks/ and tests/)
 install.sh           set up a Mac from scratch; safe to re-run
-sync.sh              status | pull | push [theme] for the iTerm2 profiles
-themes/<theme>/      one folder per theme: profile.json (the iTerm2 profile), palette.json (colors as hex),
-                     .itermcolors presets, starship.toml, design.md (why it looks this way), reference images
+sync.sh              status | pull | push [theme] for the terminal app's profiles (macOS: iTerm2)
+themes/<theme>/      one folder per theme, shared by every platform: palette.json (colors as hex),
+                     starship.toml, design.md (why it looks this way), reference images
   sprite/            SPRITE (bash/bashrc loads its starship.toml in SPRITE windows)
   node/              NODE (bash/bashrc loads its starship.toml in NODE windows)
   phosphor/          PHOSPHOR, the default profile (bash/bashrc loads its starship.toml in PHOSPHOR windows;
                      ~/.config/starship.toml links to it for shells outside a theme's window)
+iterm2/              build.py (palette ↔ profile), sync.sh (iTerm2's part of ./sync.sh), and per theme
+  <theme>/           profile.json (the iTerm2 profile) and .itermcolors presets
 auto-swatches/       triggers.json (shared by every theme's profile) and hex_sgr.py (the script they call)
 bash/                bash_profile and bashrc (~/.bash_profile and ~/.bashrc link here)
-tools/               build-iterm.py (palette ↔ profile), contrast.py (WCAG check per theme), theme.py (what both know about a theme)
+tools/               contrast.py (WCAG check per theme), theme.py (what the tools know about a theme)
 githooks/            commit-msg and pre-commit checks; install.sh turns them on
 tests/               run.sh runs the test suite; it works on temporary copies, never your real profiles
 docs/                decisions.md (what was chosen, when), research/ (sourced notes), references/, agents/
