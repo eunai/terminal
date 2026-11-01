@@ -56,7 +56,7 @@ Theme names are the folder names in `themes/`. With no theme, `push`, `pull` and
 |---|---|
 | See if anything is out of sync | `./sync.sh status` (every theme) |
 | Keep a change I made in the terminal app's Settings window (a Settings edit) | `./sync.sh pull <theme>`, then commit |
-| Change a color | edit `themes/<theme>/palette.json`, run `./sync.sh push <theme>`, then `python3 tools/contrast.py <theme>`; on the other platform, pull the commit and run `./sync.sh push <theme>` |
+| Change a color | edit `themes/<theme>/palette.json`, run `./sync.sh push <theme>`, then `python3 tools/contrast.py <theme>`; also run the other terminal app's build (`python3 windows-terminal/build.py build <theme>` on macOS, `python3 iterm2/build.py build <theme>` on Windows) before you commit; on the other platform, pull the commit and run `./sync.sh push <theme>` |
 | Change the prompt | edit `themes/<theme>/starship.toml`; press Enter to see it |
 | See the colors behind hex codes (On-demand swatches) | `hexswatch themes/sprite/palette.json`, or pipe any output: `cmd \| hexswatch` |
 | See hex code colors without piping | Auto-swatches do it in iTerm2; see [Auto-swatches](#auto-swatches) |
@@ -83,7 +83,7 @@ Commit after each change; git history is the undo button.
    ```
    Install links `~/.bash_profile`, `~/.bashrc`, `~/.config/starship.toml` and the Claude Code theme into the repo, adds Starship with `winget` (Windows asks for administrator approval in a UAC prompt: accept it), adds Share Tech Mono for your user, pushes the three themes into Windows Terminal's `settings.json`, and once sets PHOSPHOR as the default profile and Windows Terminal's `theme` to `system`. If JetBrains Mono Nerd Font Mono is missing it prints the `winget` command for it. Safe to re-run.
 5. **Restart Windows Terminal.** New windows open in PHOSPHOR; SPRITE and NODE are in the new-tab menu. If text shows in a fallback font instead of Share Tech Mono, sign out of Windows and back in.
-6. **Check:** `./sync.sh status` prints only `ok` lines; in Claude Code, pick the Claude Code theme once with `/theme`.
+6. **Check:** `./sync.sh status` prints only `ok` lines; in Claude Code, pick the Claude Code theme once with `/theme`. Where Git Bash has no working `python3`, run the Python tools with `py -3` (`py -3 tools/contrast.py <theme>`).
 
 Windows Terminal cannot match everything iTerm2 does (one font size for text and icons, no per-profile cursor blink, no auto-swatches, some palette colors with no slot); each theme's `design.md` lists its differences under "Windows".
 
