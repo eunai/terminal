@@ -160,6 +160,12 @@ Newest last. Append a dated entry for each design decision: what was chosen, wha
 
 - PHOSPHOR's Settings edits were pulled: the status bar is on (`Show Status Bar`, `Status Bar Layout`), and iTerm2 dropped the unsuffixed `Selected Text Color`. The same Settings edit had also removed `Enable Triggers in Interactive Apps`. That key lives once in `auto-swatches/triggers.json` for every theme, so the person chose to keep it there; the build wrote it back into PHOSPHOR's profile and a push restored it live. Auto-swatches stay on in Claude Code for every theme. Rejected: pulling the key's removal, which would have removed it from SPRITE and NODE on their next push. This is an exception to "Pulled settings are not hand-edited back in" (2026-10-31, "Settings edits win") for keys the repo owns once for all themes.
 
+## 2026-10-31: Claude Code theme colors
+
+- The Claude Code theme is `claude-code/terminal.json`, linked as `~/.claude/themes/terminal.json` (slug `terminal`, shown as "Screen terminal (ANSI)" in `/theme`). Base `dark-daltonized`; overrides use only `ansi:` colors.
+- Text is `ansi:yellow`, not `ansi:white` as the spec suggested: ANSI 7 is 1.3:1 on SPRITE's backgrounds, and SPRITE's foreground, ANSI 0, is 1.1:1 on PHOSPHOR and NODE. No ANSI color is every theme's foreground; yellow reaches 7.0 on PHOSPHOR, 7.1 on NODE and 4.6 and 5.5 on SPRITE's Dimmed and Light palettes. Accents use ANSI 1-6 and 9-14 (at least 4.5 everywhere); dim text and borders use `blackBright` (3.0).
+- SPRITE's earlier pairing with a light built-in Claude Code theme is replaced by the shared theme. Tokens that paint a surface stay unset, so `dark-daltonized`'s dark diff and message backgrounds still show on SPRITE.
+
 ## 2026-10-31: CI on macOS and Windows
 
 - `.github/workflows/test.yml` runs `tests/run.sh` on `macos-latest` (Bash 5 and Starship from Homebrew) and `windows-latest` in Git Bash (Python from `actions/setup-python`, Starship from Chocolatey, `MSYS=winsymlinks:nativestrict` so `ln -s` makes native links or fails), for PRs to `master`, pushes to `feat/windows-platform` and pushes to `ci/**` branches. Rejected: running on every push, which spends macOS minutes on every branch.

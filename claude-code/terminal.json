@@ -1,0 +1,28 @@
+{
+  "name": "Screen terminal (ANSI)",
+  "base": "dark-daltonized",
+  "overrides": {
+    "claude": "ansi:yellowBright",
+    "claudeShimmer": "ansi:yellow",
+    "text": "ansi:yellow",
+    "inactive": "ansi:blackBright",
+    "inactiveShimmer": "ansi:blackBright",
+    "subtle": "ansi:blackBright",
+    "suggestion": "ansi:cyanBright",
+    "permission": "ansi:cyan",
+    "permissionShimmer": "ansi:cyanBright",
+    "remember": "ansi:blue",
+    "success": "ansi:green",
+    "error": "ansi:red",
+    "warning": "ansi:redBright",
+    "warningShimmer": "ansi:red",
+    "merged": "ansi:magenta",
+    "promptBorder": "ansi:blackBright",
+    "promptBorderShimmer": "ansi:blackBright",
+    "planMode": "ansi:cyan",
+    "autoAccept": "ansi:magentaBright",
+    "bashBorder": "ansi:magenta",
+    "briefLabelYou": "ansi:blueBright",
+    "briefLabelClaude": "ansi:yellowBright"
+  }
+}

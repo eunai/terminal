@@ -61,6 +61,7 @@ status() {
   check_link "$HOME/.bash_profile" "$ROOT/bash/bash_profile"
   check_link "$HOME/.bashrc" "$ROOT/bash/bashrc"
   check_link "$HOME/.config/starship.toml" "$ROOT/themes/phosphor/starship.toml"
+  check_link "$HOME/.claude/themes/terminal.json" "$ROOT/claude-code/terminal.json"
   app_links
 
   echo "git hooks:"

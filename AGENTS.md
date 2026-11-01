@@ -21,6 +21,10 @@ Edit the non-color keys in `iterm2/<theme>/profile.json`, then `./sync.sh push <
 
 Edit `themes/<theme>/starship.toml`; the next prompt picks it up. `bash/bashrc` loads SPRITE's, NODE's or PHOSPHOR's config when `ITERM_PROFILE` is `SPRITE Ver.2.21` (or `SPRITE`), `NODE` or `PHOSPHOR`, and `~/.config/starship.toml` (PHOSPHOR's, the Default profile's) otherwise, once per shell. Give anything drawn directly on the terminal background an ANSI color name (`red`, `green`, `yellow`), so it follows the palette (and SPRITE's light/dark swap). SPRITE's panels with their own `bg:` keep fixed hex; NODE uses labels only, with no `bg:` and no hex; PHOSPHOR uses labels plus one panel, its tag. Done when `starship prompt` renders without warnings and `tools/contrast.py <theme>` grades the panels `ok`.
 
+## Change the Claude Code theme
+
+Edit `claude-code/terminal.json` (linked as `~/.claude/themes/terminal.json`); Claude Code reloads it by itself, and the person selects it once with `/theme`. Base `dark-daltonized`; every override is an `ansi:<name>` color and the token is one listed in Claude Code's color token reference, so each window shows its own theme's palette. Pick an ANSI color that reads in every theme: text at 4.5 on PHOSPHOR, NODE and both SPRITE backgrounds, which rules out `white` and `black` (SPRITE's backgrounds are light), and dim text or borders at 3.0 (`blackBright`). Leave tokens that paint a surface behind text (`inverseText`, the diff and message backgrounds, `selectionBg`) unset.
+
 ## Change shell startup
 
 `bash/bash_profile` runs for login shells (PATH, Homebrew) and sources `bash/bashrc`. `bash/bashrc` keeps PATH work above its interactive guard and prompt or integration work below it. Load Starship before iTerm2 shell integration. Test with `bash -lc 'echo $BASH_VERSION'` and `bash -lic exit`.

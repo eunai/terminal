@@ -34,7 +34,7 @@ Terms (Light palette, Dimmed palette, Surface color, Dim text) are defined in [`
 - **ANSI hues** stay muted, desaturated toward gray-green, with red still reading as red.
 - **Bright black** (ANSI 8) is dim text: comments, autosuggestions, agent hints. It stays at 3:1 on purpose, so it reads as secondary.
 - **ANSI 0, 7, 15** are background-ish by convention and have no contrast target.
-- **Pair with a light Claude Code theme** in both macOS modes; both backgrounds are light.
+- **The Claude Code theme** (`claude-code/terminal.json`, shared by every theme) draws text in ANSI colors that read on these light backgrounds; it avoids ANSI 0, 7 and 15.
 
 ## Chrome
 
@@ -53,6 +53,10 @@ These targets are shared by every theme; other themes' design docs point here. W
 | ANSI 7 and 15, only on a dark background (where they are text, not surfaces) | 4.5 |
 
 The profile's 1% transparency with blur barely shifts the background; ratios assume an opaque one.
+
+## Cursor
+
+The cursor blinks on both platforms. iTerm2 sets it in the profile (`Blinking Cursor` true); its block shape comes from the parent profile. Windows Terminal has no per-profile blink setting, so on Windows the cursor follows the system's cursor blink setting.
 
 ## Fonts
 

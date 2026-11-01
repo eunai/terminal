@@ -37,6 +37,7 @@ link_home() {
   ln -s "$ROOT/bash/bash_profile" "$HOME/.bash_profile"
   ln -s "$ROOT/bash/bashrc" "$HOME/.bashrc"
   ln -s "$ROOT/themes/phosphor/starship.toml" "$HOME/.config/starship.toml"
+  mkdir -p "$HOME/.claude/themes" && ln -s "$ROOT/claude-code/terminal.json" "$HOME/.claude/themes/terminal.json"
   ln -s "$ROOT/auto-swatches/hex_sgr.py" "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py"
   git -C "$ROOT" config core.hooksPath githooks
 }
