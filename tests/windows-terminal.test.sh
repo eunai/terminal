@@ -346,4 +346,18 @@ test_pull_takes_the_colors_of_the_scheme_chosen_in_settings() {
   assert_contains "$(wt status node)" "ok       live node profile" "status after pull"
 }
 
+
+# Built-in schemes (One Half Dark, ...) live in Windows Terminal's defaults.json, not in settings.json.
+test_pull_refuses_a_chosen_scheme_settings_json_does_not_define_and_changes_nothing() {
+  sandbox; sample_settings
+  wt push node >/dev/null || fail "push failed"
+  settings_edit "$(profile_by_name NODE)[0]['colorScheme'] = 'One Half Dark'"
+  local before out; before="$(cat "$WT_SETTINGS")"
+  out="$(wt pull node 2>&1)"
+  assert_status $? 1 "pull"
+  assert_contains "$out" "the NODE profile uses color scheme 'One Half Dark', which settings.json does not define" "message"
+  assert_eq "$(cat "$WT_SETTINGS")" "$before" "settings.json"
+  assert_eq "$(git -C "$ROOT" status --porcelain)" "" "repo"
+}
+
 run_tests

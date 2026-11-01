@@ -187,7 +187,12 @@ def pull(name):
     chosen = {"light": chosen, "dark": chosen} if isinstance(chosen, str) else chosen if isinstance(chosen, dict) else {}
     colors = {}
     for mode, own in scheme_names(t).items():
-        scheme = known.get(chosen.get(mode.lower())) or known[own]
+        name = chosen.get(mode.lower()) or own
+        if name not in known:   # a built-in scheme: its colors are in Windows Terminal's defaults.json
+            sys.exit(f"the {profile.get('name', t.name)} profile uses color scheme {name!r}, which settings.json "
+                     "does not define (a built-in scheme?). In Windows Terminal Settings, duplicate that scheme "
+                     "and choose the copy, or choose the theme's own scheme again; then pull.")
+        scheme = known[name]
         colors[mode] = {key: _hex(scheme[slot]) for key, slot in SLOTS.items() if slot in scheme}
     for key in ("Foreground Color", "Background Color", "Cursor Color", "Selection Color"):
         if SLOTS[key] in profile:
