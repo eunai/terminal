@@ -23,7 +23,7 @@ Edit `themes/<theme>/starship.toml`; the next prompt picks it up. `bash/bashrc` 
 
 ## Change the Claude Code theme
 
-Edit `claude-code/terminal.json` (linked as `~/.claude/themes/terminal.json`); Claude Code reloads it by itself, and the person selects it once with `/theme`. Base `dark-daltonized`; every override is an `ansi:<name>` color and the token is one listed in Claude Code's color token reference, so each window shows its own theme's palette. Pick an ANSI color that reads in every theme: text at 4.5 on PHOSPHOR, NODE and both SPRITE backgrounds, which rules out `white` and `black` (SPRITE's backgrounds are light), and dim text or borders at 3.0 (`blackBright`). Leave tokens that paint a surface behind text (`inverseText`, the diff and message backgrounds, `selectionBg`) unset.
+Edit `claude-code/terminal.json` (linked as `~/.claude/themes/terminal.json`); Claude Code reloads it by itself, and the person selects it once with `/theme`. Base `dark-daltonized`; every override is an `ansi:<name>` color and the token is one listed in Claude Code's color token reference, so each window shows its own theme's palette. Pick an ANSI color that reads in every theme: text at 4.5 on PHOSPHOR, NODE and both SPRITE backgrounds, which rules out `white` and `black` (SPRITE's backgrounds are light), and dim text or borders at 3.0 (`blackBright`). Leave tokens that paint a surface behind text (`inverseText`, the diff backgrounds, `selectionBg`) unset. The one exception is `userMessageBackground`, set to `ansi:black` so the sent-message band matches the dark themes, at the cost of SPRITE's sent messages (see `docs/decisions.md`).
 
 ## Change shell startup
 

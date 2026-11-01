@@ -23,6 +23,7 @@
     "autoAccept": "ansi:magentaBright",
     "bashBorder": "ansi:magenta",
     "briefLabelYou": "ansi:blueBright",
-    "briefLabelClaude": "ansi:yellowBright"
+    "briefLabelClaude": "ansi:yellowBright",
+    "userMessageBackground": "ansi:black"
   }
 }

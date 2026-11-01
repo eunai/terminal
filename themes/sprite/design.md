@@ -34,7 +34,7 @@ Terms (Light palette, Dimmed palette, Surface color, Dim text) are defined in [`
 - **ANSI hues** stay muted, desaturated toward gray-green, with red still reading as red.
 - **Bright black** (ANSI 8) is dim text: comments, autosuggestions, agent hints. It stays at 3:1 on purpose, so it reads as secondary.
 - **ANSI 0, 7, 15** are background-ish by convention and have no contrast target.
-- **The Claude Code theme** (`claude-code/terminal.json`, shared by every theme) draws text in ANSI colors that read on these light backgrounds; it avoids ANSI 0, 7 and 15.
+- **The Claude Code theme** (`claude-code/terminal.json`, shared by every theme) draws text in ANSI colors that read on these light backgrounds; it avoids ANSI 0, 7 and 15 for text. One known limit: the sent-message band (`userMessageBackground`) is ANSI 0 to suit PHOSPHOR and NODE, so on SPRITE the sent message is yellow text on a dark band at 1.85:1 (Light) and 1.61:1 (Dimmed), below target. See `docs/decisions.md`, 2026-10-31.
 
 ## Chrome
 
