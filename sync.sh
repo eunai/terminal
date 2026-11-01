@@ -6,8 +6,9 @@
 #                              (iTerm2: also auto-swatches/triggers.json and presets)   (no theme: sprite)
 #   ./sync.sh push [theme]     palette.json -> the terminal app's profile in the repo -> live profile
 #                              (no theme: sprite)
-# The terminal app follows the platform (macOS: iTerm2). TERMINAL_APP=<folder> chooses it instead,
-# as tests do; that folder's sync.sh (iterm2/sync.sh) does the per-theme work.
+# The terminal app follows the platform (macOS: iTerm2; Git Bash: Windows Terminal). TERMINAL_APP=<folder>
+# chooses it instead, as tests do; that folder's sync.sh (iterm2/sync.sh, windows-terminal/sync.sh)
+# does the per-theme work.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,9 +16,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 themes() { local d; for d in "$ROOT"/themes/*/; do [[ -f "$d/palette.json" ]] && basename "$d"; done; }
 
 usage() {
-  echo "usage: [TERMINAL_APP=iterm2] $0 {status|pull|push} [theme]" >&2
+  echo "usage: [TERMINAL_APP=iterm2|windows-terminal] $0 {status|pull|push} [theme]" >&2
   echo "themes: $(themes | tr '\n' ' ' | sed 's/ $//')" >&2
-  echo "TERMINAL_APP: the terminal app to sync; default from the platform (macOS: iterm2)" >&2
+  echo "TERMINAL_APP: the terminal app to sync; default from the platform (macOS: iterm2; Git Bash: windows-terminal)" >&2
   exit 2
 }
 
