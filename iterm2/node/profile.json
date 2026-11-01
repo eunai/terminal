@@ -394,6 +394,7 @@
         "Color Space": "sRGB"
       },
       "Name": "NODE",
+      "Blinking Cursor": true,
       "Guid": "986EFFD6-46A2-4E2A-A4B8-7548F4127980",
       "Foreground Color (Light)": {
         "Red Component": 0.6823529411764706,
