@@ -17,7 +17,8 @@ render() {
   local config="$1"; shift
   local work="$TMP_BASE/work.$RANDOM"
   mkdir -p "$work/lockpaw" && git -C "$work/lockpaw" init -q -b main
-  (cd "$work/lockpaw" && STARSHIP_CONFIG="$config" TERM=xterm-256color starship prompt "$@" 2>"$TMP_BASE/stderr")
+  # -u STARSHIP_SHELL: an interactive shell exports it, and Starship then doubles backslashes for bash's PS1.
+  (cd "$work/lockpaw" && env -u STARSHIP_SHELL STARSHIP_CONFIG="$config" TERM=xterm-256color starship prompt "$@" 2>"$TMP_BASE/stderr")
   echo "--stderr--"; cat "$TMP_BASE/stderr"
 }
 
