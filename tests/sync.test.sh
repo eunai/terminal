@@ -75,6 +75,16 @@ for token, color in d.get("overrides", {}).items():
   assert_not_contains "$out" "not ansi:" "every override is an ansi: color"
 }
 
+test_claude_code_sent_message_band_is_ansi_black() {
+  sandbox
+  local band
+  band="$(python3 -I -c '
+import json, sys
+print(json.load(open(sys.argv[1])).get("overrides", {}).get("userMessageBackground"))
+' "$ROOT/claude-code/terminal.json")"
+  assert_eq "$band" "ansi:black" "userMessageBackground (unset falls back to the base gray)"
+}
+
 test_status_reports_missing_git_hooks() {
   sandbox
   local out; out="$("$ROOT/sync.sh" status)"
