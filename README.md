@@ -87,7 +87,7 @@ Commit after each change; git history is the undo button.
    git clone https://github.com/eunai/terminal.git ~/.terminal   # private: Git Credential Manager asks you to sign in
    cd ~/.terminal && ./install.sh
    ```
-   Install links `~/.bash_profile`, `~/.bashrc`, `~/.config/starship.toml` and the Claude Code theme into the repo, adds Starship with `winget` (Windows asks for administrator approval in a UAC prompt: accept it), adds Share Tech Mono for your user, pushes the three themes into Windows Terminal's `settings.json`, and once sets PHOSPHOR as the default profile and Windows Terminal's `theme` to `system`. If JetBrains Mono Nerd Font Mono is missing it prints the `winget` command for it. Safe to re-run.
+   Install links `~/.bash_profile`, `~/.bashrc`, `~/.config/starship.toml` and the Claude Code theme into the repo, adds Starship with `winget` (Windows asks for administrator approval in a UAC prompt: accept it), adds Share Tech Mono for your user, pushes every theme into Windows Terminal's `settings.json`, and once sets PHOSPHOR as the default profile and Windows Terminal's `theme` to `system`. If JetBrains Mono Nerd Font Mono is missing it prints the `winget` command for it. Safe to re-run.
 5. **Restart Windows Terminal.** New windows open in PHOSPHOR; SPRITE, NODE and SURAMAR are in the new-tab menu. If text shows in a fallback font instead of Share Tech Mono, sign out of Windows and back in.
 6. **Check:** `./sync.sh status` prints only `ok` lines; in Claude Code, pick the Claude Code theme once with `/theme`. Where Git Bash has no working `python3`, run the Python tools with `py -3` (`py -3 tools/contrast.py <theme>`).
 

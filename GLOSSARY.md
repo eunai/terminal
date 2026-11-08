@@ -127,11 +127,11 @@ A block of the Starship prompt with its own fixed background color, such as the 
 _Avoid_: segment, pill, powerline
 
 **Label**:
-A NODE prompt element drawn on the terminal background: a spaced capital name, a colon, and a value (`DIR : …/lockpaw`). NODE uses labels where SPRITE uses panels.
+A prompt element drawn on the terminal background: a name in ANSI white and a value in ANSI bright white. NODE and PHOSPHOR write the name in spaced capitals with a colon (`DIR : …/lockpaw`); SURAMAR writes it as a lowercase word and separates labels with `·` (`dir …/lockpaw · branch main`). NODE, PHOSPHOR and SURAMAR use labels where SPRITE uses panels.
 _Avoid_: field, tag
 
 **Failure line**:
-The prompt line shown only after a failed command: a quote from the theme's source and the exit code. Otacon in SPRITE, the Colonel in NODE, a RobCo terminal lockout warning in PHOSPHOR.
+The prompt line shown only after a failed command: a quote from the theme's source and the exit code. Otacon in SPRITE, the Colonel in NODE, a RobCo terminal lockout warning in PHOSPHOR, "The Nightwell falters" in SURAMAR.
 _Avoid_: error line, Otacon line
 
 ### Hex colors
