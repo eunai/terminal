@@ -31,7 +31,7 @@ test_commit_msg_rejects_a_co_authored_by_trailer() {
   sandbox
   local out; out="$(try_commit note.txt hi $'docs: add a note\n\nCo-Authored-By: Someone <x@example.invalid>')"
   assert_status $? 1 "co-author trailer"
-  assert_contains "$out" "AI attribution" "reason"
+  assert_contains "$out" "is an attribution line" "reason"
 }
 
 test_commit_msg_rejects_a_generated_with_line() {

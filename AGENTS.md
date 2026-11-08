@@ -80,3 +80,7 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 ### Domain docs
 
 Single-context: `GLOSSARY.md` plus the `docs/decisions.md` log (no `docs/adr/`). See `docs/agents/domain.md`.
+
+Read docs/agents/git-workflow.md before branching, committing, opening a pull request or merging.
+
+Coordinate as the main agent: delegate work with the models and review loop in docs/agents/agent-workflow.md.

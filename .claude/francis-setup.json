@@ -1,0 +1,109 @@
+{
+  "skill": "francis-setup",
+  "version": "0.5.0",
+  "items": {
+    "agent-workflow": {
+      "version": "0.5.0",
+      "files": [
+        {
+          "path": "docs/agents/agent-workflow.md",
+          "sha256": "4ef9555bdff2d3c79e296c8c85a225feccee3074f40b72c364166a51936e0c10"
+        }
+      ],
+      "parts": [
+        {
+          "path": "AGENTS.md",
+          "text": "Coordinate as the main agent: delegate work with the models and review loop in docs/agents/agent-workflow.md.",
+          "sha256": "55061b229d3f503dc9d1ecb2abdcc3b6c23abec455c0d799f6bca5baf89e8f74"
+        },
+        {
+          "path": "GLOSSARY.md",
+          "text": "**Coordinator**:\nThe main agent that owns the session, delegates the work to sub-agents, and edits no repository files beyond a trivial fix.\n_Avoid_: orchestrator, manager, lead",
+          "sha256": "d7ede1a203594f76dc86c5918862e5358005ba53d7710e177ce2183c9ce101e4"
+        },
+        {
+          "path": "GLOSSARY.md",
+          "text": "**Verdict**:\nCodex's final message in a review, ending in `VERDICT: APPROVED` or `VERDICT: CHANGES REQUESTED`. See [Agent workflow](docs/agents/agent-workflow.md).\n_Avoid_: result, output, review log",
+          "sha256": "be30595174808b0d383f143fd1b0a891661cc1e1319fc96c213f381699c8426e"
+        },
+        {
+          "path": "GLOSSARY.md",
+          "text": "**Work size**:\nHow much process a change needs, fixed at the end of a grill: small, specced, or ticketed. See [Agent workflow](docs/agents/agent-workflow.md).\n_Avoid_: tier, scope, level",
+          "sha256": "15975bd35f2c3d84f7b042bac5454715909ca45dd2115bedeb22224f2ba6c2b9"
+        }
+      ],
+      "adjustments": {
+        "link_git_workflow": true,
+        "link_versioning": false,
+        "implementer_cap": 2
+      }
+    },
+    "git-workflow": {
+      "version": "0.5.0",
+      "files": [
+        {
+          "path": "docs/agents/git-workflow.md",
+          "sha256": "6a8dec5c57a2f7e2027f346e3e49a43b4cec5f16ae4288ec096641105853a617"
+        }
+      ],
+      "parts": [
+        {
+          "path": "AGENTS.md",
+          "text": "Read docs/agents/git-workflow.md before branching, committing, opening a pull request or merging.",
+          "sha256": "391f8af99469ea3d3697c187ca0f9c0edc7e5196ba7706ccf785e838e53aa84b"
+        }
+      ],
+      "github_settings": true
+    },
+    "iterm2-panes": {
+      "version": "0.5.0",
+      "files": [
+        {
+          "path": "docs/agents/iterm2.md",
+          "sha256": "8c51127d709758c7655594028850b92751db8ed1958615bcb8e40a86bcc6e368"
+        },
+        {
+          "path": "docs/agents/research-pane.md",
+          "sha256": "4287af4364fe137125aafc7e91816b9acbb399e48737df8795ae0c46502b906e"
+        }
+      ],
+      "parts": [
+        {
+          "path": "GLOSSARY.md",
+          "text": "**Implementer pane**:\nThe iTerm2 pane in its own column to the right of the main pane, where an Opus implementer runs as a Claude session and runs its own Codex review loop. See [iTerm2 panes](docs/agents/iterm2.md).\n_Avoid_: panel, tab, window",
+          "sha256": "27003b2b8448485bb5827720bea4ad5645a45c7a2be979ad2a7f0001ec27f4e9"
+        },
+        {
+          "path": "GLOSSARY.md",
+          "text": "**Review pane**:\nThe iTerm2 pane directly below its **Implementer pane**, in which one Codex review runs as the interactive CLI, so the user watches it live. See [iTerm2 panes](docs/agents/iterm2.md).\n_Avoid_: panel, tab, window",
+          "sha256": "25f8754d6613a910eb6e47a7c894c30d4be595a4d2ccf5354bec49ead5bfbc6a"
+        },
+        {
+          "path": "GLOSSARY.md",
+          "text": "**Research pane**:\nThe iTerm2 pane in the row below the main pane, where a Claude session researches primary sources and writes its report to `docs/research/`. See [iTerm2 panes](docs/agents/iterm2.md).\n_Avoid_: panel, tab, window",
+          "sha256": "e13ba7e73bd8c5e738e2f1d7d753e3ebffee12dd0277f1dacdbc47f849f59feb"
+        }
+      ],
+      "adjustments": {
+        "profiles": {
+          "implementer": "PHOSPHOR",
+          "review": "PHOSPHOR",
+          "research": "NODE"
+        },
+        "implementer_cap": 2,
+        "launch_mode": "auto",
+        "research_panes": true
+      }
+    },
+    "no-attribution": {
+      "version": "0.5.0",
+      "parts": [
+        {
+          "path": "githooks/commit-msg",
+          "text": "# francis-setup: reject a commit message that holds an attribution line.\nLC_ALL=C awk '\n/^#/ { next }\n{\n  line = $0\n  sub(/\\r$/, \"\", line)\n  l = tolower(line)\n  w = \" \" l \" \"\n  gsub(/[^a-z0-9]+/, \" \", w)\n  ai = 0\n  n = split(\"claude anthropic ai llm gpt chatgpt openai copilot codex gemini\", names, \" \")\n  for (i = 1; i <= n; i++) if (index(w, \" \" names[i] \" \")) ai = 1\n  if (l ~ /^co-authored-by:/ || l ~ /^claude-session:/ || (l ~ /^generated with/ && ai) ||\n      index(l, \"🤖 generated\") == 1 ||\n      l ~ /^https:\\/\\/claude\\.ai\\/code\\/session_[^ \\t]*[ \\t]*$/) {\n    printf \"commit-msg: line %d is an attribution line:\\n  %s\\n\", NR, line > \"/dev/stderr\"\n    bad = 1\n  }\n}\nEND {\n  if (bad) printf \"Remove it and commit again.\\n\" > \"/dev/stderr\"\n  exit bad\n}' \"$1\" || exit 1",
+          "sha256": "45dd937063a7cd8b6a8f541ff2a10de129945a7f42207c1a4caab98f8034bef9"
+        }
+      ]
+    }
+  }
+}

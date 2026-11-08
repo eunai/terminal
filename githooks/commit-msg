@@ -1,4 +1,27 @@
 #!/usr/bin/env bash
+# francis-setup: reject a commit message that holds an attribution line.
+LC_ALL=C awk '
+/^#/ { next }
+{
+  line = $0
+  sub(/\r$/, "", line)
+  l = tolower(line)
+  w = " " l " "
+  gsub(/[^a-z0-9]+/, " ", w)
+  ai = 0
+  n = split("claude anthropic ai llm gpt chatgpt openai copilot codex gemini", names, " ")
+  for (i = 1; i <= n; i++) if (index(w, " " names[i] " ")) ai = 1
+  if (l ~ /^co-authored-by:/ || l ~ /^claude-session:/ || (l ~ /^generated with/ && ai) ||
+      index(l, "🤖 generated") == 1 ||
+      l ~ /^https:\/\/claude\.ai\/code\/session_[^ \t]*[ \t]*$/) {
+    printf "commit-msg: line %d is an attribution line:\n  %s\n", NR, line > "/dev/stderr"
+    bad = 1
+  }
+}
+END {
+  if (bad) printf "Remove it and commit again.\n" > "/dev/stderr"
+  exit bad
+}' "$1" || exit 1
 # Commit message rules (AGENTS.md): a Conventional Commits subject, and no AI attribution.
 # Installed by install.sh through `git config core.hooksPath githooks`.
 set -euo pipefail

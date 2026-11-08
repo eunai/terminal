@@ -144,3 +144,29 @@ _Avoid_: hexswatch filter
 **Auto-swatches**:
 Swatches iTerm2 (only) adds to normal shell output and Claude Code without piping, covering up to the last eight hex codes on each line.
 _Avoid_: hex trigger, SGR trigger, auto-tint
+
+### Agents
+
+**Coordinator**:
+The main agent that owns the session, delegates the work to sub-agents, and edits no repository files beyond a trivial fix.
+_Avoid_: orchestrator, manager, lead
+
+**Verdict**:
+Codex's final message in a review, ending in `VERDICT: APPROVED` or `VERDICT: CHANGES REQUESTED`. See [Agent workflow](docs/agents/agent-workflow.md).
+_Avoid_: result, output, review log
+
+**Work size**:
+How much process a change needs, fixed at the end of a grill: small, specced, or ticketed. See [Agent workflow](docs/agents/agent-workflow.md).
+_Avoid_: tier, scope, level
+
+**Implementer pane**:
+The iTerm2 pane in its own column to the right of the main pane, where an Opus implementer runs as a Claude session and runs its own Codex review loop. See [iTerm2 panes](docs/agents/iterm2.md).
+_Avoid_: panel, tab, window
+
+**Review pane**:
+The iTerm2 pane directly below its **Implementer pane**, in which one Codex review runs as the interactive CLI, so the user watches it live. See [iTerm2 panes](docs/agents/iterm2.md).
+_Avoid_: panel, tab, window
+
+**Research pane**:
+The iTerm2 pane in the row below the main pane, where a Claude session researches primary sources and writes its report to `docs/research/`. See [iTerm2 panes](docs/agents/iterm2.md).
+_Avoid_: panel, tab, window
