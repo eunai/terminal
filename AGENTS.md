@@ -61,7 +61,7 @@ GitHub Actions (`.github/workflows/test.yml`) runs the suite on a macOS job and 
 
 - `GLOSSARY.md`: before naming a theme, palette, window part, prompt element, or hex-color feature in docs, commits, or replies; use its terms.
 - `themes/<theme>/design.md`: before changing that theme's color roles, font, prompt layout or cursor; `themes/sprite/design.md` also holds the contrast targets every theme shares.
-- `docs/decisions.md`: before a change that reverses an earlier choice; append a dated entry after any design decision.
+- `docs/decisions.md`: before a change that reverses an earlier choice. It records the decisions made while setting up the repo and takes no new entries.
 - `docs/research/20261029_1855-iterm2-hex-color-preview/README.md`: before changing `hexswatch`, the `Auto-swatches` triggers, or `hex_sgr.py` (written when they lived in `iterm2/`); `docs/research/20261029_1952-iterm2-swatch-every-hex-code/README.md` for the per-position regexes and their generator.
 - `docs/research/20261031_1649-windows-terminal-and-shell/README.md`: before changing the choice of Windows Terminal or Git Bash, or adding a Windows feature.
 - `docs/references/theme-ideas.md`: before proposing a new theme, a variant palette, or UI inspiration.
@@ -79,7 +79,7 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 
 ### Domain docs
 
-Single-context: `GLOSSARY.md` plus the `docs/decisions.md` log (no `docs/adr/`). See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` plus the `docs/decisions.md` log, closed to new entries. See `docs/agents/domain.md`.
 
 Read docs/agents/git-workflow.md before branching, committing, opening a pull request or merging.
 

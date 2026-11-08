@@ -4,13 +4,13 @@ How the engineering skills should consume this repo's domain documentation when 
 
 ## Layout
 
-Single-context. This repo keeps decisions in one dated log, `docs/decisions.md`, not as numbered ADRs under `docs/adr/`.
+Single-context. `docs/decisions.md` is a dated log of the decisions made while setting up the repo; it takes no new entries.
 
 ```
 /
 ├── GLOSSARY.md
 ├── docs/
-│   └── decisions.md      ← dated decision log, newest last
+│   └── decisions.md      ← dated log of setup decisions, closed
 ├── iterm2/               ← iTerm2's tools and each theme's iTerm2 profile and presets
 └── themes/
     └── <theme>/
@@ -34,7 +34,7 @@ If the concept you need isn't in the glossary yet, that's a signal: either you'r
 
 ## Record and respect decisions
 
-Record a new decision by appending a dated entry to `docs/decisions.md` (what was chosen, what was rejected, why); don't create `docs/adr/`.
+Don't append to `docs/decisions.md`. Record a new decision's reason with the change: in the doc it affects (`AGENTS.md`, a theme's `design.md`), the changelog, or the commit and pull request text.
 
 If your output contradicts an existing entry, surface it explicitly rather than silently overriding:
 
