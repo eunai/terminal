@@ -222,8 +222,9 @@ test_shell_in_suramar_windows_terminal_profile_uses_suramar_prompt() {
   assert_not_contains "$out" " PHOSPHOR "
 }
 
-# The Nerd Font crescent (nf-md-moon_waning_crescent): SURAMAR's prompt character.
-NERD_FONT_CRESCENT=$'\U000F0F65'
+# The Nerd Font crescent (nf-md-moon_waning_crescent, U+F0F65): SURAMAR's prompt
+# character, spelled in its UTF-8 bytes because $'\U...' needs a UTF-8 locale.
+NERD_FONT_CRESCENT=$'\xf3\xb0\xbd\xa5'
 
 test_suramar_prompt_shows_lowercase_labels_and_the_nerd_font_crescent_on_success() {
   sandbox
