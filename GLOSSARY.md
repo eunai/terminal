@@ -1,6 +1,6 @@
 # Screen terminal themes
 
-A personal terminal setup (Bash 5, Starship, iTerm2 on macOS, Windows Terminal on Windows) with themes taken from screens: game screens and real-world displays.
+A personal terminal setup (Bash 5, Starship, iTerm2 on macOS, Windows Terminal on Windows) with themes taken from screens (game screens and real-world displays) and from game scenes.
 
 ## Language
 
@@ -21,11 +21,14 @@ _Avoid_: terminal, console
 ### Themes
 
 **Theme**:
-A named look (terminal app profile, palette, prompt) taken from a game screen or a real-world display. SPRITE and NODE come from *Metal Gear Solid 2* screens. Each theme is its own profile; the person picks one per window.
+A named look (terminal app profile, palette, prompt) taken from a game screen, a real-world display, or a game scene (a place in a game world). SPRITE and NODE come from *Metal Gear Solid 2* screens; SURAMAR comes from a scene. Each theme is its own profile; the person picks one per window.
 _Avoid_: skin, color scheme, preset
 
 **SPRITE**:
 The theme taken from Otacon's photo viewer ("SPRITE Ver.2.21").
+
+**SURAMAR**:
+The theme taken from the city of Suramar at dusk in *World of Warcraft: Legion*: a lifted violet night sky, lavender stone and the fel-green beam. A dark theme with a mid-dark background rather than a near-black one.
 
 **NODE**:
 The theme taken from the Name Entry screen Raiden fills in at a Node ("Not 'Nerd' — Node").
@@ -88,6 +91,10 @@ _Avoid_: dark palette, Dimmed palette
 **PHOSPHOR palette**:
 PHOSPHOR's single dark-background palette of amber on warm black, shown in both light and dark mode.
 _Avoid_: amber palette, dark palette
+
+**SURAMAR palette**:
+SURAMAR's single dark-background palette on a mid-dark violet-slate, shown in both light and dark mode.
+_Avoid_: dusk palette, dark palette
 
 **Surface color**:
 A palette color that fills an area rather than drawing text: background, selection, tab color, cursor guide, ANSI 7 and 15.

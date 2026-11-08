@@ -1,0 +1,59 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# SURAMAR — the city of Suramar at dusk, World of Warcraft: Legion
+# Labels on the background in ANSI names, so they follow palette.json beside this file.
+# One panel: the SURAMAR tag, night indigo on fel green, the beam's single bright point (fixed hex).
+# white = lowercase labels (lavender stone), bright-white = values, bright-black = the · separators,
+# green = git state and the Nerd Font crescent, red = failure.
+# bash/bashrc loads this file when ITERM_PROFILE is SURAMAR or WT_PROFILE_ID is SURAMAR_WT_GUID.
+
+add_newline = true
+
+format = """
+[ SURAMAR ](fg:#252139 bg:#6EE04A bold)\
+$directory\
+$git_branch\
+$git_status\
+$cmd_duration\
+$fill\
+$time
+$status\
+$character"""
+
+[directory]
+format = "  [dir ](white)[$path](bright-white)[$read_only]($read_only_style)"
+read_only = " "
+read_only_style = "red"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = ""
+format = " [·](bright-black) [branch ](white)[$branch](bright-white)"
+
+[git_status]
+style = "green"
+format = "( [$all_status$ahead_behind]($style))"
+
+[cmd_duration]
+min_time = 2_000
+format = " [·](bright-black) [took ](white)[$duration](bright-white)"
+
+[fill]
+symbol = " "
+
+[time]
+disabled = false
+time_format = "%H:%M"
+format = "[$time](white)"
+
+# The Nightwell, the source of Suramar's power, shown only when the last command failed
+[status]
+disabled = false
+success_symbol = ""
+format = "[The Nightwell falters \\[$status\\]](red)\n"
+
+# The Nerd Font crescent (nf-md-moon_waning_crescent, U+F0F65), the Nightborne moon
+[character]
+success_symbol = "[󰽥](green)"
+error_symbol = "[󰽥](red)"

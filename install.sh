@@ -10,9 +10,11 @@ BASH5=/opt/homebrew/bin/bash
 SPRITE_GUID=5B21D0C0-0221-4A11-9E00-07AC0D000221   # iterm2/sprite/profile.json; picked per window
 NODE_GUID=986EFFD6-46A2-4E2A-A4B8-7548F4127980     # iterm2/node/profile.json; picked per window
 PHOSPHOR_GUID=66417556-39F6-45DE-AB0B-B4DB2A94DB55 # iterm2/phosphor/profile.json; the default profile
+SURAMAR_GUID=CF03E61F-AD82-49EF-B2C5-F8581BEBD05F  # iterm2/suramar/profile.json; picked per window
 SPRITE_WT_GUID='{b28a8902-9bff-412e-8014-bb640be8b9a3}'   # windows-terminal/sprite/profile.json
 NODE_WT_GUID='{86c03665-c316-45e1-82e5-02be01627b92}'     # windows-terminal/node/profile.json
 PHOSPHOR_WT_GUID='{e71e1ddd-fac9-43fd-8e9b-c955cd0d8fee}' # windows-terminal/phosphor/profile.json; the default profile
+SURAMAR_WT_GUID='{ada026ce-f9c9-4180-a9d6-c8511cb95a86}'  # windows-terminal/suramar/profile.json
 LAUNCHD_PATH=/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 
 step() { printf '\n==> %s\n' "$*"; }

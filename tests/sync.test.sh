@@ -261,6 +261,26 @@ test_phosphor_profile_identity() {
   [[ -f "$ROOT/iterm2/phosphor/PHOSPHOR.itermcolors" ]] || fail "PHOSPHOR preset missing"
 }
 
+test_suramar_profile_identity() {
+  sandbox
+  local f="$ROOT/iterm2/suramar/profile.json" s="$ROOT/iterm2/sprite/profile.json" other
+  assert_eq "$(json_get "$f" 'p["Name"]')" "SURAMAR"
+  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(grep -o 'SURAMAR_GUID=[0-9A-F-]*' "$ROOT/install.sh" | cut -d= -f2)" "GUID recorded in install.sh"
+  for other in sprite node phosphor; do
+    [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$ROOT/iterm2/$other/profile.json" 'p["Guid"]')" ]] || fail "SURAMAR reuses $other's GUID"
+  done
+  assert_eq "$(json_get "$f" 'p["Dynamic Profile Parent GUID"]')" "$(json_get "$s" 'p["Dynamic Profile Parent GUID"]')" "parent profile"
+  [[ -f "$ROOT/iterm2/suramar/SURAMAR.itermcolors" ]] || fail "SURAMAR preset missing"
+}
+
+test_push_suramar_writes_only_the_suramar_live_file() {
+  sandbox
+  "$ROOT/sync.sh" push suramar >/dev/null || fail "push suramar failed"
+  assert_eq "$(ls "$LIVE_DIR")" "suramar.json" "live files after push suramar"
+  assert_same_file "$LIVE_DIR/suramar.json" "$ROOT/iterm2/suramar/profile.json" "live SURAMAR profile"
+  assert_contains "$("$ROOT/sync.sh" status suramar)" "ok       live suramar.json matches" "status"
+}
+
 test_install_makes_phosphor_the_default_profile() {
   sandbox
   assert_contains "$(cat "$ROOT/install.sh")" '"Default Bookmark Guid" -string "$PHOSPHOR_GUID"' "PHOSPHOR is the default profile"

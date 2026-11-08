@@ -3,7 +3,7 @@
 [![Visibility](https://img.shields.io/badge/visibility-private-lightgrey?style=flat-square)](#)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%2B%20Windows-blue?style=flat-square)](install.sh)
 
-My Bash 5 shell setup and terminal themes taken from screens, in games and on real displays: terminal app profiles and Starship prompts, the same on macOS (iTerm2) and Windows (Windows Terminal, with Bash in Git Bash). **PHOSPHOR**, the default profile, is amber on warm black, after 1980s amber CRTs and the Pip-Boy in *Fallout: New Vegas*. From *Metal Gear Solid 2*: **SPRITE** is styled after Otacon's photo viewer; **NODE** after the Name Entry screen Raiden fills in at a Node. Pick SPRITE or NODE per window from the terminal app's profile menu.
+My Bash 5 shell setup and terminal themes taken from screens (in games and on real displays) and from game scenes: terminal app profiles and Starship prompts, the same on macOS (iTerm2) and Windows (Windows Terminal, with Bash in Git Bash). **PHOSPHOR**, the default profile, is amber on warm black, after 1980s amber CRTs and the Pip-Boy in *Fallout: New Vegas*. From *Metal Gear Solid 2*: **SPRITE** is styled after Otacon's photo viewer; **NODE** after the Name Entry screen Raiden fills in at a Node. From *World of Warcraft: Legion*: **SURAMAR**, the city of Suramar at dusk, a dark theme on a mid-dark violet rather than near-black. Pick SPRITE, NODE or SURAMAR per window from the terminal app's profile menu.
 
 - **macOS** needs iTerm2 and Homebrew; `install.sh` installs the rest (Bash 5, Starship, bash-completion, the fonts).
 - **Windows** needs Windows Terminal, Git for Windows, Python 3 and Developer Mode; `install.sh` adds Starship and Share Tech Mono. See [Set up a Windows PC](#set-up-a-windows-pc).
@@ -17,7 +17,12 @@ My Bash 5 shell setup and terminal themes taken from screens, in games and on re
   <img src="themes/phosphor/phosphor-crt.jpg" alt="PHOSPHOR: amber text on an IBM 5155 Portable PC's CRT" width="49%">
 </p>
 
-<sub>Pip-Boy screenshot © Bethesda Softworks. IBM 5155 photo by Hubert Berberich, <a href="https://commons.wikimedia.org/wiki/File:IBM-portable-PC-09.jpg">CC BY-SA 3.0</a>, scaled down. Sources in <code>themes/phosphor/design.md</code>.</sub>
+<p>
+  <img src="themes/suramar/dusk-city.png" alt="SURAMAR: the city of Suramar at dusk, with the fel-green beam" width="49%">
+  <img src="themes/suramar/nighthold.png" alt="SURAMAR: the Nighthold's glowing domes under the beam" width="49%">
+</p>
+
+<sub>Suramar screenshots © Blizzard Entertainment; sources in <code>themes/suramar/design.md</code>. Pip-Boy screenshot © Bethesda Softworks. IBM 5155 photo by Hubert Berberich, <a href="https://commons.wikimedia.org/wiki/File:IBM-portable-PC-09.jpg">CC BY-SA 3.0</a>, scaled down. Sources in <code>themes/phosphor/design.md</code>.</sub>
 
 ## What's here
 
@@ -34,6 +39,7 @@ themes/<theme>/      one folder per theme, shared by every platform: palette.jso
   node/              NODE (bash/bashrc loads its starship.toml in NODE windows)
   phosphor/          PHOSPHOR, the default profile (bash/bashrc loads its starship.toml in PHOSPHOR windows;
                      ~/.config/starship.toml links to it for shells outside a theme's window)
+  suramar/           SURAMAR (bash/bashrc loads its starship.toml in SURAMAR windows)
 iterm2/              build.py (palette ↔ profile), sync.sh (iTerm2's part of ./sync.sh), and per theme
   <theme>/           profile.json (the iTerm2 profile) and .itermcolors presets
 windows-terminal/    build.py (palette ↔ profile and color schemes), sync.sh (Windows Terminal's part of
@@ -60,8 +66,8 @@ Theme names are the folder names in `themes/`. With no theme, `push`, `pull` and
 | Change the prompt | edit `themes/<theme>/starship.toml`; press Enter to see it |
 | See the colors behind hex codes (On-demand swatches) | `hexswatch themes/sprite/palette.json`, or pipe any output: `cmd \| hexswatch` |
 | See hex code colors without piping | Auto-swatches do it in iTerm2; see [Auto-swatches](#auto-swatches) |
-| Switch light/dark | change the macOS appearance or the Windows mode; SPRITE follows (NODE and PHOSPHOR show their single palette in both modes) |
-| Open a SPRITE or NODE window | iTerm2 › Profiles, or the new-tab menu (˅) in Windows Terminal › SPRITE Ver.2.21 or NODE (new windows open as PHOSPHOR, the default profile) |
+| Switch light/dark | change the macOS appearance or the Windows mode; SPRITE follows (NODE, PHOSPHOR and SURAMAR show their single palette in both modes) |
+| Open a SPRITE, NODE or SURAMAR window | iTerm2 › Profiles, or the new-tab menu (˅) in Windows Terminal › SPRITE Ver.2.21, NODE or SURAMAR (new windows open as PHOSPHOR, the default profile) |
 | Check everything still works | `tests/run.sh` (GitHub Actions also runs it on macOS and Windows for each PR) |
 | Set up a new Mac | clone or copy this folder to `~/.terminal`, run `./install.sh`, reboot |
 | Set up a Windows PC | see [Set up a Windows PC](#set-up-a-windows-pc) |
@@ -82,7 +88,7 @@ Commit after each change; git history is the undo button.
    cd ~/.terminal && ./install.sh
    ```
    Install links `~/.bash_profile`, `~/.bashrc`, `~/.config/starship.toml` and the Claude Code theme into the repo, adds Starship with `winget` (Windows asks for administrator approval in a UAC prompt: accept it), adds Share Tech Mono for your user, pushes the three themes into Windows Terminal's `settings.json`, and once sets PHOSPHOR as the default profile and Windows Terminal's `theme` to `system`. If JetBrains Mono Nerd Font Mono is missing it prints the `winget` command for it. Safe to re-run.
-5. **Restart Windows Terminal.** New windows open in PHOSPHOR; SPRITE and NODE are in the new-tab menu. If text shows in a fallback font instead of Share Tech Mono, sign out of Windows and back in.
+5. **Restart Windows Terminal.** New windows open in PHOSPHOR; SPRITE, NODE and SURAMAR are in the new-tab menu. If text shows in a fallback font instead of Share Tech Mono, sign out of Windows and back in.
 6. **Check:** `./sync.sh status` prints only `ok` lines; in Claude Code, pick the Claude Code theme once with `/theme`. Where Git Bash has no working `python3`, run the Python tools with `py -3` (`py -3 tools/contrast.py <theme>`).
 
 Windows Terminal cannot match everything iTerm2 does (one font size for text and icons, no per-profile cursor blink, no auto-swatches, some palette colors with no slot); each theme's `design.md` lists its differences under "Windows".
@@ -97,7 +103,7 @@ iTerm2 only: Windows has On-demand swatches (`hexswatch`) only. Eight iTerm2 tri
 
 ## Conventions
 
-- Terms for themes, palettes, the prompt and hex colors come from `GLOSSARY.md` (Light palette and Dimmed palette for SPRITE, NODE palette for NODE, PHOSPHOR palette for PHOSPHOR).
+- Terms for themes, palettes, the prompt and hex colors come from `GLOSSARY.md` (Light palette and Dimmed palette for SPRITE, NODE palette for NODE, PHOSPHOR palette for PHOSPHOR, SURAMAR palette for SURAMAR).
 - Commit messages follow Conventional Commits (`docs(readme): …`) and carry no AI attribution; `githooks/commit-msg` rejects anything else.
 - Bash scripts start with `#!/usr/bin/env bash`; `githooks/pre-commit` rejects other bash shebangs.
 - `install.sh` turns the hooks on (`git config core.hooksPath githooks`); `./sync.sh status` reports whether they are on, and both accept an absolute path to this folder's `githooks/`, as Git worktree tools set it.
