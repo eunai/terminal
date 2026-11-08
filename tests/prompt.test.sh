@@ -206,6 +206,52 @@ test_phosphor_prompt_has_one_panel_and_ansi_names_elsewhere() {
   assert_eq "$(grep -vE 'bg:|^#' "$cfg" | grep -cE '#[0-9A-Fa-f]{6}')" "0" "fixed hex outside the panel"
 }
 
+test_shell_in_suramar_profile_uses_suramar_prompt() {
+  sandbox; link_home
+  local out; out="$(shell_prompt ITERM_PROFILE=SURAMAR | strip_sgr)"
+  assert_contains "$out" " SURAMAR "
+  assert_contains "$out" "dir "
+  assert_not_contains "$out" " PHOSPHOR "
+  assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
+}
+
+test_shell_in_suramar_windows_terminal_profile_uses_suramar_prompt() {
+  sandbox; link_home
+  local out; out="$(shell_prompt WT_PROFILE_ID="$(wt_guid suramar)" | strip_sgr)"
+  assert_contains "$out" " SURAMAR "
+  assert_not_contains "$out" " PHOSPHOR "
+}
+
+# The Nerd Font crescent (nf-md-moon_waning_crescent, U+F0F65): SURAMAR's prompt
+# character, spelled in its UTF-8 bytes because $'\U...' needs a UTF-8 locale.
+NERD_FONT_CRESCENT=$'\xf3\xb0\xbd\xa5'
+
+test_suramar_prompt_shows_lowercase_labels_and_the_nerd_font_crescent_on_success() {
+  sandbox
+  local out; out="$(render "$ROOT/themes/suramar/starship.toml" --status=0 | strip_sgr)"
+  assert_contains "$out" " SURAMAR "
+  assert_contains "$out" "dir …${SEP}lockpaw"
+  assert_contains "$out" "· branch main"
+  assert_contains "$out" "$NERD_FONT_CRESCENT" "Nerd Font crescent"
+  assert_not_contains "$out" "Nightwell"
+  assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
+}
+
+test_suramar_prompt_says_the_nightwell_falters_with_exit_code_on_failure() {
+  sandbox
+  local out; out="$(render "$ROOT/themes/suramar/starship.toml" --status=1 | strip_sgr)"
+  assert_contains "$out" "The Nightwell falters [1]"
+  out="$(render "$ROOT/themes/suramar/starship.toml" --status=127 | strip_sgr)"
+  assert_contains "$out" "The Nightwell falters [127]"
+}
+
+test_suramar_prompt_has_one_panel_and_ansi_names_elsewhere() {
+  sandbox
+  local cfg="$ROOT/themes/suramar/starship.toml"
+  assert_eq "$(grep -cE 'bg:' "$cfg")" "1" "panels (bg:) in SURAMAR config"
+  assert_eq "$(grep -vE 'bg:|^#' "$cfg" | grep -cE '#[0-9A-Fa-f]{6}')" "0" "fixed hex outside the panel"
+}
+
 test_login_shell_without_homebrew_prints_no_error() {
   sandbox; link_home
   local out; out="$(env -u ITERM_PROFILE -u WT_PROFILE_ID HOMEBREW_PREFIX="$TMP_BASE/no-homebrew" HOME="$HOME" TERM=xterm-256color bash -lic exit 2>&1)"

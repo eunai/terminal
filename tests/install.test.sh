@@ -50,7 +50,7 @@ test_windows_install_makes_phosphor_the_default_profile_and_follows_the_system_t
 EOF
   local out; out="$(install_windows)" || fail "install failed: $out"
   assert_eq "$(settings_get 'd["defaultProfile"], d["theme"], d["copyOnSelect"]')" "('$PHOSPHOR_WT', 'system', True)" "global settings"
-  assert_eq "$(settings_get '[p["name"] for p in d["profiles"]["list"]]')" "['Windows PowerShell', 'NODE', 'PHOSPHOR', 'SPRITE Ver.2.21']" "every theme pushed"
+  assert_eq "$(settings_get '[p["name"] for p in d["profiles"]["list"]]')" "['Windows PowerShell', 'NODE', 'PHOSPHOR', 'SPRITE Ver.2.21', 'SURAMAR']" "every theme pushed"
 }
 
 test_windows_install_links_into_the_repo_and_runs_no_macos_step() {
@@ -203,6 +203,7 @@ test_macos_install_keeps_its_steps_and_runs_no_windows_step() {
   assert_eq "$(readlink "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py")" "$ROOT/auto-swatches/hex_sgr.py" "AutoLaunch link"
   assert_eq "$(readlink "$HOME/.claude/themes/terminal.json")" "$ROOT/claude-code/terminal.json" "Claude Code theme link"
   [[ -f "$LIVE_DIR/phosphor.json" ]] || fail "PHOSPHOR not pushed to iTerm2"
+  [[ -f "$LIVE_DIR/suramar.json" ]] || fail "SURAMAR not pushed to iTerm2"
   assert_eq "$(grep -E '^(winget|reg) ' "$CALLS")" "" "Windows tools called"
   [[ ! -e "$WT_SETTINGS" ]] || fail "install wrote Windows Terminal's settings.json"
   [[ ! -e "$LOCALAPPDATA" ]] || fail "install wrote under LOCALAPPDATA"

@@ -11,9 +11,9 @@ esac
 [[ -r "/opt/homebrew/etc/profile.d/bash_completion.sh" ]] && . "/opt/homebrew/etc/profile.d/bash_completion.sh"
 
 # Prompt per theme, chosen once per shell from the terminal app's profile: iTerm2's profile name
-# (ITERM_PROFILE: "SPRITE Ver.2.21" or "SPRITE", "NODE", "PHOSPHOR") or Windows Terminal's profile
+# (ITERM_PROFILE: "SPRITE Ver.2.21" or "SPRITE", "NODE", "PHOSPHOR", "SURAMAR") or Windows Terminal's profile
 # GUID (WT_PROFILE_ID, matched against the <THEME>_WT_GUID lines in install.sh, the one record of
-# them). SPRITE, NODE and PHOSPHOR each get their own Starship config; anything else (no profile,
+# them). SPRITE, NODE, PHOSPHOR and SURAMAR each get their own Starship config; anything else (no profile,
 # another profile) uses ~/.config/starship.toml, which links to PHOSPHOR's, the default profile's prompt.
 _terminal_root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 _terminal_theme=""
@@ -21,11 +21,12 @@ case "${ITERM_PROFILE:-}" in
   SPRITE | "SPRITE Ver.2.21") _terminal_theme=sprite ;;
   NODE) _terminal_theme=node ;;
   PHOSPHOR) _terminal_theme=phosphor ;;
+  SURAMAR) _terminal_theme=suramar ;;
 esac
 if [[ -z "$_terminal_theme" && -n "${WT_PROFILE_ID:-}" && -r "$_terminal_root/install.sh" ]]; then
   _terminal_id="${WT_PROFILE_ID,,}"; _terminal_id="${_terminal_id//[\{\}]/}"
   while IFS= read -r _terminal_line; do
-    if [[ "$_terminal_line" =~ ^(SPRITE|NODE|PHOSPHOR)_WT_GUID=\'\{?([0-9A-Fa-f-]+)\}?\' ]] &&
+    if [[ "$_terminal_line" =~ ^(SPRITE|NODE|PHOSPHOR|SURAMAR)_WT_GUID=\'\{?([0-9A-Fa-f-]+)\}?\' ]] &&
       [[ "${BASH_REMATCH[2],,}" == "$_terminal_id" ]]; then
       _terminal_theme="${BASH_REMATCH[1],,}"
       break

@@ -64,16 +64,30 @@ test_push_writes_the_theme_and_leaves_other_profiles_schemes_and_globals() {
   assert_eq "$(settings_get 'len(d["profiles"]["list"]), len(d["schemes"])')" "(2, 3)" "nothing else added"
 }
 
+test_push_suramar_merges_its_profile_and_scheme_and_keeps_the_rest() {
+  sandbox; sample_settings
+  wt push suramar >/dev/null || fail "push suramar failed"
+  assert_eq "$(settings_get 'd["defaultProfile"], d["theme"], d["copyOnSelect"]')" \
+    "('{61c54bbd-c2c6-5271-96e7-009a87ff44bf}', 'dark', False)" "globals"
+  assert_eq "$(settings_get '[p["name"] for p in d["profiles"]["list"]]')" "['Windows PowerShell', 'SURAMAR']" "profiles"
+  assert_eq "$(settings_get '[s["name"] for s in d["schemes"]]')" "['Campbell', 'SURAMAR']" "schemes"
+  assert_eq "$(settings_get "$(profile_by_name SURAMAR)[0]['guid']")" "$(sed -nE "s/^SURAMAR_WT_GUID='([^']*)'.*/\1/p" "$ROOT/install.sh")" "GUID recorded in install.sh"
+  assert_eq "$(settings_get "$(profile_by_name SURAMAR)[0]['colorScheme']")" "{'light': 'SURAMAR', 'dark': 'SURAMAR'}" "scheme in both modes"
+  assert_eq "$(settings_get "$(scheme_by_name SURAMAR)[0]['background'], $(scheme_by_name SURAMAR)[0]['green']")" \
+    "('$(json_get "$ROOT/themes/suramar/palette.json" 'd["palette"]["Background Color"]')', '$(json_get "$ROOT/themes/suramar/palette.json" 'd["palette"]["Ansi 2 Color"]')')" "colors from palette.json"
+  assert_contains "$(wt status suramar)" "ok       live suramar profile and schemes in settings.json match" "status"
+}
+
 test_status_reports_missing_before_push_and_only_ok_after() {
   sandbox; link_home; sample_settings
   local out t
   out="$(wt status)"
-  for t in sprite node phosphor; do
+  for t in sprite node phosphor suramar; do
     assert_contains "$out" "MISSING  live $t profile or schemes in settings.json (run ./sync.sh push $t)" "$t before push"
   done
-  for t in sprite node phosphor; do wt push "$t" >/dev/null || fail "push $t"; done
+  for t in sprite node phosphor suramar; do wt push "$t" >/dev/null || fail "push $t"; done
   out="$(wt status)"
-  for t in sprite node phosphor; do
+  for t in sprite node phosphor suramar; do
     assert_contains "$out" "$(tr '[:lower:]' '[:upper:]' <<<"$t"):" "theme heading"
     assert_contains "$out" "ok       live $t profile and schemes in settings.json match windows-terminal/$t/profile.json" "$t after push"
   done
@@ -91,7 +105,7 @@ test_build_leaves_committed_files_unchanged() {
   sandbox; sample_settings
   wt push >/dev/null || fail "push without theme failed"
   local t
-  for t in sprite node phosphor; do wt push "$t" >/dev/null || fail "push $t"; done
+  for t in sprite node phosphor suramar; do wt push "$t" >/dev/null || fail "push $t"; done
   assert_eq "$(git -C "$ROOT" status --porcelain)" "" "build changed committed files"
 }
 
@@ -151,7 +165,7 @@ test_palette_edit_shows_as_unpushed() {
 test_profile_identity_guids_recorded_in_install_and_names_match_iterm2() {
   sandbox
   local t up guids=""
-  for t in sprite node phosphor; do
+  for t in sprite node phosphor suramar; do
     up="$(tr '[:lower:]' '[:upper:]' <<<"$t")"
     local f="$ROOT/windows-terminal/$t/profile.json" guid
     guid="$(json_get "$f" 'd["profiles"][0]["guid"]')"
@@ -160,7 +174,7 @@ test_profile_identity_guids_recorded_in_install_and_names_match_iterm2() {
     assert_eq "$(json_get "$f" 'd["profiles"][0]["name"]')" "$(json_get "$ROOT/iterm2/$t/profile.json" 'p["Name"]')" "$t name matches iTerm2"
     guids+="$guid "
   done
-  assert_eq "$(tr ' ' '\n' <<<"$guids" | sort -u | grep -c .)" "3" "distinct GUIDs"
+  assert_eq "$(tr ' ' '\n' <<<"$guids" | sort -u | grep -c .)" "4" "distinct GUIDs"
 }
 
 test_no_profile_carries_trigger_keys() {
