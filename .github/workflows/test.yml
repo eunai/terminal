@@ -27,7 +27,13 @@ jobs:
           bash tests/run.sh
 
   windows:
+    # The suite takes about 10 minutes in Git Bash, so it runs in four shards (tests/run.sh SHARD=k/N).
+    name: windows (${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     defaults:
       run:
         shell: bash   # Git Bash
@@ -43,6 +49,8 @@ jobs:
       - name: Install Starship
         run: choco install starship --no-progress -y
       - name: Run the suite
+        env:
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         run: |
           export PATH="/c/Program Files/starship/bin:$PATH"
           bash --version | head -1
