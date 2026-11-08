@@ -5,8 +5,8 @@ on:
   pull_request:
     branches: [master]
   push:
-    # The integration branch, and branches that change this workflow (run before their PR).
-    branches: [feat/windows-platform, "ci/**"]
+    # Branches that change this workflow (run before their PR).
+    branches: ["ci/**"]
   workflow_dispatch:
 
 permissions:
