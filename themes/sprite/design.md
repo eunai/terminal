@@ -34,7 +34,7 @@ Terms (Light palette, Dimmed palette, Surface color, Dim text) are defined in [`
 - **ANSI hues** stay muted, desaturated toward gray-green, with red still reading as red.
 - **Bright black** (ANSI 8) is dim text: comments, autosuggestions, agent hints. It stays at 3:1 on purpose, so it reads as secondary.
 - **ANSI 0, 7, 15** are background-ish by convention and have no contrast target.
-- **Pair with a light Claude Code theme** in both macOS modes; both backgrounds are light.
+- **The Claude Code theme** (`claude-code/terminal.json`, shared by every theme) draws text in ANSI colors that read on these light backgrounds; it avoids ANSI 0, 7 and 15 for text. One known limit: the sent-message band (`userMessageBackground`) is ANSI 0 to suit PHOSPHOR and NODE, so on SPRITE the sent message is yellow text on a dark band at 1.85:1 (Light) and 1.61:1 (Dimmed), below target. See `docs/decisions.md`, 2026-10-31.
 
 ## Chrome
 
@@ -54,6 +54,10 @@ These targets are shared by every theme; other themes' design docs point here. W
 
 The profile's 1% transparency with blur barely shifts the background; ratios assume an opaque one.
 
+## Cursor
+
+The cursor blinks on both platforms. iTerm2 sets it in the profile (`Blinking Cursor` true); its block shape comes from the parent profile. Windows Terminal has no per-profile blink setting, so on Windows the cursor follows the system's cursor blink setting.
+
 ## Fonts
 
 | Use | Font | Why |
@@ -61,7 +65,7 @@ The profile's 1% transparency with blur barely shifts the background; ratios ass
 | Text | Share Tech Mono 18 | Squared techno monospace; the closest match to the screen's wide capitals. It has a single weight, so `Use Bold Font` is off and bold text uses the brighter bold color. |
 | Icons and other non-ASCII | JetBrains Mono Nerd Font Mono 14 | Share Tech Mono has no Nerd Font glyphs. iTerm2's non-ASCII font fills them in. |
 
-The non-ASCII font is 14 while text is 18; raise it in [`profile.json`](profile.json) if icons look small next to text. Ligatures are on. Hack and Iosevka Nerd Fonts are also installed if a swap is wanted.
+The non-ASCII font is 14 while text is 18; raise it in [`iterm2/sprite/profile.json`](../../iterm2/sprite/profile.json) if icons look small next to text. Ligatures are on. Hack and Iosevka Nerd Fonts are also installed if a swap is wanted.
 
 ## Prompt
 
@@ -76,8 +80,18 @@ I'm sorry -- you need to take another one. [1]
 - Line 1: black `SPRITE` tag, sage directory block, charcoal panels for git and language versions, `TOOK` duration over 2 s, sage clock on the right.
 - The Otacon line appears only after a failed command, with the exit code.
 - `▸` is green on success, red on failure.
-- Panels use fixed hex and look the same in both modes. Items drawn on the terminal background use ANSI names so iTerm2's light/dark swap recolors them.
+- Panels use fixed hex and look the same in both modes. Items drawn on the terminal background use ANSI names so the terminal app's light/dark swap recolors them.
 
 ## iTerm2 global settings
 
 Set by `install.sh`, apply to every profile: Automatic theme (`TabStyleWithAutomaticOption = 4`; see Chrome above), margins 14 px sides and 10 px top and bottom, PHOSPHOR as the default profile (SPRITE is picked per window). Each theme's profile inherits from the parent profile, this Mac's original profile named "Default", through `Dynamic Profile Parent GUID`; on another Mac iTerm2 falls back to its own default for anything a theme leaves unset.
+
+## Windows
+
+On Windows the theme is a Windows Terminal profile, `windows-terminal/sprite/profile.json`, with two color schemes built from `palette.json`: `SPRITE Light` (Light palette) and `SPRITE Dimmed` (Dimmed palette). `install.sh` sets Windows Terminal's global `theme` to `system` once, so the scheme and the chrome follow Windows' light or dark mode, as Automatic does on macOS. What Windows Terminal cannot match:
+
+- **One font size.** Share Tech Mono and the icon font JetBrains Mono Nerd Font Mono share one size, 18 (`font.size`); there is no separate non-ASCII size of 14. Icons and the panel edges (Windows Terminal draws Powerline glyphs itself) are checked on the PC.
+- **No per-profile cursor blink.** The cursor follows Windows' cursor blink setting (see Cursor).
+- **No auto-swatches.** Only on-demand swatches (`hexswatch`); issue #25 keeps auto-swatches on Windows for later.
+- **Palette keys with no slot** in Windows Terminal's 20 scheme keys, which the build lists: Bold, Link, Cursor Text, Selected Text, Badge and Cursor Guide colors, and the Light palette's tab color (the profile has one `tabColor`, the Dimmed palette's `#464B46`). Bold text in the default color, link text, the text under the cursor and selected text therefore get Windows Terminal's own colors, not the palette's.
+- **The sent-message band** in Claude Code reads at 1.85:1 and 1.61:1 on both platforms (see Palette); the Claude Code theme is shared.

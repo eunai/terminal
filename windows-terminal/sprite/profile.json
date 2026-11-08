@@ -1,0 +1,71 @@
+{
+  "profiles": [
+    {
+      "guid": "{b28a8902-9bff-412e-8014-bb640be8b9a3}",
+      "name": "SPRITE Ver.2.21",
+      "commandline": "\"C:\\Program Files\\Git\\bin\\bash.exe\" --login -i",
+      "startingDirectory": "%USERPROFILE%",
+      "hidden": false,
+      "font": {
+        "face": "Share Tech Mono, JetBrainsMono Nerd Font Mono",
+        "size": 18
+      },
+      "cursorShape": "filledBox",
+      "opacity": 99,
+      "useAcrylic": true,
+      "colorScheme": {
+        "light": "SPRITE Light",
+        "dark": "SPRITE Dimmed"
+      },
+      "tabColor": "#464B46"
+    }
+  ],
+  "schemes": [
+    {
+      "name": "SPRITE Light",
+      "foreground": "#1E211D",
+      "background": "#C9CFC2",
+      "cursorColor": "#2E322E",
+      "selectionBackground": "#8C9585",
+      "black": "#1E211D",
+      "red": "#872B1B",
+      "green": "#3B5129",
+      "yellow": "#564A1C",
+      "blue": "#294E6B",
+      "purple": "#753162",
+      "cyan": "#27524C",
+      "white": "#E6EAE1",
+      "brightBlack": "#6E746B",
+      "brightRed": "#A42A15",
+      "brightGreen": "#406027",
+      "brightYellow": "#665618",
+      "brightBlue": "#275B83",
+      "brightPurple": "#933077",
+      "brightCyan": "#256158",
+      "brightWhite": "#F4F6F1"
+    },
+    {
+      "name": "SPRITE Dimmed",
+      "foreground": "#1E211D",
+      "background": "#ABB0A5",
+      "cursorColor": "#2E322E",
+      "selectionBackground": "#777F71",
+      "black": "#1E211D",
+      "red": "#792618",
+      "green": "#354825",
+      "yellow": "#4C4119",
+      "blue": "#24455F",
+      "purple": "#692C58",
+      "cyan": "#224843",
+      "white": "#C4C7BF",
+      "brightBlack": "#595E56",
+      "brightRed": "#831805",
+      "brightGreen": "#2C4A14",
+      "brightYellow": "#4F410A",
+      "brightBlue": "#14456C",
+      "brightPurple": "#78195D",
+      "brightCyan": "#134A42",
+      "brightWhite": "#CFD1CD"
+    }
+  ]
+}

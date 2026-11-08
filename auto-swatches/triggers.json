@@ -1,5 +1,5 @@
 {
-  "_note": "The Auto-swatches triggers, written into every theme's profile by tools/build-iterm.py. Edit here, then ./sync.sh push <theme> for each theme; ./sync.sh pull brings edits made in iTerm2 Settings back here.",
+  "_note": "The Auto-swatches triggers, written into every theme's profile by iterm2/build.py. Edit here, then ./sync.sh push <theme> for each theme; ./sync.sh pull brings edits made in iTerm2 Settings back here.",
   "Triggers Use Interpolated Strings": true,
   "Enable Triggers in Interactive Apps": true,
   "Triggers": [

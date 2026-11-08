@@ -1,6 +1,6 @@
 # Screen terminal themes
 
-A personal terminal setup (Bash 5, Starship, iTerm2) with themes taken from screens: game screens and real-world displays.
+A personal terminal setup (Bash 5, Starship, iTerm2 on macOS, Windows Terminal on Windows) with themes taken from screens: game screens and real-world displays.
 
 ## Language
 
@@ -21,7 +21,7 @@ _Avoid_: terminal, console
 ### Themes
 
 **Theme**:
-A named look (iTerm2 profile, palette, prompt) taken from a game screen or a real-world display. SPRITE and NODE come from *Metal Gear Solid 2* screens. Each theme is its own profile; the person picks one per window.
+A named look (terminal app profile, palette, prompt) taken from a game screen or a real-world display. SPRITE and NODE come from *Metal Gear Solid 2* screens. Each theme is its own profile; the person picks one per window.
 _Avoid_: skin, color scheme, preset
 
 **SPRITE**:
@@ -59,30 +59,34 @@ _Avoid_: Claude theme (alone), /theme setting
 A `.itermcolors` file that a build writes from a palette, for import into other iTerm2 profiles.
 _Avoid_: color scheme, theme
 
+**Color scheme**:
+A Windows Terminal color set in `settings.json` that a build writes from a palette, with Windows Terminal's 20 keys. Each theme's Windows Terminal profile names a light and a dark one: `SPRITE Light` and `SPRITE Dimmed` for SPRITE's palette pair, and one scheme (`NODE`, `PHOSPHOR`) named for both modes for a single palette.
+_Avoid_: preset, palette (for the Windows Terminal copy)
+
 ### Palettes
 
 **Palette pair**:
-A Light palette and the Dimmed palette derived from it; macOS mode picks which one shows. SPRITE has a palette pair. In code, `paired`.
+A Light palette and the Dimmed palette derived from it; the platform's light or dark mode picks which one shows. SPRITE has a palette pair. In code, `paired`.
 _Avoid_: two palettes, dual palette
 
 **Single palette**:
-One palette shown in both macOS modes. NODE has a single palette.
+One palette shown in both light and dark mode. NODE and PHOSPHOR each have a single palette.
 _Avoid_: one-mode palette, unpaired palette
 
 **Light palette**:
-SPRITE's master set of terminal colors, shown when macOS is in Light mode. SPRITE's Dimmed palette is derived from it.
+SPRITE's master set of terminal colors, shown when the platform is in light mode. SPRITE's Dimmed palette is derived from it.
 _Avoid_: light theme, default colors
 
 **Dimmed palette**:
-SPRITE's Light palette at reduced brightness, shown when macOS is in Dark mode. Still a light-background palette.
+SPRITE's Light palette at reduced brightness, shown when the platform is in dark mode. Still a light-background palette.
 _Avoid_: dark theme, dark palette, night mode
 
 **NODE palette**:
-NODE's single dark-background palette, shown in both macOS modes.
+NODE's single dark-background palette, shown in both light and dark mode.
 _Avoid_: dark palette, Dimmed palette
 
 **PHOSPHOR palette**:
-PHOSPHOR's single dark-background palette of amber on warm black, shown in both macOS modes.
+PHOSPHOR's single dark-background palette of amber on warm black, shown in both light and dark mode.
 _Avoid_: amber palette, dark palette
 
 **Surface color**:
@@ -138,5 +142,5 @@ Swatches you get by piping output through `hexswatch`; every hex code on every l
 _Avoid_: hexswatch filter
 
 **Auto-swatches**:
-Swatches iTerm2 adds to normal shell output and Claude Code without piping, covering up to the last eight hex codes on each line.
+Swatches iTerm2 (only) adds to normal shell output and Claude Code without piping, covering up to the last eight hex codes on each line.
 _Avoid_: hex trigger, SGR trigger, auto-tint

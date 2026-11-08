@@ -172,17 +172,24 @@ test_pre_commit_rejects_an_executable_bin_bash_script() {
   assert_status $? 1 "executable /bin/bash script"
 }
 
-test_pre_commit_checks_file_names_with_spaces_and_newlines() {
+# check_odd_name NAME: a /bin/bash script named NAME is rejected, and the message names it.
+check_odd_name() {
+  printf '#!/bin/bash\n' >"$ROOT/$1"
+  git -C "$ROOT" add "$1"
+  local out; out="$(commit_staged 'chore: add a script')"
+  assert_status $? 1 "odd name [$1]"
+  assert_contains "$out" "pre-commit: $1 starts with" "names the file"
+}
+
+test_pre_commit_checks_file_names_with_spaces() {
   sandbox
-  local name
-  for name in 'my script.sh' $'two\nlines.sh'; do
-    printf '#!/bin/bash\n' >"$ROOT/$name"
-    git -C "$ROOT" add "$name"
-    local out; out="$(commit_staged 'chore: add a script')"
-    assert_status $? 1 "odd name [$name]"
-    assert_contains "$out" "pre-commit: $name starts with" "names the file"
-    git -C "$ROOT" rm -q --cached "$name"
-  done
+  check_odd_name 'my script.sh'
+}
+
+test_pre_commit_checks_file_names_with_newlines() {
+  if on_windows; then skip "Windows file names cannot hold a newline"; fi
+  sandbox
+  check_odd_name $'two\nlines.sh'
 }
 
 run_tests
