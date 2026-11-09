@@ -17,7 +17,7 @@ First release.
   - **SPRITE**, after Otacon's photo viewer in *Metal Gear Solid 2*, with a Light palette and a Dimmed palette that follow the platform's light or dark mode.
   - **NODE**, after the Name Entry screen in *Metal Gear Solid 2*.
   - **PHOSPHOR**, after 1980s amber CRTs and the *Fallout: New Vegas* Pip-Boy: amber on warm black, and the Default profile new windows open with.
-  - **SURAMAR**, after the city of Suramar at dusk in *World of Warcraft: Legion*: a dark theme on a mid-dark violet-slate background.
+  - **SURAMAR**, after the city of Suramar at dusk in *World of Warcraft: Legion*: a dark theme on the deep indigo of the Nighthold sky, mid-dark rather than near-black.
 - iTerm2 profiles on macOS and Windows Terminal profiles and color schemes on Windows, built from each theme's `palette.json`, with `./sync.sh push`, `pull` and `status` to keep the repo and the terminal app's live profile in step, and iTerm2 `.itermcolors` presets.
 - Starship prompts for every theme, loaded per window by `bash/bashrc` from the terminal app's profile.
 - Bash 5 shell setup (`bash/bash_profile` and `bash/bashrc`) that behaves the same on macOS and in Git Bash on Windows.
