@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-11-09
+
 ### Fixed
 
 - iTerm2: every theme now inherits from the parent profile by its name, "Default", instead of the first Mac's GUID for it, so on any Mac the themes take the settings they leave unset from that Mac's own "Default" profile, with no warning about an unknown parent.
@@ -33,5 +35,6 @@ First release.
 - A test suite (`tests/run.sh`) that runs on temporary copies and never touches real profiles, with GitHub Actions running it on macOS and on Windows in Git Bash.
 - Git hooks that check commit messages (Conventional Commits) and script shebangs.
 
-[Unreleased]: https://github.com/eunai/terminal/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/eunai/terminal/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/eunai/terminal/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/eunai/terminal/releases/tag/v1.0.0
