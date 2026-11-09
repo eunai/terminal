@@ -74,7 +74,7 @@ test_suramar_grades_one_mid_dark_palette_and_its_one_panel() {
   "$ROOT/sync.sh" push suramar >/dev/null
   local out; out="$(python3 -I "$ROOT/tools/contrast.py" suramar)" || fail "exit status: $out"
   assert_eq "$(grep -c '^== .* background' <<<"$out")" "1" "palettes"
-  assert_contains "$out" "== SURAMAR palette  background #474462"
+  assert_contains "$out" "== SURAMAR palette  background #282E57"
   assert_not_contains "$(grep 'Ansi 7 Color' <<<"$out")" "no target" "ANSI 7 is text on the mid-dark background"
   assert_contains "$out" "== Starship panels"
   assert_eq "$(grep -c ' on #' <<<"$out")" "1" "panels"
