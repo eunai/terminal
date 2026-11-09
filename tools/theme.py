@@ -35,6 +35,7 @@ TRIGGERS_NOTE = ("The Auto-swatches triggers, written into every theme's profile
                  "Edit here, then ./sync.sh push <theme> for each theme; "
                  "./sync.sh pull brings edits made in iTerm2 Settings back here.")
 PALETTE_NOTE = "Edit hex values here, then run ./sync.sh push THEME. Keys are iTerm2 color names."
+PARENT_NAME = "Default"  # the parent profile, found by name: its GUID differs per Mac
 MODES = ("Dark", "Light")
 CHANNELS = ("Red Component", "Green Component", "Blue Component")
 
@@ -123,11 +124,13 @@ class Theme:
         return {f"{upper}.itermcolors": palette["palette"]}
 
     def build(self):
-        """palette.json and the shared triggers -> profile.json and presets."""
+        """palette.json, the shared triggers and the parent profile's name -> profile.json and presets."""
         palette = self._palette()
         data = json.loads(self.profile_path.read_text())
         p = data["Profiles"][0]
         p["Use Separate Colors for Light and Dark Mode"] = True
+        p.pop("Dynamic Profile Parent GUID", None)  # iTerm2 would prefer it over the name
+        p["Dynamic Profile Parent Name"] = PARENT_NAME
         for mode, colors in self._mode_palettes(palette).items():
             for key, hexval in colors.items():
                 p[f"{key} ({mode})"] = to_iterm(hexval)

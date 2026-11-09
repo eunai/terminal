@@ -84,7 +84,7 @@ I'm sorry -- you need to take another one. [1]
 
 ## iTerm2 global settings
 
-Set by `install.sh`, apply to every profile: Automatic theme (`TabStyleWithAutomaticOption = 4`; see Chrome above), margins 14 px sides and 10 px top and bottom, PHOSPHOR as the default profile (SPRITE is picked per window). Each theme's profile inherits from the parent profile, this Mac's original profile named "Default", through `Dynamic Profile Parent GUID`; on another Mac iTerm2 falls back to its own default for anything a theme leaves unset.
+Set by `install.sh`, apply to every profile: Automatic theme (`TabStyleWithAutomaticOption = 4`; see Chrome above), margins 14 px sides and 10 px top and bottom, PHOSPHOR as the default profile (SPRITE is picked per window). Each theme's profile inherits from the parent profile, the Mac's own profile named "Default", through `Dynamic Profile Parent Name`, so it finds that profile on any Mac (its GUID differs per Mac); where no profile has that name, iTerm2 uses the default profile as the parent. `iterm2/build.py` writes the name and drops any `Dynamic Profile Parent GUID`, which iTerm2 would prefer over the name, so a push or pull never brings the GUID back.
 
 ## Windows
 

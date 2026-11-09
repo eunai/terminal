@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- iTerm2: every theme now inherits from the parent profile by its name, "Default", instead of the first Mac's GUID for it, so on any Mac the themes take the settings they leave unset from that Mac's own "Default" profile, with no warning about an unknown parent.
+
 ## [1.0.0] - 2026-11-08
 
 First release.
