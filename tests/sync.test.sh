@@ -140,6 +140,18 @@ test_pull_brings_back_a_settings_edit() {
   assert_eq "$(json_get "$ROOT/themes/sprite/palette.json" 'd["light"]["Background Color"]')" "#00CFC2" "palette"
 }
 
+test_pull_drops_a_parent_guid_iterm2_wrote_and_keeps_the_parent_name() {
+  sandbox
+  "$ROOT/sync.sh" push sprite >/dev/null
+  json_edit "$LIVE_DIR/sprite.json" 'p["Dynamic Profile Parent GUID"] = "24320A82-0000-0000-0000-000000000000"; p.pop("Dynamic Profile Parent Name")'
+  "$ROOT/sync.sh" pull sprite >/dev/null || fail "pull failed"
+  local f
+  for f in "$ROOT/iterm2/sprite/profile.json" "$LIVE_DIR/sprite.json"; do
+    assert_eq "$(json_get "$f" '"Dynamic Profile Parent GUID" in p')" "False" "no parent GUID in $f"
+    assert_eq "$(json_get "$f" 'p.get("Dynamic Profile Parent Name")')" "Default" "parent named in $f"
+  done
+}
+
 test_trigger_edit_in_one_theme_comes_back_and_reaches_every_theme() {
   sandbox
   local t
@@ -226,7 +238,7 @@ test_a_node_settings_edit_in_one_mode_comes_back_on_pull() {
   assert_eq "$(json_get "$f" "p['Ansi 2 Color (Light)'] == p['Ansi 2 Color (Dark)'] == p['Ansi 2 Color']")" "True" "copies back in step"
 }
 
-# Identity tests check only what the repo owns: Name, Guid and parent profile. Fonts, cursor and other
+# Identity tests check only what the repo owns: Name, Guid and parent profile (by name, "Default"). Fonts, cursor and other
 # settings are the person's to change in iTerm2's Settings window (Settings edits), so no test pins them.
 test_sprite_profile_identity() {
   sandbox
@@ -235,7 +247,8 @@ test_sprite_profile_identity() {
   assert_eq "$(json_get "$f" 'p["Guid"]')" "$(grep -o 'SPRITE_GUID=[0-9A-F-]*' "$ROOT/install.sh" | cut -d= -f2)" "GUID recorded in install.sh"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$n" 'p["Guid"]')" ]] || fail "SPRITE reuses NODE's GUID"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$ph" 'p["Guid"]')" ]] || fail "SPRITE reuses PHOSPHOR's GUID"
-  assert_eq "$(json_get "$f" 'p["Dynamic Profile Parent GUID"]')" "$(json_get "$n" 'p["Dynamic Profile Parent GUID"]')" "parent profile"
+  assert_eq "$(json_get "$f" 'p.get("Dynamic Profile Parent Name")')" "Default" "parent profile, named"
+  assert_eq "$(json_get "$f" '"Dynamic Profile Parent GUID" in p')" "False" "no parent GUID, which differs per Mac"
   [[ -f "$ROOT/iterm2/sprite/SPRITE-Dark.itermcolors" ]] || fail "SPRITE dark preset missing"
   [[ -f "$ROOT/iterm2/sprite/SPRITE-Light.itermcolors" ]] || fail "SPRITE light preset missing"
 }
@@ -246,7 +259,8 @@ test_node_profile_identity() {
   assert_eq "$(json_get "$f" 'p["Name"]')" "NODE"
   assert_eq "$(json_get "$f" 'p["Guid"]')" "$(grep -o 'NODE_GUID=[0-9A-F-]*' "$ROOT/install.sh" | cut -d= -f2)" "GUID recorded in install.sh"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$s" 'p["Guid"]')" ]] || fail "NODE reuses SPRITE's GUID"
-  assert_eq "$(json_get "$f" 'p["Dynamic Profile Parent GUID"]')" "$(json_get "$s" 'p["Dynamic Profile Parent GUID"]')" "parent profile"
+  assert_eq "$(json_get "$f" 'p.get("Dynamic Profile Parent Name")')" "Default" "parent profile, named"
+  assert_eq "$(json_get "$f" '"Dynamic Profile Parent GUID" in p')" "False" "no parent GUID, which differs per Mac"
   [[ -f "$ROOT/iterm2/node/NODE.itermcolors" ]] || fail "NODE preset missing"
 }
 
@@ -257,7 +271,8 @@ test_phosphor_profile_identity() {
   assert_eq "$(json_get "$f" 'p["Guid"]')" "$(grep -o 'PHOSPHOR_GUID=[0-9A-F-]*' "$ROOT/install.sh" | cut -d= -f2)" "GUID recorded in install.sh"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$s" 'p["Guid"]')" ]] || fail "PHOSPHOR reuses SPRITE's GUID"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$n" 'p["Guid"]')" ]] || fail "PHOSPHOR reuses NODE's GUID"
-  assert_eq "$(json_get "$f" 'p["Dynamic Profile Parent GUID"]')" "$(json_get "$s" 'p["Dynamic Profile Parent GUID"]')" "parent profile"
+  assert_eq "$(json_get "$f" 'p.get("Dynamic Profile Parent Name")')" "Default" "parent profile, named"
+  assert_eq "$(json_get "$f" '"Dynamic Profile Parent GUID" in p')" "False" "no parent GUID, which differs per Mac"
   [[ -f "$ROOT/iterm2/phosphor/PHOSPHOR.itermcolors" ]] || fail "PHOSPHOR preset missing"
 }
 
@@ -269,7 +284,8 @@ test_suramar_profile_identity() {
   for other in sprite node phosphor; do
     [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$ROOT/iterm2/$other/profile.json" 'p["Guid"]')" ]] || fail "SURAMAR reuses $other's GUID"
   done
-  assert_eq "$(json_get "$f" 'p["Dynamic Profile Parent GUID"]')" "$(json_get "$s" 'p["Dynamic Profile Parent GUID"]')" "parent profile"
+  assert_eq "$(json_get "$f" 'p.get("Dynamic Profile Parent Name")')" "Default" "parent profile, named"
+  assert_eq "$(json_get "$f" '"Dynamic Profile Parent GUID" in p')" "False" "no parent GUID, which differs per Mac"
   [[ -f "$ROOT/iterm2/suramar/SURAMAR.itermcolors" ]] || fail "SURAMAR preset missing"
 }
 

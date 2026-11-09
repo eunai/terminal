@@ -309,7 +309,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Dynamic Profile Parent GUID": "5AAFFEBA-C5F6-4F8B-8FA7-18166C07FE77",
+      "Dynamic Profile Parent Name": "Default",
       "Ansi 9 Color (Light)": {
         "Red Component": 1.0,
         "Green Component": 0.5607843137254902,
