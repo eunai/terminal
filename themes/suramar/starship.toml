@@ -10,7 +10,7 @@
 add_newline = true
 
 format = """
-[ SURAMAR ](fg:#252139 bg:#6EE04A bold)\
+[ SURAMAR ](fg:#0A1431 bg:#6EE04A bold)\
 $directory\
 $git_branch\
 $git_status\

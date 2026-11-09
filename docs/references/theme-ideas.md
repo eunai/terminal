@@ -11,7 +11,7 @@ The form Raiden fills in at a Node: pale gray-green labels on a near-black panel
 1980s amber monochrome CRTs (IBM-compatible PCs, the early Bloomberg Terminal) and the amber Pip-Boy, with equal weight. Built as the PHOSPHOR theme in `themes/phosphor/` (design doc there): amber `#FFB000` on warm black, ANSI hues tinted toward amber, inverse-amber selection, a blinking cursor, and labels with one panel for the tag. The first theme not from MGS2.
 
 ### World of Warcraft: Legion, Suramar at dusk: SURAMAR
-The Nightborne city at dusk: a starry violet sky over lavender stone, cobalt domes, crimson autumn trees, a sunset band and the fel-green beam over the Nighthold. Built as the SURAMAR theme in `themes/suramar/` (design doc there): a dark theme with a mid-dark violet-slate background (`#474462`) instead of near-black, lifted accents, fel green as the signature color, and labels with one panel for the tag. The first theme from a game scene rather than a screen.
+The Nightborne city at dusk: a starry violet sky over lavender stone, cobalt domes, crimson autumn trees, a sunset band and the fel-green beam over the Nighthold. Built as the SURAMAR theme in `themes/suramar/` (design doc there): a dark theme with a mid-dark indigo-slate background (`#282E57`) instead of near-black, lifted accents, fel green as the signature color, and labels with one panel for the tag. The first theme from a game scene rather than a screen.
 
 Most entries are **diegetic**: a screen that exists inside the game world, as Otacon's photo viewer does. A diegetic UI brings a story with it, and that story helps when choosing color roles.
 

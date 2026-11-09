@@ -17,30 +17,30 @@
         "light": "SURAMAR",
         "dark": "SURAMAR"
       },
-      "tabColor": "#3A3752"
+      "tabColor": "#1B2247"
     }
   ],
   "schemes": [
     {
       "name": "SURAMAR",
       "foreground": "#DCD6EE",
-      "background": "#474462",
+      "background": "#282E57",
       "cursorColor": "#6EE04A",
       "selectionBackground": "#9AA2F5",
-      "black": "#252139",
-      "red": "#FF9AA7",
+      "black": "#0A1431",
+      "red": "#FF6D87",
       "green": "#6EE04A",
       "yellow": "#FFA266",
-      "blue": "#9DB3FF",
-      "purple": "#FF98DA",
+      "blue": "#729AFF",
+      "purple": "#FF5FCD",
       "cyan": "#2ED6C0",
       "white": "#DCD6EE",
       "brightBlack": "#9A94B4",
-      "brightRed": "#FFB8C1",
+      "brightRed": "#FF8F9F",
       "brightGreen": "#9BF07A",
       "brightYellow": "#FFC79E",
-      "brightBlue": "#B5C6FF",
-      "brightPurple": "#FFB6E6",
+      "brightBlue": "#94AEFF",
+      "brightPurple": "#FF87D5",
       "brightCyan": "#7CEEDE",
       "brightWhite": "#F6F3FC"
     }
