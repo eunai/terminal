@@ -94,11 +94,10 @@ test_status_reports_missing_git_hooks() {
 # Git worktree tools set core.hooksPath to the absolute path; both forms name the same folder.
 test_status_accepts_git_hooks_set_as_a_relative_or_an_absolute_path() {
   sandbox
-  local value stored
+  local value
   for value in githooks "$ROOT/githooks" "$ROOT/bash/../githooks/"; do
     git -C "$ROOT" config core.hooksPath "$value"
-    stored="$(git -C "$ROOT" config core.hooksPath)"   # Git for Windows may store /c/... as C:/...
-    assert_contains "$("$ROOT/sync.sh" status)" "ok       core.hooksPath -> $stored" "core.hooksPath=$value"
+    assert_contains "$("$ROOT/sync.sh" status)" "ok       core.hooksPath -> $value" "core.hooksPath=$value"
   done
 }
 
@@ -197,18 +196,6 @@ test_unknown_theme_fails_with_usage_listing_themes() {
   assert_contains "$out" "usage:"
   assert_contains "$out" "themes: $(cd "$ROOT/themes" && ls | tr '\n' ' ' | sed 's/ $//')"
   assert_eq "$(ls "$LIVE_DIR" 2>/dev/null)" "" "nothing written"
-}
-
-test_terminal_app_override_selects_iterm2() {
-  sandbox
-  TERMINAL_APP=iterm2 "$ROOT/sync.sh" push node >/dev/null || fail "push with TERMINAL_APP=iterm2 failed"
-  assert_same_file "$LIVE_DIR/node.json" "$ROOT/iterm2/node/profile.json" "live NODE profile"
-  local out rc
-  out="$(TERMINAL_APP=nope "$ROOT/sync.sh" push sprite 2>&1)"; rc=$?
-  [[ $rc -ne 0 ]] || fail "unknown terminal app: exit status 0"
-  assert_contains "$out" "unknown terminal app: nope"
-  assert_contains "$out" "TERMINAL_APP" "usage names the override"
-  assert_eq "$(ls "$LIVE_DIR")" "node.json" "nothing written for an unknown terminal app"
 }
 
 test_push_node_writes_only_the_node_live_file() {
@@ -310,54 +297,14 @@ test_push_phosphor_writes_only_the_phosphor_live_file() {
   assert_same_file "$LIVE_DIR/phosphor.json" "$ROOT/iterm2/phosphor/profile.json" "live PHOSPHOR profile"
 }
 
-test_terminal_app_defaults_to_iterm2_on_macos() {
-  [[ "$(uname -s)" == Darwin ]] || skip "iTerm2 is the platform default only on macOS"
-  sandbox
-  env -u TERMINAL_APP "$ROOT/sync.sh" push node >/dev/null || fail "push without TERMINAL_APP failed"
-  assert_same_file "$LIVE_DIR/node.json" "$ROOT/iterm2/node/profile.json" "live NODE profile"
-}
-
-test_terminal_app_defaults_to_windows_terminal_on_windows() {
-  on_windows || skip "Windows Terminal is the platform default only on Windows"
-  sandbox
-  env -u TERMINAL_APP "$ROOT/sync.sh" push node >/dev/null || fail "push without TERMINAL_APP failed"
-  [[ -f "$WT_SETTINGS" ]] || fail "push wrote no Windows Terminal settings.json"
-  [[ ! -e "$LIVE_DIR" ]] || fail "push wrote iTerm2 live profiles"
-  assert_contains "$(env -u TERMINAL_APP "$ROOT/sync.sh" status node)" "ok       live node profile and schemes in settings.json match" "status"
-}
-
-# python.org's Windows installer provides python and py, and the python3 that Windows finds may be
-# the Microsoft Store stub, which exits 9009 without running anything. Both terminal apps' sync
-# get python3 from tools/python.sh.
-test_sync_finds_python_when_python3_is_the_store_stub() {
-  sandbox
-  local bin="$TMP_BASE/bin.$RANDOM" real stub
-  real="$(python3 -c 'import sys; print(sys.executable)')"   # the interpreter, not a shell function
-  if on_windows; then real="$(cygpath -u "$real")"; fi
-  mkdir -p "$bin"
-  for stub in python3 py; do   # only python works, so the test cannot pass through py -3
-    printf '#!/usr/bin/env bash\necho "Python was not found" >&2\nexit 9009\n' >"$bin/$stub"
-  done
-  printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$real" >"$bin/python"
-  chmod +x "$bin/python3" "$bin/py" "$bin/python"
-  local out; out="$(PATH="$bin:$PATH" "$ROOT/sync.sh" push node 2>&1)" || fail "push failed: $out"
-  assert_same_file "$LIVE_DIR/node.json" "$ROOT/iterm2/node/profile.json" "live NODE profile"
-  assert_contains "$(PATH="$bin:$PATH" "$ROOT/sync.sh" status node)" "ok       live node.json matches" "status"
-  out="$(PATH="$bin:$PATH" TERMINAL_APP=windows-terminal "$ROOT/sync.sh" push node 2>&1)" || fail "Windows Terminal push failed: $out"
-  assert_contains "$(PATH="$bin:$PATH" TERMINAL_APP=windows-terminal "$ROOT/sync.sh" status node)" \
-    "ok       live node profile and schemes in settings.json match" "Windows Terminal status"
-}
-
-# Python on Windows writes CRLF unless told otherwise; the repo's files keep LF.
+# The repo's files keep LF, as .gitattributes sets them.
 test_push_and_pull_write_lf() {
   sandbox
   "$ROOT/sync.sh" push sprite >/dev/null || fail "push failed"
   json_edit "$LIVE_DIR/sprite.json" 'p["Blur Radius"] = 9'
   "$ROOT/sync.sh" pull sprite >/dev/null || fail "pull failed"
-  TERMINAL_APP=windows-terminal "$ROOT/sync.sh" push sprite >/dev/null || fail "Windows Terminal push failed"
   local f
-  for f in "$ROOT/iterm2/sprite/"* "$ROOT/themes/sprite/palette.json" "$ROOT/auto-swatches/triggers.json" "$LIVE_DIR/sprite.json" \
-    "$ROOT/windows-terminal/sprite/profile.json" "$WT_SETTINGS"; do
+  for f in "$ROOT/iterm2/sprite/"* "$ROOT/themes/sprite/palette.json" "$ROOT/auto-swatches/triggers.json" "$LIVE_DIR/sprite.json"; do
     if grep -q $'\r' "$f"; then fail "CRLF in $f"; fi
   done
 }

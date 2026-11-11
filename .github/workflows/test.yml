@@ -1,4 +1,4 @@
-# Run tests/run.sh on both platforms: macOS (Bash 5 from Homebrew) and Windows (Git Bash).
+# Run tests/run.sh on macOS, with Bash 5 and Starship from Homebrew.
 name: tests
 
 on:
@@ -31,34 +31,3 @@ jobs:
           starship --version | head -1
           bash tests/run.sh
 
-  windows:
-    # The suite takes about 10 minutes in Git Bash, so it runs in four shards (tests/run.sh SHARD=k/N).
-    name: windows (${{ matrix.shard }}/${{ strategy.job-total }})
-    runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
-    defaults:
-      run:
-        shell: bash   # Git Bash
-    env:
-      MSYS: winsymlinks:nativestrict   # ln -s makes native links or fails, never copies
-    steps:
-      - name: Check out with CRLF conversion on
-        run: git config --global core.autocrlf true   # as Git for Windows installs it; .gitattributes must win
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.13"
-      - name: Install Starship
-        run: choco install starship --no-progress -y
-      - name: Run the suite
-        env:
-          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
-        run: |
-          export PATH="/c/Program Files/starship/bin:$PATH"
-          bash --version | head -1
-          type -a python3 python || true
-          starship --version | head -1
-          bash tests/run.sh

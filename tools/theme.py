@@ -1,9 +1,8 @@
-"""The Theme module: every fact about a theme in one place, for iterm2/build.py, windows-terminal/build.py
-and tools/contrast.py.
+"""The Theme module: every fact about a theme in one place, for iterm2/build.py and tools/contrast.py.
 
   theme.load(name) -> Theme      ends with "unknown theme ...; themes: ..." for an unknown name
   theme.DEFAULT                  the theme a tool acts on when given none
-  Theme.live(app)                the live location in a terminal app ("iterm2" or "windows-terminal")
+  Theme.live()                   the live profile: iTerm2's Dynamic Profile file for the theme
   Theme.mode_palettes()          {"Dark": colors, "Light": colors} from palette.json
   Theme.update_mode_palettes(c)  write {mode: {key: hex}} back into palette.json
 
@@ -11,14 +10,11 @@ A Theme knows whether it has a palette pair (themes/<theme>/palette.json holds "
 as SPRITE's Light and Dimmed palettes) or a single palette (it holds "palette", as the NODE palette);
 only this module reads that shape. It builds the profile and presets from the palette, extracts the
 palette and the Auto-swatches triggers back from the profile, gives the colors to grade per mode, and
-names its live profile in each terminal app. A theme is a folder in themes/ with a palette.json; its
-iTerm2 profile and presets live in iterm2/<theme>/, its Windows Terminal profile and color schemes in
-windows-terminal/<theme>/profile.json. Live locations are computed from the environment
-(HOME, LOCALAPPDATA) at each call, so tests redirect them. Standard library only: the tools run it
-under python3 -I.
+names its live profile. A theme is a folder in themes/ with a palette.json; its iTerm2 profile and
+presets live in iterm2/<theme>/. The live location is computed from HOME at each call, so tests
+redirect it. Standard library only: the tools run it under python3 -I.
 """
 import json
-import os
 import plistlib
 import sys
 from pathlib import Path
@@ -27,8 +23,6 @@ DEFAULT = "sprite"
 ROOT = Path(__file__).resolve().parent.parent
 THEMES = ROOT / "themes"
 ITERM2 = ROOT / "iterm2"
-WINDOWS_TERMINAL = ROOT / "windows-terminal"
-WINDOWS_TERMINAL_PACKAGE = "Microsoft.WindowsTerminal_8wekyb3d8bbwe"
 TRIGGERS = ROOT / "auto-swatches" / "triggers.json"
 TRIGGER_KEYS = ("Triggers Use Interpolated Strings", "Enable Triggers in Interactive Apps", "Triggers")
 TRIGGERS_NOTE = ("The Auto-swatches triggers, written into every theme's profile by iterm2/build.py. "
@@ -54,7 +48,7 @@ def to_iterm(h):
 
 
 def _write_json(path, data):
-    """Write JSON with LF line ends: Python on Windows would write CRLF."""
+    """Write JSON with LF line ends, as .gitattributes keeps them in the repo."""
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(data, indent=2) + "\n")
 
@@ -80,20 +74,12 @@ class Theme:
         self.dir = THEMES / name
         self.iterm2_dir = ITERM2 / name
         self.profile_path = self.iterm2_dir / "profile.json"
-        self.windows_terminal_path = WINDOWS_TERMINAL / name / "profile.json"
         self._palette_path = self.dir / "palette.json"
         self.paired = "palette" not in self._palette()
 
-    def live(self, app):
-        """The live location of this theme in a terminal app, from the current environment:
-        iTerm2's Dynamic Profile file, or the settings.json Windows Terminal shares between profiles."""
-        home = Path(os.environ.get("HOME") or Path.home())  # HOME first: Python on Windows ignores it
-        if app == "iterm2":
-            return home / "Library/Application Support/iTerm2/DynamicProfiles" / f"{self.name}.json"
-        if app == "windows-terminal":
-            local = Path(os.environ.get("LOCALAPPDATA") or home / "AppData/Local")
-            return local / "Packages" / WINDOWS_TERMINAL_PACKAGE / "LocalState/settings.json"
-        raise ValueError(f"unknown terminal app {app!r}")
+    def live(self):
+        """The live profile of this theme, from the current HOME: iTerm2's Dynamic Profile file."""
+        return Path.home() / "Library/Application Support/iTerm2/DynamicProfiles" / f"{self.name}.json"
 
     def _palette(self):
         return json.loads(self._palette_path.read_text())

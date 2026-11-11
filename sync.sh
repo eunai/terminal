@@ -1,42 +1,28 @@
 #!/usr/bin/env bash
-# Keep ~/.terminal and the terminal app's live profiles in step. Themes are the folders in themes/.
+# Keep ~/.terminal and iTerm2's live profiles in step. Themes are the folders in themes/.
 #   ./sync.sh status [theme]   show what differs (symlinks; per theme: live profile, palette, triggers)
 #                              no theme: every theme
-#   ./sync.sh pull [theme]     live profile -> the terminal app's profile in the repo -> palette.json
-#                              (iTerm2: also auto-swatches/triggers.json and presets)   (no theme: sprite)
-#   ./sync.sh push [theme]     palette.json -> the terminal app's profile in the repo -> live profile
+#   ./sync.sh pull [theme]     live profile -> iterm2/<theme>/profile.json -> palette.json,
+#                              auto-swatches/triggers.json and presets   (no theme: sprite)
+#   ./sync.sh push [theme]     palette.json -> iterm2/<theme>/profile.json -> live profile
 #                              (no theme: sprite)
-# The terminal app follows the platform (macOS: iTerm2; Git Bash: Windows Terminal). TERMINAL_APP=<folder>
-# chooses it instead, as tests do; that folder's sync.sh (iterm2/sync.sh, windows-terminal/sync.sh)
-# does the per-theme work.
+# macOS only: on another platform it stops before it changes anything. iterm2/sync.sh does the
+# per-theme work.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$ROOT/tools/platform.sh"   # require_macos
+require_macos
 
 themes() { local d; for d in "$ROOT"/themes/*/; do [[ -f "$d/palette.json" ]] && basename "$d"; done; }
 
 usage() {
-  echo "usage: [TERMINAL_APP=iterm2|windows-terminal] $0 {status|pull|push} [theme]" >&2
+  echo "usage: $0 {status|pull|push} [theme]" >&2
   echo "themes: $(themes | tr '\n' ' ' | sed 's/ $//')" >&2
-  echo "TERMINAL_APP: the terminal app to sync; default from the platform (macOS: iterm2; Git Bash: windows-terminal)" >&2
   exit 2
 }
 
-# platform_app: the terminal app folder for this platform, or nothing.
-platform_app() {
-  case "$(uname -s)" in
-    Darwin) echo iterm2 ;;
-    MINGW* | MSYS* | CYGWIN*) echo windows-terminal ;;
-  esac
-}
-
-APP="${TERMINAL_APP:-$(platform_app)}"
-if [[ ! "$APP" =~ ^[a-z0-9-]+$ || ! -f "$ROOT/$APP/sync.sh" ]]; then
-  echo "unknown terminal app: ${APP:-none for $(uname -s)}" >&2
-  usage
-fi
-
-# use_theme NAME: set THEME and PALETTE; the terminal app's functions act on THEME.
+# use_theme NAME: set THEME and PALETTE; iTerm2's functions act on THEME.
 use_theme() {
   THEME="$1"
   [[ " $(themes | tr '\n' ' ') " == *" $THEME "* ]] || { echo "unknown theme: $THEME" >&2; usage; }
@@ -52,11 +38,9 @@ check_link() {
   fi
 }
 
-# python3 for the terminal app's part, also in Git Bash where only python or py exists.
-source "$ROOT/tools/python.sh"
 source "$ROOT/tools/githooks.sh"   # hooks_path_set
-# The terminal app's part: app_links, app_status, app_pull and app_push.
-source "$ROOT/$APP/sync.sh"
+# iTerm2's part: app_links, app_status, app_pull and app_push.
+source "$ROOT/iterm2/sync.sh"
 
 status() {
   echo "symlinks:"

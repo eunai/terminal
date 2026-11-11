@@ -5,7 +5,7 @@
 # One panel: the SURAMAR tag, night indigo on fel green, the beam's single bright point (fixed hex).
 # white = lowercase labels (lavender stone), bright-white = values, bright-black = the · separators,
 # green = git state and the Nerd Font crescent, red = failure.
-# bash/bashrc loads this file when ITERM_PROFILE is SURAMAR or WT_PROFILE_ID is SURAMAR_WT_GUID.
+# bash/bashrc loads this file when ITERM_PROFILE is SURAMAR.
 
 add_newline = true
 

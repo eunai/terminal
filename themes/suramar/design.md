@@ -70,13 +70,4 @@ The Nightwell falters [1]
 - Labels are short lowercase words (`dir`, `branch`, `took`) in `white` (ANSI 7, lavender stone), values in `bright-white` (ANSI 15), parts separated by `·` in `bright-black`. Git state is `green`. `took` appears for commands over 2 s; the clock sits on the right in `white`.
 - The failure line appears only after a failed command, in `red`, with the exit code: the Nightwell, the source of Suramar's power, falters.
 - The prompt character is the **Nerd Font crescent** (`nf-md-moon_waning_crescent`, U+F0F65), the Nightborne moon: `green` on success, `red` on failure. The spec first chose `☾` (U+263E), but neither Share Tech Mono nor JetBrains Mono Nerd Font Mono has that glyph, so iTerm2 would draw it from a proportional fallback font (Apple Symbols). The Nerd Font crescent is in the Mono font, one cell wide, so the cursor never overlaps it.
-- `bash/bashrc` loads this config (`themes/suramar/starship.toml`) when `ITERM_PROFILE` is `SURAMAR` (iTerm2) or `WT_PROFILE_ID` is `SURAMAR_WT_GUID` from `install.sh` (Windows Terminal), once per shell.
-
-## Windows
-
-On Windows the theme is a Windows Terminal profile, `windows-terminal/suramar/profile.json`, with one color scheme, `SURAMAR`, built from `palette.json` and named for both light and dark mode. PHOSPHOR stays the default profile. Pushing and checking it on the PC is a separate issue for the Windows agent. What Windows Terminal cannot match:
-
-- **One font size.** Share Tech Mono and JetBrains Mono Nerd Font Mono share one size, 18 (`font.size`); there is no separate icon size of 14.
-- **No per-profile cursor blink.** The cursor follows Windows' cursor blink setting, which blinks by default.
-- **No auto-swatches.** Only on-demand swatches (`hexswatch`); issue #25 keeps auto-swatches on Windows for later.
-- **Palette keys with no slot** in Windows Terminal's 20 scheme keys, which the build lists: Bold, Link, Cursor Text, Selected Text, Badge and Cursor Guide colors. Bold text in the default color may look like normal lavender; the night-indigo text under the cursor and on the periwinkle selection falls back to Windows Terminal's own colors. The SURAMAR panel in the prompt is unaffected (fixed hex).
+- `bash/bashrc` loads this config (`themes/suramar/starship.toml`) when `ITERM_PROFILE` is `SURAMAR` (iTerm2), once per shell.

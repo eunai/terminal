@@ -31,7 +31,7 @@ test_no_theme_means_sprite() {
 test_unpushed_profile_is_graded_from_the_repo() {
   sandbox
   local out; out="$(python3 -I "$ROOT/tools/contrast.py" sprite)" || fail "exit status"
-  assert_contains "$out" "profile: $(native_path "$ROOT/iterm2/sprite/profile.json")"
+  assert_contains "$out" "profile: $ROOT/iterm2/sprite/profile.json"
 }
 
 test_bad_palette_value_grades_low() {
