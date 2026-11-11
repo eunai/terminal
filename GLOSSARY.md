@@ -50,9 +50,21 @@ _Avoid_: dynamic profile (when meaning this copy), installed profile
 The iTerm2 profile named "Default" that every theme's profile inherits from. A setting a theme's profile leaves out takes the parent profile's value.
 _Avoid_: Default profile, base profile
 
+**Baseline**:
+The approved settings the repo owns and all themes share: the parent profile's settings and a chosen set of iTerm2 app settings. A theme owns only its identity and its colors (the status bar text color included); every other setting comes from the baseline. iTerm2 only, for now.
+_Avoid_: shared profile, defaults
+
 **Settings edit**:
 A change the person makes to a live profile in the terminal app's Settings window (iTerm2 or Windows Terminal). A pull brings it into the repo.
 _Avoid_: manual edit, iTerm2 change
+
+**Capture**:
+To read the parent profile and the chosen iTerm2 app settings into the repo as a pending capture. Not a pull: a pull brings a Settings edit of one theme's live profile into the repo.
+_Avoid_: pull (for this), export, snapshot
+
+**Pending capture**:
+Captured settings that wait for the person's approval; once approved, they become the baseline.
+_Avoid_: staged settings, draft baseline
 
 **Claude Code theme**:
 The one color theme Claude Code uses in every window, on every platform. It takes its colors from the ANSI colors, so each window shows them in its own theme's palette.
@@ -151,6 +163,12 @@ _Avoid_: hexswatch filter
 **Auto-swatches**:
 Swatches iTerm2 (only) adds to normal shell output and Claude Code without piping, covering up to the last eight hex codes on each line.
 _Avoid_: hex trigger, SGR trigger, auto-tint
+
+### Installation
+
+**Component**:
+A thing the installer can install on a Mac. A default component (the baseline and the themes; the fonts) is installed unless the person leaves it out; an optional component (the app settings, the Bash startup files, the Starship prompts, the Claude Code theme, auto-swatches) is installed only when the person or an agent selects it.
+_Avoid_: part, module, feature
 
 ### Agents
 
