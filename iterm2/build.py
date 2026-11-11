@@ -33,7 +33,7 @@ if __name__ == "__main__":
     elif cmd == "extract-triggers" and len(args) in (2, 3):
         theme.load(args[1]).extract_triggers(*args[2:])
     elif cmd == "live" and len(args) == 2:
-        print(theme.load(args[1]).live("iterm2"))
+        print(theme.load(args[1]).live())
     elif cmd == "same" and len(args) == 3:
         same(args[1], args[2])
     else:

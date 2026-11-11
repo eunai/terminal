@@ -187,7 +187,6 @@ test_pre_commit_checks_file_names_with_spaces() {
 }
 
 test_pre_commit_checks_file_names_with_newlines() {
-  if on_windows; then skip "Windows file names cannot hold a newline"; fi
   sandbox
   check_odd_name $'two\nlines.sh'
 }

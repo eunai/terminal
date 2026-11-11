@@ -39,7 +39,7 @@ Contrast targets are shared by every theme and live in [SPRITE's design doc](../
 
 ## Cursor and fonts
 
-- Cursor: a blinking block (`Cursor Type` 2, `Blinking Cursor` true), green with dark text under it, like the CODENAME input field. It blinks on both platforms: Windows Terminal has no per-profile blink setting, so on Windows it follows the system's cursor blink setting.
+- Cursor: a blinking block (`Cursor Type` 2, `Blinking Cursor` true), green with dark text under it, like the CODENAME input field.
 - Fonts as SPRITE: Share Tech Mono 18 for text, JetBrains Mono Nerd Font Mono 14 for icons and other non-ASCII. Its wide squared capitals are close to the screen's lettering too.
 - Every other setting (transparency, blur, keyboard map, ligatures, inherited parent profile) matches SPRITE's profile.
 
@@ -58,13 +58,4 @@ Not 'Nerd' -- Node. [1]
 - `▮` is green on success and red on failure, a small copy of the green input block.
 - Every color is an ANSI name; there are no `bg:` panels and no fixed hex, so the prompt follows `palette.json`.
 - Language-version modules are left out: they read as panels in SPRITE and did not fit as labels.
-- `bash/bashrc` loads this config (`themes/node/starship.toml`) when `ITERM_PROFILE` is `NODE` (iTerm2) or `WT_PROFILE_ID` is `NODE_WT_GUID` from `install.sh` (Windows Terminal), once per shell.
-
-## Windows
-
-On Windows the theme is a Windows Terminal profile, `windows-terminal/node/profile.json`, with one color scheme, `NODE`, built from `palette.json` and named for both light and dark mode. What Windows Terminal cannot match:
-
-- **One font size.** Share Tech Mono and JetBrains Mono Nerd Font Mono share one size, 18 (`font.size`); there is no separate icon size of 14.
-- **No per-profile cursor blink.** The cursor follows Windows' cursor blink setting (see Cursor and fonts).
-- **No auto-swatches.** Only on-demand swatches (`hexswatch`); issue #25 keeps auto-swatches on Windows for later.
-- **Palette keys with no slot** in Windows Terminal's 20 scheme keys, which the build lists: Bold, Link, Cursor Text, Selected Text, Badge and Cursor Guide colors. Bold text in the default color loses the selected row's near-white `#DDE6DF`, the text under the green cursor and on a selection loses its set color, and links lose their blue; Windows Terminal draws its own instead. The prompt is unaffected: it uses ANSI names only.
+- `bash/bashrc` loads this config (`themes/node/starship.toml`) when `ITERM_PROFILE` is `NODE` (iTerm2), once per shell.

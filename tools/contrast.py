@@ -78,8 +78,8 @@ def main(args):
     t = theme.load(args[0] if args else theme.DEFAULT)
     if len(args) > 1:
         path = Path(args[1])
-    elif t.live("iterm2").is_file():
-        path = t.live("iterm2")
+    elif t.live().is_file():
+        path = t.live()
     else:
         path = t.profile_path
     profile = json.loads(path.read_text())["Profiles"][0]
