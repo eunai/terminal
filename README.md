@@ -5,7 +5,7 @@
 
 My Bash 5 shell setup and terminal themes taken from screens (in games and on real displays) and from game scenes: iTerm2 profiles and Starship prompts, on macOS. **PHOSPHOR**, the default profile, is amber on warm black, after 1980s amber CRTs and the Pip-Boy in *Fallout: New Vegas*. From *Metal Gear Solid 2*: **SPRITE** is styled after Otacon's photo viewer; **NODE** after the Name Entry screen Raiden fills in at a Node. From *World of Warcraft: Legion*: **SURAMAR**, the city of Suramar at dusk, a dark theme on a mid-dark violet rather than near-black. Pick SPRITE, NODE or SURAMAR per window from iTerm2's profile menu.
 
-It needs macOS with iTerm2 and Homebrew; `install.sh` installs the rest (Bash 5, Starship, bash-completion, the fonts). On another platform `install.sh` and `sync.sh` stop and change nothing; v1.0.1 is the last version with Windows support.
+It needs macOS with iTerm2 and Homebrew; `install.sh` installs the rest (`uv`, Bash 5, Starship, bash-completion, the fonts). The tooling is one Python tool, `terminal-themes`, that `uv` runs from this folder with its own pinned Python; `./install.sh`, `./sync.sh`, `tools/contrast.py` and `iterm2/build.py` start it, and `uv run terminal-themes --help` lists what it does. On another platform `install.sh` and `sync.sh` stop and change nothing; v1.0.1 is the last version with Windows support.
 
 <p>
   <img src="themes/sprite/sprite-reference.png" alt="SPRITE: Otacon's photo viewer, SPRITE Ver.2.21" width="49%">
@@ -38,12 +38,14 @@ themes/<theme>/      one folder per theme: palette.json (colors as hex),
   phosphor/          PHOSPHOR, the default profile (bash/bashrc loads its starship.toml in PHOSPHOR windows;
                      ~/.config/starship.toml links to it for shells outside a theme's window)
   suramar/           SURAMAR (bash/bashrc loads its starship.toml in SURAMAR windows)
-iterm2/              build.py (palette ↔ profile), sync.sh (iTerm2's part of ./sync.sh), and per theme
+iterm2/              build.py (palette ↔ profile), and per theme
   <theme>/           profile.json (the iTerm2 profile) and .itermcolors presets
 auto-swatches/       triggers.json (shared by every theme's iTerm2 profile) and hex_sgr.py (the script they call)
 claude-code/         terminal.json, the Claude Code theme (~/.claude/themes/terminal.json links here)
 bash/                bash_profile and bashrc (~/.bash_profile and ~/.bashrc link here)
-tools/               contrast.py (WCAG check per theme), theme.py (what the tools know about a theme)
+src/terminal_themes/ the tool, terminal-themes (pyproject.toml and uv.lock pin it): sync, install,
+                     contrast, build, and theme.py (what the tool knows about a theme)
+tools/               contrast.py (WCAG check per theme), platform.sh (the checks the two scripts run first)
 githooks/            commit-msg and pre-commit checks; install.sh turns them on
 tests/               run.sh runs the test suite; it works on temporary copies, never your real profiles
 docs/                decisions.md (what was chosen, when), research/ (sourced notes), references/, agents/
