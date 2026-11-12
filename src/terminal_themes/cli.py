@@ -20,22 +20,10 @@ status reports every theme. ./sync.sh, ./install.sh, tools/contrast.py and iterm
 the same subcommands."""
 
 
-def _known(name):
-    """The theme name, or the Theme module's unknown-theme message and exit status 1."""
-    theme.load(name)
-    return name
-
-
-def _status(a):
-    sync.status(_known(a.theme) if a.theme is not None else None)
-
-
-def _pull(a):
-    sync.pull(_known(a.theme))
-
-
-def _push(a):
-    sync.push(_known(a.theme))
+def _sync(cmd):
+    """status, pull and push read their THEME as ./sync.sh does: an unknown theme prints the usage
+    (with terminal-themes as the program) and exits 2."""
+    return lambda a: sync.wrapper("terminal-themes", [cmd] + ([a.theme] if a.theme is not None else []))
 
 
 def _install(a):
@@ -63,15 +51,15 @@ def parser():
         s.set_defaults(run=run)
         return s
 
-    s = add("status", _status, "show what differs: symlinks, git hooks, and per theme the live profile, "
+    s = add("status", _sync("status"), "show what differs: symlinks, git hooks, and per theme the live profile, "
             "palette.json and auto-swatches/triggers.json (./sync.sh status)")
     s.add_argument("theme", nargs="?", metavar="THEME", help="report only this theme (default: every theme)")
-    s = add("pull", _pull, "bring a Settings edit in: live profile -> iterm2/<theme>/profile.json -> "
+    s = add("pull", _sync("pull"), "bring a Settings edit in: live profile -> iterm2/<theme>/profile.json -> "
             "palette.json, auto-swatches/triggers.json and presets (./sync.sh pull)")
-    s.add_argument("theme", nargs="?", default=theme.DEFAULT, metavar="THEME", help=f"default: {theme.DEFAULT}")
-    s = add("push", _push, "send palette edits out: palette.json and auto-swatches/triggers.json -> "
+    s.add_argument("theme", nargs="?", metavar="THEME", help=f"default: {theme.DEFAULT}")
+    s = add("push", _sync("push"), "send palette edits out: palette.json and auto-swatches/triggers.json -> "
             "iterm2/<theme>/profile.json and presets -> live profile (./sync.sh push)")
-    s.add_argument("theme", nargs="?", default=theme.DEFAULT, metavar="THEME", help=f"default: {theme.DEFAULT}")
+    s.add_argument("theme", nargs="?", metavar="THEME", help=f"default: {theme.DEFAULT}")
     add("install", _install, "set up this Mac: Homebrew packages and fonts, symlinks, git hooks, Bash 5 as "
         "login shell, the launchd PATH, the live profiles and iTerm2 settings (./install.sh)",
         install.__doc__)

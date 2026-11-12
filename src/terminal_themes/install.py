@@ -143,7 +143,7 @@ def run_steps():
         sudo_run("launchctl", "config", "user", "path", LAUNCHD_PATH)
 
     step("iTerm2 profiles and global settings")
-    for d in sorted(p.name for p in theme.THEMES.iterdir() if p.is_dir() and not p.name.startswith(".")):
+    for d in theme.folders():  # as ./sync.sh push <folder> did: a folder without palette.json stops here
         sync.wrapper(f"{root}/sync.sh", ["push", d])
     run("defaults", "write", ITERM2, "Default Bookmark Guid", "-string", PHOSPHOR_GUID)  # new windows open in PHOSPHOR
     run("defaults", "write", ITERM2, "TabStyleWithAutomaticOption", "-int", "4")  # chrome follows macOS appearance

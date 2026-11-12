@@ -15,6 +15,19 @@ test_help_lists_the_subcommands() {
   done
 }
 
+test_sync_subcommands_read_a_theme_as_sync_sh_does() {
+  sandbox
+  local cmd out rc
+  for cmd in status pull push; do
+    out="$(tool "$cmd" nerd 2>&1)"; rc=$?
+    assert_status "$rc" 2 "$cmd nerd"
+    assert_eq "$out" "unknown theme: nerd"$'\n'"usage: terminal-themes {status|pull|push} [theme]"$'\n'"themes: node phosphor sprite suramar" "$cmd nerd output"
+  done
+  assert_eq "$(ls "$LIVE_DIR" 2>/dev/null)" "" "nothing written"
+  tool push >/dev/null || fail "push without theme failed"
+  assert_eq "$(ls "$LIVE_DIR")" "sprite.json" "push without theme acts on sprite"
+}
+
 test_contrast_file_prints_what_the_contrast_subcommand_prints() {
   sandbox
   "$ROOT/sync.sh" push node >/dev/null || fail "push node failed"

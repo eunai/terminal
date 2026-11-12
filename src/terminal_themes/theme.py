@@ -2,10 +2,13 @@
 
   theme.load(name) -> Theme      ends with "unknown theme ...; themes: ..." for an unknown name
   theme.names()                  the themes: the folders in themes/ with a palette.json
+  theme.folders()                every folder in themes/, palette.json or not
   theme.DEFAULT                  the theme a command acts on when given none
   Theme.live()                   the live profile: iTerm2's Dynamic Profile file for the theme
   Theme.mode_palettes()          {"Dark": colors, "Light": colors} from palette.json
   Theme.update_mode_palettes(c)  write {mode: {key: hex}} back into palette.json
+  Theme.palette_clean()          palette.json holds no edits beyond what profile.json has
+  Theme.triggers_clean()         auto-swatches/triggers.json (if any) matches profile.json's triggers
 
 A Theme knows whether it has a palette pair (themes/<theme>/palette.json holds "light" and "dark",
 as SPRITE's Light and Dimmed palettes) or a single palette (it holds "palette", as the NODE palette);
@@ -56,6 +59,11 @@ def _write_json(path, data):
 
 def names():
     return sorted(p.name for p in THEMES.iterdir() if (p / "palette.json").is_file())
+
+
+def folders():
+    """Every folder in themes/, palette.json or not, in name order: what install pushes."""
+    return sorted(p.name for p in THEMES.iterdir() if p.is_dir() and not p.name.startswith("."))
 
 
 def load(name):
@@ -159,6 +167,25 @@ class Theme:
                 colors[base] = light if (dark == plain and light and light != dark) else dark
             out["palette"] = colors
         return out
+
+    def palette_clean(self):
+        """True when palette.json holds no edits beyond what profile.json already has; False
+        when either file is missing or broken."""
+        try:
+            return self.extracted_palette() == self._palette()
+        except (OSError, ValueError, KeyError):
+            return False
+
+    def triggers_clean(self):
+        """True when auto-swatches/triggers.json, if there is one, matches profile.json's triggers;
+        False when the profile has none or a file is broken."""
+        if not TRIGGERS.is_file():
+            return True
+        try:
+            extracted = self.extracted_triggers()
+            return extracted is not None and extracted == json.loads(TRIGGERS.read_text())
+        except (OSError, ValueError, KeyError):
+            return False
 
     def extract_triggers(self, dest=None):
         """profile.json triggers -> auto-swatches/triggers.json (or dest); nothing if the profile has none."""

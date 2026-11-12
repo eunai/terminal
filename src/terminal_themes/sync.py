@@ -81,24 +81,6 @@ class Sync:
         self.synced = f"{root}/.git/{name}-last-sync.json"  # live profile as of the last push or pull
         self.root = root
 
-    def palette_clean(self):
-        """True when palette.json holds no edits beyond what profile.json already has."""
-        try:
-            extracted = self.theme.extracted_palette()
-            return extracted == json.loads((self.theme.dir / "palette.json").read_text())
-        except (OSError, ValueError, KeyError):
-            return False
-
-    def triggers_clean(self):
-        """True when auto-swatches/triggers.json (if there is one) matches profile.json's triggers."""
-        if not theme.TRIGGERS.is_file():
-            return True
-        try:
-            extracted = self.theme.extracted_triggers()
-            return extracted is not None and extracted == json.loads(theme.TRIGGERS.read_text())
-        except (OSError, ValueError, KeyError):
-            return False
-
     def live_unchanged(self):
         """True when iTerm2 has not touched the live profile since the last push or pull, so any
         difference from the repo file is an unpushed repo edit. Before the first sync, the last
@@ -124,23 +106,23 @@ class Sync:
             print(f"  DIFFERS  {rel} has unpushed edits -> ./sync.sh push {name}")
         else:
             print(f"  DIFFERS  live {name}.json changed (edited in iTerm2 Settings?) -> ./sync.sh pull {name}")
-        if self.palette_clean():
+        if self.theme.palette_clean():
             print(f"  ok       palette.json matches {rel}")
         else:
             print(f"  DIFFERS  palette.json has unpushed edits -> ./sync.sh push {name}")
-        if self.triggers_clean():
+        if self.theme.triggers_clean():
             print(f"  ok       auto-swatches/triggers.json matches {rel}")
         else:
             print(f"  DIFFERS  auto-swatches/triggers.json has unpushed edits -> ./sync.sh push {name}")
 
     def pull(self):
         name = self.name
-        if not self.palette_clean():
+        if not self.theme.palette_clean():
             print(f"themes/{name}/palette.json has unpushed edits and pull would replace them.", file=sys.stderr)
             print(f"Save them elsewhere, run git checkout themes/{name}/palette.json, pull, re-apply them, push.",
                   file=sys.stderr)
             sys.exit(1)
-        if not self.triggers_clean():
+        if not self.theme.triggers_clean():
             print(f"auto-swatches/triggers.json has edits not pushed to {name} and pull would replace them.",
                   file=sys.stderr)
             print(f"Run ./sync.sh push {name} first, or git checkout auto-swatches/triggers.json.", file=sys.stderr)
