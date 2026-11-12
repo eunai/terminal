@@ -19,12 +19,13 @@ stand_ins() {
 }
 
 # refuses COMMAND...: run COMMAND on every platform that is not macOS and check that it stops with
-# the message and the usage-error status, and changes nothing in HOME or the repo.
+# the message and the usage-error status, and changes nothing in HOME or the repo. BASE_PATH, when
+# set, replaces PATH behind the stand-ins.
 refuses() {
   local platform out rc
   for platform in Linux MINGW64_NT-10.0-26100 MSYS_NT-10.0-26100 CYGWIN_NT-10.0-26100; do
     sandbox; stand_ins "$platform"
-    out="$(env -u TERMINAL_APP PATH="$STUBS:$PATH" "$ROOT/$@" 2>&1)"; rc=$?
+    out="$(env -u TERMINAL_APP PATH="$STUBS:${BASE_PATH:-$PATH}" "$ROOT/$@" 2>&1)"; rc=$?
     assert_status "$rc" 2 "$* on $platform"
     assert_contains "$out" "macOS with iTerm2" "$* on $platform: message"
     assert_contains "$out" "v1.0.1 is the last version with Windows support" "$* on $platform: message"
@@ -37,6 +38,14 @@ refuses() {
 test_install_refuses_a_platform_that_is_not_macos() { refuses install.sh; }
 test_sync_push_refuses_a_platform_that_is_not_macos() { refuses sync.sh push node; }
 test_sync_status_refuses_a_platform_that_is_not_macos() { refuses sync.sh status; }
+
+# The platform check comes before the tool, so it also refuses where uv was never installed.
+test_install_and_sync_refuse_a_platform_that_is_not_macos_without_uv() {
+  local BASE_PATH; BASE_PATH="$(path_without uv uvx)"
+  refuses install.sh
+  refuses sync.sh status
+  refuses sync.sh push node
+}
 
 test_terminal_app_has_no_effect_on_sync() {
   sandbox; link_home

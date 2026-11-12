@@ -1,7 +1,8 @@
-"""The Theme module: every fact about a theme in one place, for iterm2/build.py and tools/contrast.py.
+"""The Theme module: every fact about a theme in one place, for the rest of the tool.
 
   theme.load(name) -> Theme      ends with "unknown theme ...; themes: ..." for an unknown name
-  theme.DEFAULT                  the theme a tool acts on when given none
+  theme.names()                  the themes: the folders in themes/ with a palette.json
+  theme.DEFAULT                  the theme a command acts on when given none
   Theme.live()                   the live profile: iTerm2's Dynamic Profile file for the theme
   Theme.mode_palettes()          {"Dark": colors, "Light": colors} from palette.json
   Theme.update_mode_palettes(c)  write {mode: {key: hex}} back into palette.json
@@ -9,10 +10,10 @@
 A Theme knows whether it has a palette pair (themes/<theme>/palette.json holds "light" and "dark",
 as SPRITE's Light and Dimmed palettes) or a single palette (it holds "palette", as the NODE palette);
 only this module reads that shape. It builds the profile and presets from the palette, extracts the
-palette and the Auto-swatches triggers back from the profile, gives the colors to grade per mode, and
-names its live profile. A theme is a folder in themes/ with a palette.json; its iTerm2 profile and
-presets live in iterm2/<theme>/. The live location is computed from HOME at each call, so tests
-redirect it. Standard library only: the tools run it under python3 -I.
+palette and the Auto-swatches triggers back from the profile (to a file, or in memory for the sync
+checks), gives the colors to grade per mode, and names its live profile. A theme is a folder in
+themes/ with a palette.json; its iTerm2 profile and presets live in iterm2/<theme>/. The live
+location is computed from HOME at each call, so tests redirect it.
 """
 import json
 import plistlib
@@ -20,7 +21,7 @@ import sys
 from pathlib import Path
 
 DEFAULT = "sprite"
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]  # the checkout: src/terminal_themes/theme.py
 THEMES = ROOT / "themes"
 ITERM2 = ROOT / "iterm2"
 TRIGGERS = ROOT / "auto-swatches" / "triggers.json"
@@ -136,6 +137,11 @@ class Theme:
     def extract(self, dest=None):
         """profile.json colors -> palette.json (or dest)."""
         dest = Path(dest) if dest else self._palette_path
+        _write_json(dest, self.extracted_palette())
+        print(f"extracted {dest} from iterm2/{self.name}/profile.json")
+
+    def extracted_palette(self):
+        """The palette.json that profile.json's colors give, keeping palette.json's note."""
         current = self._palette()
         p = json.loads(self.profile_path.read_text())["Profiles"][0]
         out = {"_note": current.get("_note", PALETTE_NOTE)}
@@ -152,19 +158,25 @@ class Theme:
                 dark, light, plain = (to_hex(p[x]) if x in p else None for x in (k, f"{base} (Light)", base))
                 colors[base] = light if (dark == plain and light and light != dark) else dark
             out["palette"] = colors
-        _write_json(dest, out)
-        print(f"extracted {dest} from iterm2/{self.name}/profile.json")
+        return out
 
     def extract_triggers(self, dest=None):
         """profile.json triggers -> auto-swatches/triggers.json (or dest); nothing if the profile has none."""
         dest = Path(dest) if dest else TRIGGERS
-        p = json.loads(self.profile_path.read_text())["Profiles"][0]
-        if not all(k in p for k in TRIGGER_KEYS):
+        out = self.extracted_triggers()
+        if out is None:
             return
-        out = {"_note": TRIGGERS_NOTE}
-        out.update({k: p[k] for k in TRIGGER_KEYS})
         _write_json(dest, out)
         print(f"extracted {dest} from iterm2/{self.name}/profile.json")
+
+    def extracted_triggers(self):
+        """The auto-swatches/triggers.json that profile.json's triggers give; None if it has none."""
+        p = json.loads(self.profile_path.read_text())["Profiles"][0]
+        if not all(k in p for k in TRIGGER_KEYS):
+            return None
+        out = {"_note": TRIGGERS_NOTE}
+        out.update({k: p[k] for k in TRIGGER_KEYS})
+        return out
 
     def modes(self, profile):
         """[(title, {color name: hex})] to grade in a profile: Dark and Light for a palette pair,
