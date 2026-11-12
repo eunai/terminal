@@ -52,9 +52,9 @@ test_status_shows_the_claude_code_theme_link_ok() {
 }
 
 test_install_links_the_claude_code_theme() {
-  sandbox
-  grep -qF 'link "$ROOT/claude-code/terminal.json" "$HOME/.claude/themes/terminal.json"' "$ROOT/install.sh" ||
-    fail "install.sh does not link the Claude Code theme"
+  sandbox; install_stand_ins
+  local out; out="$(run_install)" || fail "install failed: $out"
+  assert_eq "$(readlink "$HOME/.claude/themes/terminal.json")" "$ROOT/claude-code/terminal.json" "install.sh does not link the Claude Code theme"
 }
 
 test_claude_code_theme_is_dark_daltonized_with_ansi_overrides_only() {
@@ -198,6 +198,19 @@ test_unknown_theme_fails_with_usage_listing_themes() {
   assert_eq "$(ls "$LIVE_DIR" 2>/dev/null)" "" "nothing written"
 }
 
+test_sync_without_uv_names_install_and_changes_nothing() {
+  sandbox; link_home
+  local no_uv cmd out rc; no_uv="$(path_without uv uvx)"
+  for cmd in status "push node" "pull sprite"; do
+    # shellcheck disable=SC2086
+    out="$(PATH="$no_uv" "$ROOT/sync.sh" $cmd 2>&1)"; rc=$?
+    assert_status "$rc" 2 "sync.sh $cmd without uv"
+    assert_contains "$out" "./install.sh" "sync.sh $cmd without uv: message"
+  done
+  assert_eq "$(ls "$LIVE_DIR" 2>/dev/null)" "" "live files written"
+  assert_eq "$(git -C "$ROOT" status --porcelain)" "" "repo changed"
+}
+
 test_push_node_writes_only_the_node_live_file() {
   sandbox
   "$ROOT/sync.sh" push node >/dev/null || fail "push node failed"
@@ -225,13 +238,16 @@ test_a_node_settings_edit_in_one_mode_comes_back_on_pull() {
   assert_eq "$(json_get "$f" "p['Ansi 2 Color (Light)'] == p['Ansi 2 Color (Dark)'] == p['Ansi 2 Color']")" "True" "copies back in step"
 }
 
+# recorded_guid NAME: the profile GUID the install steps record for a theme (NAME_GUID = "...").
+recorded_guid() { grep -o "^$1_GUID = \"[0-9A-F-]*\"" "$ROOT/src/terminal_themes/install.py" | cut -d'"' -f2; }
+
 # Identity tests check only what the repo owns: Name, Guid and parent profile (by name, "Default"). Fonts, cursor and other
 # settings are the person's to change in iTerm2's Settings window (Settings edits), so no test pins them.
 test_sprite_profile_identity() {
   sandbox
   local f="$ROOT/iterm2/sprite/profile.json" n="$ROOT/iterm2/node/profile.json" ph="$ROOT/iterm2/phosphor/profile.json"
   assert_eq "$(json_get "$f" 'p["Name"]')" "SPRITE Ver.2.21"
-  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(grep -o 'SPRITE_GUID=[0-9A-F-]*' "$ROOT/install.sh" | cut -d= -f2)" "GUID recorded in install.sh"
+  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(recorded_guid SPRITE)" "GUID recorded in the install steps"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$n" 'p["Guid"]')" ]] || fail "SPRITE reuses NODE's GUID"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$ph" 'p["Guid"]')" ]] || fail "SPRITE reuses PHOSPHOR's GUID"
   assert_eq "$(json_get "$f" 'p.get("Dynamic Profile Parent Name")')" "Default" "parent profile, named"
@@ -244,7 +260,7 @@ test_node_profile_identity() {
   sandbox
   local f="$ROOT/iterm2/node/profile.json" s="$ROOT/iterm2/sprite/profile.json"
   assert_eq "$(json_get "$f" 'p["Name"]')" "NODE"
-  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(grep -o 'NODE_GUID=[0-9A-F-]*' "$ROOT/install.sh" | cut -d= -f2)" "GUID recorded in install.sh"
+  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(recorded_guid NODE)" "GUID recorded in the install steps"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$s" 'p["Guid"]')" ]] || fail "NODE reuses SPRITE's GUID"
   assert_eq "$(json_get "$f" 'p.get("Dynamic Profile Parent Name")')" "Default" "parent profile, named"
   assert_eq "$(json_get "$f" '"Dynamic Profile Parent GUID" in p')" "False" "no parent GUID, which differs per Mac"
@@ -255,7 +271,7 @@ test_phosphor_profile_identity() {
   sandbox
   local f="$ROOT/iterm2/phosphor/profile.json" s="$ROOT/iterm2/sprite/profile.json" n="$ROOT/iterm2/node/profile.json"
   assert_eq "$(json_get "$f" 'p["Name"]')" "PHOSPHOR"
-  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(grep -o 'PHOSPHOR_GUID=[0-9A-F-]*' "$ROOT/install.sh" | cut -d= -f2)" "GUID recorded in install.sh"
+  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(recorded_guid PHOSPHOR)" "GUID recorded in the install steps"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$s" 'p["Guid"]')" ]] || fail "PHOSPHOR reuses SPRITE's GUID"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$n" 'p["Guid"]')" ]] || fail "PHOSPHOR reuses NODE's GUID"
   assert_eq "$(json_get "$f" 'p.get("Dynamic Profile Parent Name")')" "Default" "parent profile, named"
@@ -267,7 +283,7 @@ test_suramar_profile_identity() {
   sandbox
   local f="$ROOT/iterm2/suramar/profile.json" s="$ROOT/iterm2/sprite/profile.json" other
   assert_eq "$(json_get "$f" 'p["Name"]')" "SURAMAR"
-  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(grep -o 'SURAMAR_GUID=[0-9A-F-]*' "$ROOT/install.sh" | cut -d= -f2)" "GUID recorded in install.sh"
+  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(recorded_guid SURAMAR)" "GUID recorded in the install steps"
   for other in sprite node phosphor; do
     [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$ROOT/iterm2/$other/profile.json" 'p["Guid"]')" ]] || fail "SURAMAR reuses $other's GUID"
   done
@@ -285,9 +301,10 @@ test_push_suramar_writes_only_the_suramar_live_file() {
 }
 
 test_install_makes_phosphor_the_default_profile() {
-  sandbox
-  assert_contains "$(cat "$ROOT/install.sh")" '"Default Bookmark Guid" -string "$PHOSPHOR_GUID"' "PHOSPHOR is the default profile"
-  assert_contains "$(cat "$ROOT/install.sh")" 'link "$ROOT/themes/phosphor/starship.toml" "$HOME/.config/starship.toml"' "fallback prompt link"
+  sandbox; install_stand_ins
+  local out; out="$(run_install)" || fail "install failed: $out"
+  assert_contains "$(cat "$CALLS")" "defaults write com.googlecode.iterm2 Default Bookmark Guid -string $(json_get "$ROOT/iterm2/phosphor/profile.json" 'p["Guid"]')" "PHOSPHOR is the default profile"
+  assert_eq "$(readlink "$HOME/.config/starship.toml")" "$ROOT/themes/phosphor/starship.toml" "fallback prompt link"
 }
 
 test_push_phosphor_writes_only_the_phosphor_live_file() {

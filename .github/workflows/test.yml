@@ -1,4 +1,4 @@
-# Run tests/run.sh on macOS, with Bash 5 and Starship from Homebrew.
+# Run tests/run.sh on macOS, with Bash 5, Starship and uv from Homebrew.
 name: tests
 
 on:
@@ -22,12 +22,16 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Install Bash 5 and Starship
-        run: brew install bash starship
+      - name: Install Bash 5, Starship and uv
+        run: brew install bash starship uv
+      - name: Prepare the tool's environment (uv.lock's Python and the project)
+        run: uv sync --frozen
       - name: Run the suite
         run: |
           bash --version | head -1
           python3 --version
+          uv --version
+          uv run --frozen python --version
           starship --version | head -1
           bash tests/run.sh
 

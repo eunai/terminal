@@ -9,6 +9,15 @@ REAL_HOME="$HOME"
 TMP_BASE="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/terminal-tests.XXXXXX")" && pwd -P)"
 trap 'rm -rf "$TMP_BASE"' EXIT
 
+# The tool runs through uv. Point uv at the real cache and managed Pythons and at one environment
+# for this test file, all outside every temporary HOME, so a sandbox needs no new environment and no
+# network: uv only reinstalls the project's own editable package for each sandbox copy.
+if command -v uv >/dev/null 2>&1; then
+  export UV_CACHE_DIR="${UV_CACHE_DIR:-$(uv cache dir)}"
+  export UV_PYTHON_INSTALL_DIR="${UV_PYTHON_INSTALL_DIR:-$(uv python dir)}"
+  export UV_PROJECT_ENVIRONMENT="$TMP_BASE/venv"
+fi
+
 PASSED=0
 FAILED=0
 CURRENT=""
@@ -18,7 +27,7 @@ sandbox() {
   local dir; dir="$(mktemp -d "$TMP_BASE/sandbox.XXXXXX")"
   ROOT="$dir/repo"
   mkdir -p "$ROOT" "$dir/home"
-  (cd "$REAL_ROOT" && tar --exclude ./.git --exclude ./tests --exclude '*/__pycache__' -cf - .) | tar -xf - -C "$ROOT"
+  (cd "$REAL_ROOT" && tar --exclude ./.git --exclude ./.venv --exclude ./tests --exclude '*/__pycache__' -cf - .) | tar -xf - -C "$ROOT"
   git -C "$ROOT" init -q
   git -C "$ROOT" -c user.name=test -c user.email=test@example.invalid add -A
   git -C "$ROOT" -c user.name=test -c user.email=test@example.invalid commit -qm sandbox
@@ -36,6 +45,48 @@ link_home() {
   mkdir -p "$HOME/.claude/themes" && ln -s "$ROOT/claude-code/terminal.json" "$HOME/.claude/themes/terminal.json"
   ln -s "$ROOT/auto-swatches/hex_sgr.py" "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py"
   git -C "$ROOT" config core.hooksPath githooks
+}
+
+# install_stand_ins: stand-ins on STUBS for the macOS tools install.sh calls (brew, defaults, launchctl,
+# sudo, chsh, dscl, curl); CALLS logs every stand-in call. run_install runs install.sh with them.
+install_stand_ins() {
+  STUBS="$HOME/../stubs" CALLS="$HOME/../calls"
+  mkdir -p "$STUBS"; : >"$CALLS"
+  export CALLS
+  local c
+  for c in brew defaults launchctl sudo chsh dscl curl; do
+    printf '#!/usr/bin/env bash\necho "%s $*" >>"$CALLS"\n' "$c" >"$STUBS/$c"
+  done
+  chmod +x "$STUBS"/*
+}
+
+run_install() { PATH="$STUBS:$PATH" "$ROOT/install.sh" 2>&1; }
+
+# tool ARGS...: run the tool itself, terminal-themes, from the sandbox copy.
+tool() { uv run --quiet --frozen --project "$ROOT" terminal-themes "$@"; }
+
+# path_without NAME...: print PATH with each folder that holds one of the NAMEs replaced by a folder
+# of links to the rest of its programs, so the NAMEs are missing and everything else stays.
+path_without() {
+  local dir f n=0 out="" copy name hit
+  local -a dirs
+  IFS=: read -ra dirs <<<"$PATH"
+  for dir in "${dirs[@]}"; do
+    hit=0
+    for name in "$@"; do [[ -e "$dir/$name" ]] && hit=1; done
+    if [[ $hit -eq 1 ]]; then
+      n=$((n + 1)); copy="$TMP_BASE/path-without.$n"
+      rm -rf "$copy"; mkdir -p "$copy"
+      for f in "$dir"/*; do
+        hit=0
+        for name in "$@"; do [[ "${f##*/}" == "$name" ]] && hit=1; done
+        [[ $hit -eq 1 ]] || ln -s "$f" "$copy/"
+      done
+      dir="$copy"
+    fi
+    out+="${out:+:}$dir"
+  done
+  echo "$out"
 }
 
 # json_get FILE EXPR: print a Python expression over the first profile `p` (or the whole document `d`).

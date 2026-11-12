@@ -1,0 +1,19 @@
+# The repo's tooling: one Python tool, terminal-themes, that uv runs from this checkout
+# (./sync.sh, ./install.sh, tools/contrast.py and iterm2/build.py start it). Standard library only.
+[project]
+name = "terminal-themes"
+version = "0.0.0"
+description = "Screen terminal themes for iTerm2 and the Bash 5 setup behind them: sync, install, contrast, build."
+requires-python = ">=3.15"
+dependencies = []
+
+[project.scripts]
+terminal-themes = "terminal_themes.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+# The tool brings its own Python through uv, never the Command Line Tools' python3.
+python-preference = "only-managed"
