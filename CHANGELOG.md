@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The SPRITE profile is named `SPRITE` instead of `SPRITE Ver.2.21`, with the same GUID, so windows, the default-profile setting and saved arrangements keep it. A shell whose profile still has the old name gets SPRITE's prompt.
 - The tooling runs as one Python tool, `terminal-themes`, through `uv`, with its own pinned Python instead of the Command Line Tools' `python3`. `install.sh` installs `uv` with Homebrew when it is missing, and stops with a message when Homebrew is missing; `./sync.sh` without `uv` names `./install.sh` and stops with exit status 2. `./install.sh`, `./sync.sh`, `tools/contrast.py` and `iterm2/build.py` keep their calls, output and exit statuses.
 
 ### Removed
