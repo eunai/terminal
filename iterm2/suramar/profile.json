@@ -8,6 +8,13 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
+      "Selected Text Color": {
+        "Red Component": 0.0392156862745098,
+        "Green Component": 0.0784313725490196,
+        "Blue Component": 0.19215686274509805,
+        "Alpha Component": 1.0,
+        "Color Space": "sRGB"
+      },
       "Ansi 5 Color (Light)": {
         "Red Component": 1.0,
         "Green Component": 0.37254901960784315,
@@ -171,21 +178,21 @@
       "Status Bar Layout": {
         "components": [
           {
-            "class": "iTermStatusBarWorkingDirectoryComponent",
+            "class": "iTermStatusBarGitComponent",
             "configuration": {
               "knobs": {
-                "path": "path",
-                "maxwidth": 1.7976931348623157e+308,
-                "base: compression resistance": 1,
-                "shared text color": {
-                  "Red Component": 0.8627450980392157,
-                  "Color Space": "sRGB",
-                  "Blue Component": 0.9333333333333333,
-                  "Alpha Component": 1,
-                  "Green Component": 0.8392156862745098
-                },
+                "minwidth": 0,
+                "iTermStatusBarGitComponentPollingIntervalKey": 2,
                 "base: priority": 5,
-                "minwidth": 0
+                "shared text color": {
+                  "Red Component": 0.8600031733512878,
+                  "Color Space": "P3",
+                  "Blue Component": 0.6359096169471741,
+                  "Alpha Component": 1,
+                  "Green Component": 0.6414334774017334
+                },
+                "base: compression resistance": 1,
+                "maxwidth": 1.7976931348623157e+308
               },
               "layout advanced configuration dictionary value": {
                 "algorithm": 1,
@@ -197,21 +204,20 @@
             }
           },
           {
-            "class": "iTermStatusBarGitComponent",
+            "class": "iTermStatusBarSpringComponent",
             "configuration": {
               "knobs": {
-                "maxwidth": 1.7976931348623157e+308,
-                "iTermStatusBarGitComponentPollingIntervalKey": 2,
                 "base: compression resistance": 1,
-                "shared text color": {
-                  "Red Component": 0.8627450980392157,
-                  "Color Space": "sRGB",
-                  "Blue Component": 0.9333333333333333,
-                  "Alpha Component": 1,
-                  "Green Component": 0.8392156862745098
-                },
                 "base: priority": 5,
-                "minwidth": 0
+                "iTermStatusBarSpringComponentSpringConstantKey": 0.01,
+                "shared text color": {
+                  "Red Component": 0.8600050806999207,
+                  "Color Space": "P3",
+                  "Blue Component": 0.7688186764717102,
+                  "Alpha Component": 1,
+                  "Green Component": 0.6414304971694946
+                },
+                "iTermStatusBarSpringComponentSizeMultipleKey": 1
               },
               "layout advanced configuration dictionary value": {
                 "algorithm": 1,
@@ -226,7 +232,7 @@
         "advanced configuration": {
           "algorithm": 1,
           "remove empty components": false,
-          "font": ".SFNS-Regular 12",
+          "font": ".AppleSystemUIFont 12",
           "auto-rainbow style": 3,
           "draw separator between status bar and terminal": false
         }
@@ -309,7 +315,6 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Dynamic Profile Parent Name": "Default",
       "Ansi 9 Color (Light)": {
         "Red Component": 1.0,
         "Green Component": 0.5607843137254902,
@@ -319,36 +324,36 @@
       },
       "Keyboard Map": {
         "0x7f-0x80000": {
-          "Action": 11,
-          "Text": "0x1b 0x7f"
+          "Text": "0x1b 0x7f",
+          "Action": 11
         },
         "0xf702-0x280000": {
-          "Action": 10,
-          "Text": "b"
+          "Text": "b",
+          "Action": 10
         },
         "0xf702-0x300000": {
-          "Action": 11,
-          "Text": "0x1"
+          "Text": "0x1",
+          "Action": 11
         },
         "0xf728-0x80000": {
-          "Action": 10,
-          "Text": "d"
+          "Text": "d",
+          "Action": 10
         },
         "0x7f-0x100000": {
-          "Action": 11,
-          "Text": "0x15"
+          "Text": "0x15",
+          "Action": 11
         },
         "0xf703-0x300000": {
-          "Action": 11,
-          "Text": "0x5"
+          "Text": "0x5",
+          "Action": 11
         },
         "0xf728-0x0": {
-          "Action": 11,
-          "Text": "0x4"
+          "Text": "0x4",
+          "Action": 11
         },
         "0xf703-0x280000": {
-          "Action": 10,
-          "Text": "f"
+          "Text": "f",
+          "Action": 10
         }
       },
       "Ansi 14 Color": {
@@ -379,6 +384,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
+      "Dynamic Profile Parent Name": "Default",
       "Ansi 9 Color": {
         "Red Component": 1.0,
         "Green Component": 0.5607843137254902,
@@ -741,13 +747,6 @@
         "Red Component": 1.0,
         "Green Component": 0.37254901960784315,
         "Blue Component": 0.803921568627451,
-        "Alpha Component": 1.0,
-        "Color Space": "sRGB"
-      },
-      "Selected Text Color": {
-        "Red Component": 0.0392156862745098,
-        "Green Component": 0.0784313725490196,
-        "Blue Component": 0.19215686274509805,
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },

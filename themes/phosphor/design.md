@@ -44,8 +44,9 @@ Contrast targets are shared by every theme and live in [SPRITE's design doc](../
 
 ## Cursor and fonts
 
-- Cursor: a blinking block (`Cursor Type` 2, `Blinking Cursor` true), amber with dark text under it.
+- Cursor: a blinking block (`Blinking Cursor` true; the block shape comes from the parent profile), amber with dark text under it.
 - Fonts as SPRITE and NODE: Share Tech Mono 18 for text, JetBrains Mono Nerd Font Mono 14 for icons and other non-ASCII. The Pip-Boy's own font, Monofonto, is not on Homebrew; the person chose Share Tech Mono.
+- Status bar: username, working directory and a spring. Its text colors are not palette colors: iTerm2's auto-rainbow, set to Automatic in the layout, writes its own colors into it.
 - Every other setting (transparency, blur, keyboard map, ligatures, inherited parent profile) started from NODE's profile; Settings edits made later are kept, so the two may differ.
 
 ## Prompt

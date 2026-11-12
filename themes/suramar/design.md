@@ -54,7 +54,8 @@ Contrast targets are shared by every theme and live in [SPRITE's design doc](../
 
 - Cursor: a blinking block (`Blinking Cursor` true; the block shape comes from the parent profile), fel green with night indigo under it.
 - Fonts as the other themes: Share Tech Mono 18 for text, JetBrains Mono Nerd Font Mono 14 for icons and other non-ASCII.
-- Every other setting (transparency, blur, keyboard map, ligatures, parent profile, status bar) started from PHOSPHOR's profile; the status bar's text color is the lavender foreground instead of amber.
+- Status bar: git and a spring. Its text colors are not palette colors: iTerm2's auto-rainbow, set to Automatic in the layout, writes its own colors into it.
+- Every other setting (transparency, blur, keyboard map, ligatures, parent profile) started from PHOSPHOR's profile.
 
 ## Prompt
 

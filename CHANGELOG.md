@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- SPRITE and NODE show a status bar (username, working directory, git, the running job), as PHOSPHOR and SURAMAR already do.
+
 ### Removed
 
 - **Breaking:** Windows support. The setup is for macOS with iTerm2 only; v1.0.1 is the last version with Windows support, so use that version on a Windows PC. On another platform `install.sh` and `./sync.sh` print that and stop, with exit status 2, and change nothing. `./sync.sh` always acts on iTerm2, and the variable that chose the terminal app has no effect. A palette edit now needs one build and one push. The test suite runs as one macOS job.

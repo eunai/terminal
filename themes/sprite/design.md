@@ -58,6 +58,10 @@ The profile's 1% transparency with blur barely shifts the background; ratios ass
 
 The cursor blinks: iTerm2 sets it in the profile (`Blinking Cursor` true); its block shape comes from the parent profile.
 
+## Status bar
+
+The profile shows a status bar with the username, the working directory, git, a spring and the job. The layout sets no text or background color, and auto-rainbow is off.
+
 ## Fonts
 
 | Use | Font | Why |
