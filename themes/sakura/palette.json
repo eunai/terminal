@@ -1,0 +1,32 @@
+{
+  "_note": "The SAKURA palette: one set of colors, written to the (Light), (Dark) and unsuffixed keys so iTerm2 shows it in both macOS modes. Edit hex values here, then run ./sync.sh push sakura. Keys are iTerm2 color names.",
+  "palette": {
+    "Ansi 0 Color": "#0F0B0E",
+    "Ansi 1 Color": "#F5452E",
+    "Ansi 2 Color": "#77A67C",
+    "Ansi 3 Color": "#A79B70",
+    "Ansi 4 Color": "#8A9DB0",
+    "Ansi 5 Color": "#A892C4",
+    "Ansi 6 Color": "#7BA39E",
+    "Ansi 7 Color": "#FFB7C5",
+    "Ansi 8 Color": "#815A67",
+    "Ansi 9 Color": "#FF6A4D",
+    "Ansi 10 Color": "#90BF95",
+    "Ansi 11 Color": "#C1B38A",
+    "Ansi 12 Color": "#A5B6C8",
+    "Ansi 13 Color": "#C9B0E0",
+    "Ansi 14 Color": "#97BBB6",
+    "Ansi 15 Color": "#F7DDE4",
+    "Background Color": "#1A1418",
+    "Badge Color": "#463A41",
+    "Bold Color": "#F7DDE4",
+    "Cursor Color": "#7FB685",
+    "Cursor Guide Color": "#261E23",
+    "Cursor Text Color": "#1A1418",
+    "Foreground Color": "#FFB7C5",
+    "Link Color": "#90A4B6",
+    "Selected Text Color": "#F7DDE4",
+    "Selection Color": "#402B36",
+    "Tab Color": "#332B30"
+  }
+}

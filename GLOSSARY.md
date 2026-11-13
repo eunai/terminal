@@ -1,6 +1,6 @@
 # Screen terminal themes
 
-A personal terminal setup (Bash 5, Starship, iTerm2 on macOS) with themes taken from screens (game screens and real-world displays) and from game scenes.
+A personal terminal setup (Bash 5, Starship, iTerm2 on macOS) with themes taken from screens (game screens and real-world displays), from game scenes, and from a subject.
 
 ## Language
 
@@ -21,7 +21,7 @@ _Avoid_: terminal, console
 ### Themes
 
 **Theme**:
-A named look (terminal app profile, palette, prompt) taken from a game screen, a real-world display, or a game scene (a place in a game world). SPRITE and NODE come from *Metal Gear Solid 2* screens; SURAMAR comes from a scene. Each theme is its own profile; the person picks one per window.
+A named look (terminal app profile, palette, prompt) taken from a game screen, a real-world display, a game scene (a place in a game world), or a subject (a thing from nature, with no screen or scene behind it). SPRITE and NODE come from *Metal Gear Solid 2* screens; SURAMAR comes from a scene; SAKURA comes from a subject. Each theme is its own profile; the person picks one per window.
 _Avoid_: skin, color scheme, preset
 
 **SPRITE**:
@@ -29,6 +29,10 @@ The theme taken from Otacon's photo viewer ("SPRITE Ver.2.21").
 
 **SURAMAR**:
 The theme taken from the city of Suramar at dusk in *World of Warcraft: Legion*: a lifted violet night sky, lavender stone and the fel-green beam. A dark theme with a mid-dark background rather than a near-black one.
+
+**SAKURA**:
+The theme taken from a subject, cherry blossom at night: blossom pink text on a plum near-black, with a leaf-green cursor and tag.
+_Avoid_: pink theme, cherry theme
 
 **NODE**:
 The theme taken from the Name Entry screen Raiden fills in at a Node ("Not 'Nerd' — Node").
@@ -73,7 +77,7 @@ A Light palette and the Dimmed palette derived from it; macOS's light or dark mo
 _Avoid_: two palettes, dual palette
 
 **Single palette**:
-One palette shown in both light and dark mode. NODE and PHOSPHOR each have a single palette.
+One palette shown in both light and dark mode. NODE, PHOSPHOR, SURAMAR and SAKURA each have a single palette.
 _Avoid_: one-mode palette, unpaired palette
 
 **Light palette**:
@@ -95,6 +99,10 @@ _Avoid_: amber palette, dark palette
 **SURAMAR palette**:
 SURAMAR's single dark-background palette on a mid-dark violet-slate, shown in both light and dark mode.
 _Avoid_: dusk palette, dark palette
+
+**SAKURA palette**:
+SAKURA's single dark-background palette of blossom pink on plum near-black, shown in both light and dark mode.
+_Avoid_: pink palette, dark palette
 
 **Surface color**:
 A palette color that fills an area rather than drawing text: background, selection, tab color, cursor guide, ANSI 7 and 15.
@@ -127,11 +135,11 @@ A block of the Starship prompt with its own fixed background color, such as the 
 _Avoid_: segment, pill, powerline
 
 **Label**:
-A prompt element drawn on the terminal background: a name in ANSI white and a value in ANSI bright white. NODE and PHOSPHOR write the name in spaced capitals with a colon (`DIR : …/lockpaw`); SURAMAR writes it as a lowercase word and separates labels with `·` (`dir …/lockpaw · branch main`). NODE, PHOSPHOR and SURAMAR use labels where SPRITE uses panels.
+A prompt element drawn on the terminal background: a name in ANSI white and a value in ANSI bright white. NODE, PHOSPHOR and SAKURA write the name in spaced capitals with a colon (`DIR : …/lockpaw`); SURAMAR writes it as a lowercase word and separates labels with `·` (`dir …/lockpaw · branch main`). NODE, PHOSPHOR, SURAMAR and SAKURA use labels where SPRITE uses panels.
 _Avoid_: field, tag
 
 **Failure line**:
-The prompt line shown only after a failed command: a quote from the theme's source and the exit code. Otacon in SPRITE, the Colonel in NODE, a RobCo terminal lockout warning in PHOSPHOR, "The Nightwell falters" in SURAMAR.
+The prompt line shown only after a failed command: a quote from the theme's source and the exit code. Otacon in SPRITE, the Colonel in NODE, a RobCo terminal lockout warning in PHOSPHOR, "The Nightwell falters" in SURAMAR. SAKURA's "The petals fall." is the repo's own words, not a quote: a subject has no source to quote.
 _Avoid_: error line, Otacon line
 
 ### Hex colors

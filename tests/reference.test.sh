@@ -167,7 +167,7 @@ test_reference_and_status_only_read_the_preferences() {
   "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "reference failed"
   "$ROOT/sync.sh" status >/dev/null || fail "status failed"
   local t
-  for t in sprite node phosphor suramar; do "$ROOT/sync.sh" push "$t" >/dev/null || fail "push $t"; done
+  for t in sprite node phosphor suramar sakura; do "$ROOT/sync.sh" push "$t" >/dev/null || fail "push $t"; done
   "$ROOT/sync.sh" pull sprite >/dev/null || fail "pull failed"
   local calls; calls="$(sort -u "$DEFAULTS_CALLS")"
   assert_eq "$calls" "defaults export com.googlecode.iterm2 -" "calls to defaults"

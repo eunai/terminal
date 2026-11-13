@@ -259,6 +259,7 @@ recorded_guid() {
     NODE) echo 986EFFD6-46A2-4E2A-A4B8-7548F4127980 ;;
     PHOSPHOR) echo 66417556-39F6-45DE-AB0B-B4DB2A94DB55 ;;
     SURAMAR) echo CF03E61F-AD82-49EF-B2C5-F8581BEBD05F ;;
+    SAKURA) echo 6820512A-B2F6-4EA2-B63D-ED0A978027BD ;;
   esac
 }
 
@@ -273,7 +274,7 @@ p = collections.ChainMap(d["Profiles"][0], parent)
 print(eval(sys.argv[3]))' "$1" "$ROOT/iterm2/reference/parent-profile.json" "$2"
 }
 
-# The four themes share one font size, no transparency or blur, the left Option key as Esc+, and one
+# The five themes share one font size, no transparency or blur, the left Option key as Esc+, and one
 # status bar (a git component and a fixed spacer, auto-rainbow style 3): the owner's decision in #51.
 # A theme profile leaves out a setting equal to the parent profile's value (iTerm2 drops such keys on
 # a Settings edit, and the owner keeps profiles minimal), so a missing key reads as the value in the
@@ -281,7 +282,7 @@ print(eval(sys.argv[3]))' "$1" "$ROOT/iterm2/reference/parent-profile.json" "$2"
 test_every_theme_has_the_shared_font_window_key_and_status_bar_settings() {
   sandbox
   local t f first=""
-  for t in sprite node phosphor suramar; do
+  for t in sprite node phosphor suramar sakura; do
     f="$ROOT/iterm2/$t/profile.json"
     assert_eq "$(shared_setting "$f" 'p["Normal Font"]')" "ShareTechMono-Regular 14" "$t normal font"
     assert_eq "$(shared_setting "$f" 'p["Non Ascii Font"]')" "JetBrainsMonoNFM-Regular 10" "$t non-ASCII font"
@@ -357,12 +358,51 @@ test_push_suramar_writes_only_the_suramar_live_file() {
   assert_contains "$("$ROOT/sync.sh" status suramar)" "ok       live suramar.json matches" "status"
 }
 
+test_sakura_profile_identity() {
+  sandbox
+  local f="$ROOT/iterm2/sakura/profile.json" other
+  assert_eq "$(json_get "$f" 'p["Name"]')" "SAKURA"
+  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(recorded_guid SAKURA)" "GUID kept since the theme was added"
+  for other in sprite node phosphor suramar; do
+    [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$ROOT/iterm2/$other/profile.json" 'p["Guid"]')" ]] || fail "SAKURA reuses $other's GUID"
+  done
+  assert_eq "$(json_get "$f" 'p.get("Dynamic Profile Parent Name")')" "Default" "parent profile, named"
+  assert_eq "$(json_get "$f" '"Dynamic Profile Parent GUID" in p')" "False" "no parent GUID, which differs per Mac"
+  assert_eq "$(json_get "$f" 'p["Blinking Cursor"]')" "True" "blinking cursor"
+  [[ -f "$ROOT/iterm2/sakura/SAKURA.itermcolors" ]] || fail "SAKURA preset missing"
+}
+
+# SAKURA has a single palette: the build writes it to the (Light), (Dark) and unsuffixed keys and
+# into the preset, so the window looks the same in both macOS modes.
+test_sakura_palette_is_written_to_all_three_key_sets_and_the_preset() {
+  sandbox
+  local f="$ROOT/iterm2/sakura/profile.json" preset="$ROOT/iterm2/sakura/SAKURA.itermcolors" key
+  for key in "Background Color" "Foreground Color" "Ansi 1 Color" "Cursor Color"; do
+    assert_eq "$(json_get "$f" "p['$key (Light)'] == p['$key (Dark)'] == p['$key']")" "True" "$key in step"
+  done
+  assert_eq "$(json_get "$f" "'%02X%02X%02X' % tuple(round(p['Background Color (Dark)'][c + ' Component'] * 255) for c in ('Red', 'Green', 'Blue'))")" "1A1418" "background"
+  assert_eq "$(json_get "$f" "'%02X%02X%02X' % tuple(round(p['Foreground Color (Light)'][c + ' Component'] * 255) for c in ('Red', 'Green', 'Blue'))")" "FFB7C5" "foreground"
+  assert_eq "$(python3 -c '
+import plistlib, sys
+d = plistlib.load(open(sys.argv[1], "rb"))["Foreground Color"]
+print("%02X%02X%02X" % tuple(round(d[c + " Component"] * 255) for c in ("Red", "Green", "Blue")))' "$preset")" "FFB7C5" "preset foreground"
+  assert_eq "$(json_get "$f" 'len(p["Triggers"])')" "$(json_get "$ROOT/auto-swatches/triggers.json" 'len(d["Triggers"])')" "auto-swatches"
+}
+
+test_push_sakura_writes_only_the_sakura_live_file() {
+  sandbox
+  "$ROOT/sync.sh" push sakura >/dev/null || fail "push sakura failed"
+  assert_eq "$(ls "$LIVE_DIR")" "sakura.json" "live files after push sakura"
+  assert_same_file "$LIVE_DIR/sakura.json" "$ROOT/iterm2/sakura/profile.json" "live SAKURA profile"
+  assert_contains "$("$ROOT/sync.sh" status sakura)" "ok       live sakura.json matches" "status"
+}
+
 # A fresh Mac has no DynamicProfiles folder: the first push of each theme makes it and the live profile.
 test_first_push_on_a_fresh_mac_creates_each_live_profile() {
   sandbox
   [[ ! -e "$HOME/Library" ]] || fail "the sandbox HOME is not empty"
   local t
-  for t in sprite node phosphor suramar; do
+  for t in sprite node phosphor suramar sakura; do
     "$ROOT/sync.sh" push "$t" >/dev/null || fail "first push of $t failed"
     assert_same_file "$LIVE_DIR/$t.json" "$ROOT/iterm2/$t/profile.json" "$t live profile"
     assert_contains "$("$ROOT/sync.sh" status "$t")" "ok       live $t.json matches iterm2/$t/profile.json" "$t status"

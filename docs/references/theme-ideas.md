@@ -13,6 +13,9 @@ The form Raiden fills in at a Node: pale gray-green labels on a near-black panel
 ### World of Warcraft: Legion, Suramar at dusk: SURAMAR
 The Nightborne city at dusk: a starry violet sky over lavender stone, cobalt domes, crimson autumn trees, a sunset band and the fel-green beam over the Nighthold. Built as the SURAMAR theme in `themes/suramar/` (design doc there): a dark theme with a mid-dark indigo-slate background (`#282E57`) instead of near-black, lifted accents, fel green as the signature color, and labels with one panel for the tag. The first theme from a game scene rather than a screen.
 
+### Cherry blossom at night: SAKURA
+A subject rather than a screen or a scene: cherry blossom against a night sky. Built as the SAKURA theme in `themes/sakura/` (design doc there): saturated blossom pink text (`#FFB7C5`) on a plum near-black at NODE's lightness, a leaf-green blinking cursor and tag, violet magenta, an orange-red as the one loud color, and labels with one panel for the tag. The first theme from a subject, with no reference images.
+
 Most entries are **diegetic**: a screen that exists inside the game world, as Otacon's photo viewer does. A diegetic UI brings a story with it, and that story helps when choosing color roles.
 
 **Fit** is judged against `themes/sprite/design.md`: SPRITE keeps a light background in both the Light palette and the Dimmed palette. A UI with a dark background fits as a new theme, not as a SPRITE palette. These notes describe each look in words only. Before drafting hex values, look at reference images of the UI.
