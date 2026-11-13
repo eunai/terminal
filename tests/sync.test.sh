@@ -262,8 +262,30 @@ recorded_guid() {
   esac
 }
 
-# Identity tests check only what the repo owns: Name, Guid and parent profile (by name, "Default"). Fonts, cursor and other
-# settings are the person's to change in iTerm2's Settings window (Settings edits), so no test pins them.
+# The four themes share one font size, no transparency or blur, the left Option key as Esc+, and one
+# status bar (a git component and a fixed spacer, auto-rainbow style 3): the owner's decision in #51.
+test_every_theme_has_the_shared_font_window_key_and_status_bar_settings() {
+  sandbox
+  local t f first=""
+  for t in sprite node phosphor suramar; do
+    f="$ROOT/iterm2/$t/profile.json"
+    assert_eq "$(json_get "$f" 'p["Normal Font"]')" "ShareTechMono-Regular 14" "$t normal font"
+    assert_eq "$(json_get "$f" 'p["Non Ascii Font"]')" "JetBrainsMonoNFM-Regular 10" "$t non-ASCII font"
+    assert_eq "$(json_get "$f" 'p["Transparency"] == 0')" "True" "$t transparency"
+    assert_eq "$(json_get "$f" 'p["Blur"]')" "False" "$t blur"
+    assert_eq "$(json_get "$f" 'p["Option Key Sends"]')" "2" "$t left Option key sends Esc+"
+    assert_eq "$(json_get "$f" 'p["Show Status Bar"]')" "True" "$t shows the status bar"
+    assert_eq "$(json_get "$f" '[c["class"] for c in p["Status Bar Layout"]["components"]]')" "['iTermStatusBarGitComponent', 'iTermStatusBarFixedSpacerComponent']" "$t status bar components"
+    assert_eq "$(json_get "$f" 'p["Status Bar Layout"]["advanced configuration"]["auto-rainbow style"]')" "3" "$t auto-rainbow style"
+    local bar; bar="$(json_get "$f" 'json.dumps(p["Status Bar Layout"], sort_keys=True)')"
+    [[ -z "$first" ]] && first="$bar"
+    assert_eq "$bar" "$first" "$t status bar equals SPRITE's"
+  done
+}
+
+# Identity tests check what the repo owns: Name, Guid and parent profile (by name, "Default"). Other
+# settings are the person's to change in iTerm2's Settings window (Settings edits); only the shared
+# settings above are pinned.
 test_sprite_profile_identity() {
   sandbox
   local f="$ROOT/iterm2/sprite/profile.json" n="$ROOT/iterm2/node/profile.json" ph="$ROOT/iterm2/phosphor/profile.json"

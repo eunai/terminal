@@ -178,91 +178,52 @@
       "Status Bar Layout": {
         "components": [
           {
-            "class": "iTermStatusBarUsernameComponent",
-            "configuration": {
-              "knobs": {
-                "base: priority": 5,
-                "path": "username",
-                "base: compression resistance": 1
-              },
-              "layout advanced configuration dictionary value": {
-                "algorithm": 0,
-                "remove empty components": false,
-                "font": ".SFNS-Regular 12",
-                "auto-rainbow style": 0,
-                "draw separator between status bar and terminal": false
-              }
-            }
-          },
-          {
-            "class": "iTermStatusBarWorkingDirectoryComponent",
-            "configuration": {
-              "knobs": {
-                "path": "path",
-                "base: priority": 5,
-                "base: compression resistance": 1,
-                "minwidth": 0,
-                "maxwidth": 1.7976931348623157e+308
-              },
-              "layout advanced configuration dictionary value": {
-                "algorithm": 0,
-                "remove empty components": false,
-                "font": ".SFNS-Regular 12",
-                "auto-rainbow style": 0,
-                "draw separator between status bar and terminal": false
-              }
-            }
-          },
-          {
             "class": "iTermStatusBarGitComponent",
             "configuration": {
               "knobs": {
+                "maxwidth": 1.7976931348623157e+308,
                 "iTermStatusBarGitComponentPollingIntervalKey": 2,
-                "base: priority": 5,
                 "base: compression resistance": 1,
-                "minwidth": 0,
-                "maxwidth": 1.7976931348623157e+308
+                "shared text color": {
+                  "Red Component": 0.8600031733512878,
+                  "Color Space": "P3",
+                  "Blue Component": 0.6359096169471741,
+                  "Alpha Component": 1,
+                  "Green Component": 0.6414334774017334
+                },
+                "base: priority": 5,
+                "minwidth": 0
               },
               "layout advanced configuration dictionary value": {
                 "algorithm": 0,
                 "remove empty components": false,
                 "font": ".SFNS-Regular 12",
-                "auto-rainbow style": 0,
+                "auto-rainbow style": 3,
                 "draw separator between status bar and terminal": false
               }
             }
           },
           {
-            "class": "iTermStatusBarSpringComponent",
+            "class": "iTermStatusBarFixedSpacerComponent",
             "configuration": {
               "knobs": {
                 "base: priority": 5,
-                "iTermStatusBarSpringComponentSpringConstantKey": 0.01,
+                "iTermStatusBarFixedSpacerComponentWidthKnob": 5,
                 "base: compression resistance": 1,
-                "iTermStatusBarSpringComponentSizeMultipleKey": 1
+                "shared text color": {
+                  "Red Component": 0.8600050806999207,
+                  "Color Space": "P3",
+                  "Blue Component": 0.7688186764717102,
+                  "Alpha Component": 1,
+                  "Green Component": 0.6414304971694946
+                }
               },
               "layout advanced configuration dictionary value": {
+                "algorithm": 0,
                 "remove empty components": false,
-                "auto-rainbow style": 0,
-                "draw separator between status bar and terminal": false,
-                "algorithm": 0
-              }
-            }
-          },
-          {
-            "class": "iTermStatusBarJobComponent",
-            "configuration": {
-              "knobs": {
-                "base: priority": 5,
-                "minwidth": 0,
-                "base: compression resistance": 1,
-                "maxwidth": 1.7976931348623157e+308
-              },
-              "layout advanced configuration dictionary value": {
-                "remove empty components": false,
-                "auto-rainbow style": 0,
-                "draw separator between status bar and terminal": false,
-                "algorithm": 0
+                "font": ".SFNS-Regular 12",
+                "auto-rainbow style": 3,
+                "draw separator between status bar and terminal": false
               }
             }
           }
@@ -270,8 +231,8 @@
         "advanced configuration": {
           "algorithm": 0,
           "remove empty components": false,
-          "font": ".AppleSystemUIFont 12",
-          "auto-rainbow style": 0,
+          "font": ".SFNS-Regular 12",
+          "auto-rainbow style": 3,
           "draw separator between status bar and terminal": false
         }
       },
@@ -582,7 +543,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Normal Font": "ShareTechMono-Regular 18",
+      "Normal Font": "ShareTechMono-Regular 14",
       "Selection Color (Dark)": {
         "Red Component": 0.4666666666666667,
         "Green Component": 0.4980392156862745,
@@ -597,7 +558,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Blur": true,
+      "Blur": false,
       "Ansi 1 Color (Light)": {
         "Red Component": 0.5294117647058824,
         "Green Component": 0.16862745098039217,
@@ -707,7 +668,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Transparency": 0.011121899477806785,
+      "Transparency": 0,
       "Ansi 2 Color (Light)": {
         "Red Component": 0.23137254901960785,
         "Green Component": 0.3176470588235294,
@@ -744,7 +705,7 @@
         "Color Space": "sRGB"
       },
       "Triggers Use Interpolated Strings": true,
-      "Non Ascii Font": "JetBrainsMonoNFM-Regular 14",
+      "Non Ascii Font": "JetBrainsMonoNFM-Regular 10",
       "Ansi 13 Color": {
         "Red Component": 0.47058823529411764,
         "Green Component": 0.09803921568627451,
