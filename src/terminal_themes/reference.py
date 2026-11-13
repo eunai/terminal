@@ -12,9 +12,10 @@ to a Mac. The parent profile is the ordinary profile named "Default" in iTerm2's
 The copy leaves out what belongs to one Mac: the keys in PROFILE_LEFT_OUT, and any key whose value
 is (or holds) a path in the home folder or a data blob. The app settings are exactly the keys in
 APP_SETTINGS, each at its effective value: a key the preferences do not hold is copied at iTerm2's
-built-in default, so a setting that iTerm2 later writes at that default is no change. Status
-compares values over exactly the keys the copy would hold. For the parent profile it also counts a
-key held at iTerm2's built-in default (profile_defaults.DEFAULTS) the same as a missing key.
+built-in default, so a setting that iTerm2 later writes at that default is no change; a key with no
+known default (None) is compared as present or absent. The parent profile's copy is compared as it
+is, key by key: a parent-profile key that iTerm2 writes at its default is a difference, and a
+refresh clears it. The tool holds no table of iTerm2's built-in profile defaults.
 """
 import json
 import os
@@ -22,7 +23,7 @@ import plistlib
 import subprocess
 import sys
 
-from . import profile_defaults, theme
+from . import theme
 
 DOMAIN = "com.googlecode.iterm2"
 EXPORT = ("defaults", "export", DOMAIN, "-")
@@ -132,16 +133,6 @@ def _same(copy, held):
     return held is not None and json.loads(json.dumps(copy)) == held
 
 
-_NO_DEFAULT = object()
-
-
-def _without_defaults(profile):
-    """A profile without the keys held at iTerm2's built-in default, which equal a missing key."""
-    if not isinstance(profile, dict):
-        return profile
-    return {k: v for k, v in profile.items() if profile_defaults.DEFAULTS.get(k, _NO_DEFAULT) != v}
-
-
 def _rel(path):
     return path.relative_to(theme.ROOT).as_posix()
 
@@ -179,7 +170,7 @@ def status():
     elif parent is None:
         print(f"  UNKNOWN  iTerm2's preferences hold no profile named \"{theme.PARENT_NAME}\"; "
               f"{_rel(PARENT)} is not compared")
-    elif _same(_without_defaults(parent), _without_defaults(_held(PARENT, "profile"))):
+    elif _same(parent, _held(PARENT, "profile")):
         print(f"  ok       {_rel(PARENT)} matches the parent profile \"{theme.PARENT_NAME}\"")
     else:
         print(f"  DIFFERS  {_rel(PARENT)} differs from the parent profile \"{theme.PARENT_NAME}\" -> {REFRESH}")

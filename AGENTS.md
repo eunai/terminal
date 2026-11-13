@@ -23,7 +23,7 @@ Edit the non-color keys in `iterm2/<theme>/profile.json`, then `./sync.sh push <
 
 ## Refresh the reference settings
 
-When the person changed the parent profile ("Default") or a chosen app setting in iTerm2's Settings window, `./sync.sh status` prints `DIFFERS ... -> ./sync.sh reference` under `reference settings:`.
+When the person changed the parent profile ("Default") or a chosen app setting in iTerm2's Settings window, `./sync.sh status` prints `DIFFERS ... -> ./sync.sh reference` under `reference settings:`. It does so too when iTerm2 wrote a parent-profile key at its default value: the parent profile is compared key by key, the app settings by value.
 
 1. Run `./sync.sh reference`. It only reads iTerm2's preferences (`defaults export`) and writes `iterm2/reference/`. A Settings change made seconds before may not be in the export yet; run it again if the change is missing.
 2. Read both files in full before committing: they go to anyone who copies the repo, so they hold no path in the home folder, user name, host name, GUID or token. Leave out a key you are unsure of and tell the person.

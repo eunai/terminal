@@ -85,39 +85,39 @@ test_status_reports_a_changed_setting_with_the_refresh_command() {
   assert_not_contains "$(reference_block)" "DIFFERS" "status after the refresh"
 }
 
-# iTerm2 writes many settings at their default value; presence alone is not a change.
-test_status_compares_values_not_which_keys_are_present() {
+# iTerm2 writes many app settings at their default value: an absent app setting counts as its
+# default, and status compares the chosen app settings by value.
+test_status_compares_the_app_settings_by_value() {
   sandbox
   prefs_edit 'del d["EnableProxyIcon"]; del d["DimInactiveSplitPanes"]'
   "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "reference failed"
   assert_eq "$(json_get "$ROOT/$APP_REL" '[d["settings"]["EnableProxyIcon"], d["settings"]["DimInactiveSplitPanes"]]')" "[False, True]" "an unset app setting is copied at iTerm2's built-in default"
   prefs_edit 'd["EnableProxyIcon"] = False; d["DimInactiveSplitPanes"] = True'
   parent_edit 'p["Transparency"] = 0; p["Horizontal Spacing"] = 1'
-  assert_not_contains "$(reference_block)" "DIFFERS" "settings written at their default value, numbers written as integers"
-  # Parent-profile keys the copy does not hold, written at iTerm2's built-in default.
-  parent_edit 'p["Enable Triggers in Interactive Apps"] = True; p["Visual Bell"] = False; p["Unlimited Scrollback"] = False'
-  assert_not_contains "$(reference_block)" "DIFFERS" "parent-profile keys written at their default value"
-  # A held key at a default that iTerm2's source names by a constant ("No": the home folder).
-  parent_edit 'del p["Custom Directory"]'
-  assert_not_contains "$(reference_block)" "DIFFERS" "a held key at a named default goes"
+  assert_not_contains "$(reference_block)" "DIFFERS" "app settings written at their default value, numbers written as integers"
+  # The toolbelt setting has no known default: present or absent is the comparison.
+  prefs_edit 'del d["ToolbeltTools"]'
+  assert_contains "$(reference_block)" "  DIFFERS  $APP_REL differs from iTerm2's app settings -> ./sync.sh reference" "the toolbelt setting goes"
+  "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "refresh failed"
+  assert_eq "$(json_get "$ROOT/$APP_REL" '"ToolbeltTools" in d["settings"]')" "False" "an unset toolbelt setting is left out"
+  assert_not_contains "$(reference_block)" "DIFFERS" "status after the refresh"
 }
 
-test_status_reports_a_parent_profile_key_that_appears_at_another_value() {
+# The parent profile's copy is compared as it is: a key written at its default is a difference too,
+# and the refresh clears it.
+test_status_compares_the_parent_profile_key_by_key() {
   sandbox
   "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "reference failed"
   local differs="  DIFFERS  $PARENT_REL differs from the parent profile \"Default\" -> ./sync.sh reference"
-  parent_edit 'p["Unlimited Scrollback"] = True'
-  assert_contains "$(reference_block)" "$differs" "a new key away from its default"
+  parent_edit 'p["Visual Bell"] = False'
+  assert_contains "$(reference_block)" "$differs" "a parent-profile key written at its default value"
   "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "refresh failed"
-  parent_edit 'del p["Unlimited Scrollback"]'
-  assert_contains "$(reference_block)" "$differs" "a key the copy holds away from its default goes back to the default"
+  assert_eq "$(json_get "$ROOT/$PARENT_REL" 'd["profile"]["Visual Bell"]')" "False" "the refresh took the new key"
+  assert_not_contains "$(reference_block)" "DIFFERS" "status after the refresh"
+  parent_edit 'del p["Custom Directory"]'
+  assert_contains "$(reference_block)" "$differs" "a held parent-profile key goes"
   "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "refresh failed"
-  parent_edit 'p["Some Future Key"] = False'
-  assert_contains "$(reference_block)" "$differs" "a new key with no known default"
-  # iTerm2 computes Unicode Version (9 when unset), so its map entry (8) is no default.
-  "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "refresh failed"
-  parent_edit 'p["Unicode Version"] = 8'
-  assert_contains "$(reference_block)" "$differs" "a new key that iTerm2 computes"
+  assert_not_contains "$(reference_block)" "DIFFERS" "status after the second refresh"
 }
 
 test_status_says_plainly_when_the_preferences_cannot_be_read() {
