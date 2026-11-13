@@ -41,7 +41,7 @@ Contrast targets are shared by every theme and live in [SPRITE's design doc](../
 
 - Cursor: a blinking block (`Blinking Cursor` true), green with dark text under it, like the CODENAME input field. The block shape comes from the parent profile: iTerm2 dropped `Cursor Type` from the profile because it equals the parent's value.
 - Fonts as SPRITE: Share Tech Mono 18 for text, JetBrains Mono Nerd Font Mono 14 for icons and other non-ASCII. Its wide squared capitals are close to the screen's lettering too.
-- Status bar: username, working directory, git, a spring and the job, as SPRITE's. The layout sets no text or background color, and auto-rainbow is off.
+- Status bar: git and a fixed spacer. Its text colors are not palette colors: iTerm2's auto-rainbow, set to Automatic in the layout, writes its own colors into it.
 - Every other setting (transparency, blur, keyboard map, ligatures, inherited parent profile) matches SPRITE's profile.
 
 ## Prompt
