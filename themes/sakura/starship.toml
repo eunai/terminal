@@ -2,14 +2,14 @@
 
 # SAKURA — cherry blossom at night: blossom pink text on a plum near-black
 # Labels on the background in ANSI names, so they follow palette.json beside this file.
-# One panel: the SAKURA tag, dark on leaf green, the cursor's color (fixed hex).
+# One panel: the SAKURA tag, dark on deep blossom pink, the cursor's color (fixed hex).
 # white = label names (blossom pink), bright-white = values (near-white pink), red = failure.
 # bash/bashrc loads this file when ITERM_PROFILE is SAKURA.
 
 add_newline = true
 
 format = """
-[ SAKURA ](fg:#1A1418 bg:#7FB685 bold)\
+[ SAKURA ](fg:#1A1418 bg:#FF8FA8 bold)\
 $directory\
 $git_branch\
 $git_status\
@@ -53,5 +53,5 @@ success_symbol = ""
 format = "[The petals fall. \\[$status\\]](red)\n"
 
 [character]
-success_symbol = "[▮](green)"
+success_symbol = "[▮](white)"
 error_symbol = "[▮](red)"

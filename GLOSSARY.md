@@ -31,7 +31,7 @@ The theme taken from Otacon's photo viewer ("SPRITE Ver.2.21").
 The theme taken from the city of Suramar at dusk in *World of Warcraft: Legion*: a lifted violet night sky, lavender stone and the fel-green beam. A dark theme with a mid-dark background rather than a near-black one.
 
 **SAKURA**:
-The theme taken from a subject, cherry blossom at night: blossom pink text on a plum near-black, with a leaf-green cursor and tag.
+The theme taken from a subject, cherry blossom at night: blossom pink text on a plum near-black, with a deep blossom pink cursor and tag.
 _Avoid_: pink theme, cherry theme
 
 **NODE**:

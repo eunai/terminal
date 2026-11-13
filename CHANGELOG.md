@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The window theme (Settings › Appearance › General › Theme) is now **Minimal**: the title bar, tab bar and toolbelt take the terminal background of the active tab's theme, so SPRITE's chrome is light in both macOS modes. The reference settings copy the window theme with the other app settings, and `./sync.sh status` reports a change to it.
+- SAKURA's cursor and tag are a deep blossom pink (`#FF8FA8`) instead of leaf green, so the cursor no longer looks like NODE's green one. The prompt mark after a success is the text's pink (`white`), and ANSI green and bright green move to a spring green (`#89A46F`, `#A1BD87`), further from NODE's green. Run `./sync.sh push sakura` to apply it.
 
 ## [2.1.0] - 2026-11-13
 
