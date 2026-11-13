@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-11-13
+
 ### Changed
 
 - The window theme (Settings › Appearance › General › Theme) is now **Minimal**: the title bar, tab bar and toolbelt take the terminal background of the active tab's theme, so SPRITE's chrome is light in both macOS modes. The reference settings copy the window theme with the other app settings, and `./sync.sh status` reports a change to it.
@@ -66,7 +68,8 @@ First release.
 - A test suite (`tests/run.sh`) that runs on temporary copies and never touches real profiles, with GitHub Actions running it on macOS and on Windows in Git Bash.
 - Git hooks that check commit messages (Conventional Commits) and script shebangs.
 
-[Unreleased]: https://github.com/eunai/terminal/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/eunai/terminal/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/eunai/terminal/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/eunai/terminal/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/eunai/terminal/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/eunai/terminal/compare/v1.0.0...v1.0.1
