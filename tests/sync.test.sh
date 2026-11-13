@@ -262,22 +262,36 @@ recorded_guid() {
   esac
 }
 
+# shared_setting PROFILE EXPR: EXPR over the theme profile `p`, where a key the profile leaves out
+# reads from the reference parent profile.
+shared_setting() {
+  python3 -I -c '
+import collections, json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+parent = json.load(open(sys.argv[2], encoding="utf-8"))["profile"]
+p = collections.ChainMap(d["Profiles"][0], parent)
+print(eval(sys.argv[3]))' "$1" "$ROOT/iterm2/reference/parent-profile.json" "$2"
+}
+
 # The four themes share one font size, no transparency or blur, the left Option key as Esc+, and one
 # status bar (a git component and a fixed spacer, auto-rainbow style 3): the owner's decision in #51.
+# A theme profile leaves out a setting equal to the parent profile's value (iTerm2 drops such keys on
+# a Settings edit, and the owner keeps profiles minimal), so a missing key reads as the value in the
+# reference parent profile, iterm2/reference/parent-profile.json. A key missing from both fails.
 test_every_theme_has_the_shared_font_window_key_and_status_bar_settings() {
   sandbox
   local t f first=""
   for t in sprite node phosphor suramar; do
     f="$ROOT/iterm2/$t/profile.json"
-    assert_eq "$(json_get "$f" 'p["Normal Font"]')" "ShareTechMono-Regular 14" "$t normal font"
-    assert_eq "$(json_get "$f" 'p["Non Ascii Font"]')" "JetBrainsMonoNFM-Regular 10" "$t non-ASCII font"
-    assert_eq "$(json_get "$f" 'p["Transparency"] == 0')" "True" "$t transparency"
-    assert_eq "$(json_get "$f" 'p["Blur"]')" "False" "$t blur"
-    assert_eq "$(json_get "$f" 'p["Option Key Sends"]')" "2" "$t left Option key sends Esc+"
-    assert_eq "$(json_get "$f" 'p["Show Status Bar"]')" "True" "$t shows the status bar"
-    assert_eq "$(json_get "$f" '[c["class"] for c in p["Status Bar Layout"]["components"]]')" "['iTermStatusBarGitComponent', 'iTermStatusBarFixedSpacerComponent']" "$t status bar components"
-    assert_eq "$(json_get "$f" 'p["Status Bar Layout"]["advanced configuration"]["auto-rainbow style"]')" "3" "$t auto-rainbow style"
-    local bar; bar="$(json_get "$f" 'json.dumps(p["Status Bar Layout"], sort_keys=True)')"
+    assert_eq "$(shared_setting "$f" 'p["Normal Font"]')" "ShareTechMono-Regular 14" "$t normal font"
+    assert_eq "$(shared_setting "$f" 'p["Non Ascii Font"]')" "JetBrainsMonoNFM-Regular 10" "$t non-ASCII font"
+    assert_eq "$(shared_setting "$f" 'p["Transparency"] == 0')" "True" "$t transparency"
+    assert_eq "$(shared_setting "$f" 'p["Blur"]')" "False" "$t blur"
+    assert_eq "$(shared_setting "$f" 'p["Option Key Sends"]')" "2" "$t left Option key sends Esc+"
+    assert_eq "$(shared_setting "$f" 'p["Show Status Bar"]')" "True" "$t shows the status bar"
+    assert_eq "$(shared_setting "$f" '[c["class"] for c in p["Status Bar Layout"]["components"]]')" "['iTermStatusBarGitComponent', 'iTermStatusBarFixedSpacerComponent']" "$t status bar components"
+    assert_eq "$(shared_setting "$f" 'p["Status Bar Layout"]["advanced configuration"]["auto-rainbow style"]')" "3" "$t auto-rainbow style"
+    local bar; bar="$(shared_setting "$f" 'json.dumps(p["Status Bar Layout"], sort_keys=True)')"
     [[ -z "$first" ]] && first="$bar"
     assert_eq "$bar" "$first" "$t status bar equals SPRITE's"
   done

@@ -183,7 +183,7 @@
               "knobs": {
                 "maxwidth": 1.7976931348623157e+308,
                 "iTermStatusBarGitComponentPollingIntervalKey": 2,
-                "base: compression resistance": 1,
+                "base: priority": 5,
                 "shared text color": {
                   "Red Component": 0.8600031733512878,
                   "Color Space": "P3",
@@ -191,7 +191,7 @@
                   "Alpha Component": 1,
                   "Green Component": 0.6414334774017334
                 },
-                "base: priority": 5,
+                "base: compression resistance": 1,
                 "minwidth": 0
               },
               "layout advanced configuration dictionary value": {
@@ -322,9 +322,9 @@
         "Color Space": "sRGB"
       },
       "Keyboard Map": {
-        "0xf703-0x280000": {
-          "Text": "f",
-          "Action": 10
+        "0x7f-0x80000": {
+          "Text": "0x1b 0x7f",
+          "Action": 11
         },
         "0xf702-0x280000": {
           "Text": "b",
@@ -346,13 +346,13 @@
           "Text": "0x5",
           "Action": 11
         },
-        "0x7f-0x80000": {
-          "Text": "0x1b 0x7f",
-          "Action": 11
-        },
         "0xf728-0x0": {
           "Text": "0x4",
           "Action": 11
+        },
+        "0xf703-0x280000": {
+          "Text": "f",
+          "Action": 10
         }
       },
       "Ansi 14 Color": {
@@ -558,7 +558,6 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Blur": false,
       "Ansi 1 Color (Light)": {
         "Red Component": 0.9490196078431372,
         "Green Component": 0.24705882352941178,
@@ -652,6 +651,7 @@
         "Color Space": "sRGB"
       },
       "Only The Default BG Color Uses Transparency": true,
+      "Option Key Sends": 2,
       "Blink Allowed": true,
       "Ansi 15 Color": {
         "Red Component": 0.8666666666666667,
@@ -667,7 +667,6 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Transparency": 0,
       "Ansi 2 Color (Light)": {
         "Red Component": 0.43529411764705883,
         "Green Component": 0.6823529411764706,
@@ -749,8 +748,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Enable Triggers in Interactive Apps": true,
-      "Option Key Sends": 2
+      "Enable Triggers in Interactive Apps": true
     }
   ]
 }

@@ -19,7 +19,7 @@ Every change ends the same way: `tests/run.sh` passes, `./sync.sh status` prints
 
 ## Change other profile settings (font, blur, cursor shape)
 
-Edit the non-color keys in `iterm2/<theme>/profile.json`, then `./sync.sh push <theme>`. If the person changed a setting in iTerm2's Settings window instead (a Settings edit), run `./sync.sh pull <theme>` and keep what comes back: iTerm2 leaves out keys equal to the parent profile's value, and the repo does not write them back. Tests check a profile's identity (Name, Guid, parent profile), what the repo owns (palette, auto-swatches, presets), and the settings the four themes share: font and size, transparency, blur, left Option key and status bar. Change a shared setting in all four profiles, in `tests/sync.test.sh`, in each `design.md` and in `docs/changed-settings.md` together.
+Edit the non-color keys in `iterm2/<theme>/profile.json`, then `./sync.sh push <theme>`. If the person changed a setting in iTerm2's Settings window instead (a Settings edit), run `./sync.sh pull <theme>` and keep what comes back: iTerm2 leaves out keys equal to the parent profile's value, and the repo does not write them back. Tests check a profile's identity (Name, Guid, parent profile), what the repo owns (palette, auto-swatches, presets), and the settings the four themes share: font and size, transparency, blur, left Option key and status bar, where a key the profile leaves out counts as its value in the reference parent profile. Change a shared setting in all four profiles, in `tests/sync.test.sh`, in each `design.md` and in `docs/changed-settings.md` together.
 
 ## Refresh the reference settings
 

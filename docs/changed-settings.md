@@ -6,7 +6,7 @@ The iTerm2 settings the owner changed from iTerm2's defaults, with each value an
 
 - **Parent profile**: iTerm2's profile named "Default" ([`parent-profile.json`](../iterm2/reference/parent-profile.json)). A theme takes from it every setting it leaves out; a setting a theme sets itself wins.
 - **App setting**: one of iTerm2's app settings, for every profile ([`app-settings.json`](../iterm2/reference/app-settings.json)).
-- **Theme profile**: set in each of the four themes' `iterm2/<theme>/profile.json`, the same in all four unless the row says otherwise.
+- **Theme profile**: the same in all four themes unless the row says otherwise, set in each theme's `iterm2/<theme>/profile.json` or, where it equals the parent profile's value, left out there and taken from the parent profile.
 
 A reason marked **open** is one the repo's documents do not give; the owner adds it.
 
