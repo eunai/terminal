@@ -182,6 +182,41 @@ test_suramar_prompt_has_one_panel_and_ansi_names_elsewhere() {
   assert_eq "$(grep -vE 'bg:|^#' "$cfg" | grep -cE '#[0-9A-Fa-f]{6}')" "0" "fixed hex outside the panel"
 }
 
+test_shell_in_sakura_profile_uses_sakura_prompt() {
+  sandbox; link_home
+  local out; out="$(shell_prompt ITERM_PROFILE=SAKURA | strip_sgr)"
+  assert_contains "$out" " SAKURA "
+  assert_contains "$out" "DIR : "
+  assert_not_contains "$out" " PHOSPHOR "
+  assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
+}
+
+test_sakura_prompt_shows_labels_and_no_petals_line_on_success() {
+  sandbox
+  local out; out="$(render "$ROOT/themes/sakura/starship.toml" --status=0 | strip_sgr)"
+  assert_contains "$out" " SAKURA "
+  assert_contains "$out" "DIR : …/lockpaw"
+  assert_contains "$out" "BRANCH : main"
+  assert_contains "$out" "▮"
+  assert_not_contains "$out" "petals"
+  assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
+}
+
+test_sakura_prompt_says_the_petals_fall_with_exit_code_on_failure() {
+  sandbox
+  local out; out="$(render "$ROOT/themes/sakura/starship.toml" --status=1 | strip_sgr)"
+  assert_contains "$out" "The petals fall. [1]"
+  out="$(render "$ROOT/themes/sakura/starship.toml" --status=127 | strip_sgr)"
+  assert_contains "$out" "The petals fall. [127]"
+}
+
+test_sakura_prompt_has_one_panel_and_ansi_names_elsewhere() {
+  sandbox
+  local cfg="$ROOT/themes/sakura/starship.toml"
+  assert_eq "$(grep -cE 'bg:' "$cfg")" "1" "panels (bg:) in SAKURA config"
+  assert_eq "$(grep -vE 'bg:|^#' "$cfg" | grep -cE '#[0-9A-Fa-f]{6}')" "0" "fixed hex outside the panel"
+}
+
 test_login_shell_without_homebrew_prints_no_error() {
   sandbox; link_home
   local out; out="$(env -u ITERM_PROFILE HOMEBREW_PREFIX="$TMP_BASE/no-homebrew" HOME="$HOME" TERM=xterm-256color bash -lic exit 2>&1)"

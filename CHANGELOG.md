@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **SAKURA**, cherry blossom at night: a dark theme with saturated blossom pink text on a plum near-black, a leaf-green blinking cursor and tag, and the failure line "The petals fall.". The first theme from a subject rather than a screen or a scene. Push it with `./sync.sh push sakura` and pick the SAKURA profile in iTerm2; NODE stays the default profile.
+
 ## [2.0.0] - 2026-11-13
 
 ### Added

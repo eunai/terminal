@@ -15,7 +15,7 @@ Each part says what it needs. Take any part on its own.
 
 ### A theme
 
-A theme's iTerm2 profile is one file: [`iterm2/<theme>/profile.json`](../iterm2/), where `<theme>` is `sprite`, `node`, `phosphor` or `suramar`.
+A theme's iTerm2 profile is one file: [`iterm2/<theme>/profile.json`](../iterm2/), where `<theme>` is `sprite`, `node`, `phosphor`, `suramar` or `sakura`.
 
 1. Copy it into iTerm2's Dynamic Profiles folder, under the theme's name:
 
@@ -59,7 +59,7 @@ No command applies the reference settings: `./sync.sh reference` only copies the
 Each theme has a Starship prompt, [`themes/<theme>/starship.toml`](../themes/). It needs Starship (`brew install starship`), the fonts, and `eval "$(starship init bash)"` in your shell's startup file.
 
 - **One prompt everywhere:** copy the theme's file to `~/.config/starship.toml`.
-- **The prompt that matches each window**, as the owner has it: [`bash/bashrc`](../bash/bashrc) reads iTerm2's profile name from `ITERM_PROFILE` once per shell and points `STARSHIP_CONFIG` at that theme's file (`SPRITE`, `NODE`, `PHOSPHOR` or `SURAMAR`); any other window uses `~/.config/starship.toml`, which the owner links to NODE's. To do this without the rest of `bashrc`, copy its "Prompt per theme" block into your own startup file and set `_terminal_root` to the folder that holds `themes/`.
+- **The prompt that matches each window**, as the owner has it: [`bash/bashrc`](../bash/bashrc) reads iTerm2's profile name from `ITERM_PROFILE` once per shell and points `STARSHIP_CONFIG` at that theme's file (`SPRITE`, `NODE`, `PHOSPHOR`, `SURAMAR` or `SAKURA`); any other window uses `~/.config/starship.toml`, which the owner links to NODE's. To do this without the rest of `bashrc`, copy its "Prompt per theme" block into your own startup file and set `_terminal_root` to the folder that holds `themes/`.
 
 ### The Bash startup files
 
@@ -201,6 +201,7 @@ Check: `./sync.sh status` prints `ok       live <theme>.json matches` for every 
 ./sync.sh push node
 ./sync.sh push phosphor
 ./sync.sh push suramar
+./sync.sh push sakura
 ```
 
 The first push of a theme makes iTerm2's Dynamic Profiles folder and the theme's live profile; iTerm2 loads it at once. A later Settings edit to a theme comes back into the repo with `./sync.sh pull <theme>`.
@@ -238,5 +239,5 @@ Reboot once, so the launchd PATH and the login shell apply everywhere.
 ## Check a finished setup
 
 - `./sync.sh status` prints only `ok` lines.
-- `python3 tools/contrast.py <theme>` prints only `ok` grades, for `sprite`, `node`, `phosphor` and `suramar`.
+- `python3 tools/contrast.py <theme>` prints only `ok` grades, for `sprite`, `node`, `phosphor`, `suramar` and `sakura`.
 - `printf '#A33A2E and #2E6BA3 and #C9CFC2\n'` shows three swatches in every theme's window (auto-swatches).

@@ -11,10 +11,10 @@ esac
 [[ -r "/opt/homebrew/etc/profile.d/bash_completion.sh" ]] && . "/opt/homebrew/etc/profile.d/bash_completion.sh"
 
 # Prompt per theme, chosen once per shell from iTerm2's profile name (ITERM_PROFILE: "SPRITE",
-# "NODE", "PHOSPHOR", "SURAMAR"; "SPRITE Ver.2.21" is SPRITE's old name, kept for a live profile
-# not yet pushed and shells started before the push). SPRITE, NODE, PHOSPHOR and SURAMAR each get
-# their own Starship config; anything else (no profile, another profile, another terminal, SSH) uses
-# ~/.config/starship.toml, which links to NODE's, the default profile's prompt.
+# "NODE", "PHOSPHOR", "SURAMAR", "SAKURA"; "SPRITE Ver.2.21" is SPRITE's old name, kept for a live
+# profile not yet pushed and shells started before the push). SPRITE, NODE, PHOSPHOR, SURAMAR and
+# SAKURA each get their own Starship config; anything else (no profile, another profile, another
+# terminal, SSH) uses ~/.config/starship.toml, which links to NODE's, the default profile's prompt.
 _terminal_root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 _terminal_theme=""
 case "${ITERM_PROFILE:-}" in
@@ -22,6 +22,7 @@ case "${ITERM_PROFILE:-}" in
   NODE) _terminal_theme=node ;;
   PHOSPHOR) _terminal_theme=phosphor ;;
   SURAMAR) _terminal_theme=suramar ;;
+  SAKURA) _terminal_theme=sakura ;;
 esac
 if [[ -n "$_terminal_theme" ]]; then
   export STARSHIP_CONFIG="$_terminal_root/themes/$_terminal_theme/starship.toml"

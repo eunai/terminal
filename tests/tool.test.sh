@@ -25,7 +25,7 @@ test_sync_subcommands_read_a_theme_as_sync_sh_does() {
   for cmd in status pull push; do
     out="$(tool "$cmd" nerd 2>&1)"; rc=$?
     assert_status "$rc" 2 "$cmd nerd"
-    assert_eq "$out" "unknown theme: nerd"$'\n'"usage: terminal-themes {status|pull|push} [theme]"$'\n'"       terminal-themes reference"$'\n'"themes: node phosphor sprite suramar" "$cmd nerd output"
+    assert_eq "$out" "unknown theme: nerd"$'\n'"usage: terminal-themes {status|pull|push} [theme]"$'\n'"       terminal-themes reference"$'\n'"themes: node phosphor sakura sprite suramar" "$cmd nerd output"
   done
   assert_eq "$(ls "$LIVE_DIR" 2>/dev/null)" "" "nothing written"
   tool push >/dev/null || fail "push without theme failed"
@@ -36,7 +36,7 @@ test_contrast_file_prints_what_the_contrast_subcommand_prints() {
   sandbox
   "$ROOT/sync.sh" push node >/dev/null || fail "push node failed"
   local t direct sub rc_direct rc_sub
-  for t in sprite node phosphor suramar nerd; do
+  for t in sprite node phosphor suramar sakura nerd; do
     direct="$(python3 -I "$ROOT/tools/contrast.py" "$t" 2>&1)"; rc_direct=$?
     sub="$(tool contrast "$t" 2>&1)"; rc_sub=$?
     assert_eq "$sub" "$direct" "contrast $t output"

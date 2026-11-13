@@ -81,12 +81,25 @@ test_suramar_grades_one_mid_dark_palette_and_its_one_panel() {
   assert_not_contains "$out" "LOW" "grades"
 }
 
+test_sakura_grades_one_dark_palette_and_its_one_panel() {
+  sandbox
+  "$ROOT/sync.sh" push sakura >/dev/null
+  local out; out="$(python3 -I "$ROOT/tools/contrast.py" sakura)" || fail "exit status: $out"
+  assert_eq "$(grep -c '^== .* background' <<<"$out")" "1" "palettes"
+  assert_contains "$out" "== SAKURA palette  background #1A1418"
+  assert_not_contains "$(grep 'Ansi 7 Color' <<<"$out")" "no target" "ANSI 7 is text on the dark background"
+  assert_contains "$out" "== Starship panels"
+  assert_eq "$(grep -c ' on #' <<<"$out")" "1" "panels"
+  assert_contains "$(grep ' on #' <<<"$out")" "#1A1418 on #7FB685" "the SAKURA tag panel"
+  assert_not_contains "$out" "LOW" "grades"
+}
+
 test_build_tool_and_contrast_print_the_same_unknown_theme_message() {
   sandbox
   local build contrast
   build="$(python3 -I "$ROOT/iterm2/build.py" build nerd 2>&1)" && fail "build.py exit status 0"
   contrast="$(python3 -I "$ROOT/tools/contrast.py" nerd 2>&1)" && fail "contrast.py exit status 0"
-  assert_eq "$build" "unknown theme 'nerd'; themes: node phosphor sprite suramar" "build.py message"
+  assert_eq "$build" "unknown theme 'nerd'; themes: node phosphor sakura sprite suramar" "build.py message"
   assert_eq "$contrast" "$build" "contrast.py message"
 }
 
