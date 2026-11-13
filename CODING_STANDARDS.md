@@ -8,11 +8,11 @@ Name domain concepts with the terms in `GLOSSARY.md`. An _Avoid_ list applies on
 
 ## Existing commands keep working
 
-When a tool or `sync.sh` gains an argument, its old call keeps working with a default (`sprite` for a theme), and a test calls it the old way. The spec for NODE asked for this and the first build of it broke `build-iterm.py build` (now `iterm2/build.py build`). When a command moves, a wrapper keeps the old call: `./sync.sh`, `./install.sh`, `tools/contrast.py` and `iterm2/build.py` start `terminal-themes` with the same arguments, output and exit status.
+When a tool or `sync.sh` gains an argument, its old call keeps working with a default (`sprite` for a theme), and a test calls it the old way. The spec for NODE asked for this and the first build of it broke `build-iterm.py build` (now `iterm2/build.py build`). When a command moves, a wrapper keeps the old call: `./sync.sh`, `tools/contrast.py` and `iterm2/build.py` start `terminal-themes` with the same arguments, output and exit status.
 
 ## Theme facts live in the Theme module
 
-`src/terminal_themes/theme.py` is the one place that knows a theme: lookup and the unknown-theme message, the default theme, palette pair or single palette, hex to iTerm2 conversion, preset names and the live profile's location (from `HOME`, so tests redirect it). The rest of the tool (the sync decisions, the install steps, the contrast check, the profile build) asks it rather than reading `themes/` itself.
+`src/terminal_themes/theme.py` is the one place that knows a theme: lookup and the unknown-theme message, the default theme, palette pair or single palette, hex to iTerm2 conversion, preset names and the live profile's location (from `HOME`, so tests redirect it). The rest of the tool (the sync decisions, the reference settings, the contrast check, the profile build) asks it rather than reading `themes/` itself.
 
 ## Tests drive commands from outside
 

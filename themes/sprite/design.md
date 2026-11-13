@@ -52,7 +52,7 @@ These targets are shared by every theme; other themes' design docs point here. W
 | Starship panels (`fg:` on `bg:` in the theme's `starship.toml`) | 4.5 |
 | ANSI 7 and 15, only on a dark background (where they are text, not surfaces) | 4.5 |
 
-The profile's 1% transparency with blur barely shifts the background; ratios assume an opaque one.
+The profile is opaque (transparency 0, blur off), so the background on screen is the palette's color and the ratios are the ones you see.
 
 ## Cursor
 
@@ -60,16 +60,20 @@ The cursor blinks: iTerm2 sets it in the profile (`Blinking Cursor` true); its b
 
 ## Status bar
 
-The profile shows a status bar with the username, the working directory, git, a spring and the job. The layout sets no text or background color, and auto-rainbow is off.
+The profile shows the status bar every theme shares: git and a fixed spacer. Its text colors are not palette colors: iTerm2's auto-rainbow, set to Automatic in the layout (`auto-rainbow style` 3), writes its own colors into it. The layout is a copy of NODE's; change it in all four profiles at once.
+
+## Window and keys
+
+Shared by every theme: no transparency and no blur, so the background is the palette's color exactly, and the left Option key sends `Esc+` (`Option Key Sends` 2), so Option with a letter reaches Bash as Meta (Option+B and Option+F move by word) in every window.
 
 ## Fonts
 
 | Use | Font | Why |
 |---|---|---|
-| Text | Share Tech Mono 18 | Squared techno monospace; the closest match to the screen's wide capitals. It has a single weight, so `Use Bold Font` is off and bold text uses the brighter bold color. |
-| Icons and other non-ASCII | JetBrains Mono Nerd Font Mono 14 | Share Tech Mono has no Nerd Font glyphs. iTerm2's non-ASCII font fills them in. |
+| Text | Share Tech Mono 14 | Squared techno monospace; the closest match to the screen's wide capitals. It has a single weight, so `Use Bold Font` is off and bold text uses the brighter bold color. |
+| Icons and other non-ASCII | JetBrains Mono Nerd Font Mono 10 | Share Tech Mono has no Nerd Font glyphs. iTerm2's non-ASCII font fills them in. |
 
-The non-ASCII font is 14 while text is 18; raise it in [`iterm2/sprite/profile.json`](../../iterm2/sprite/profile.json) if icons look small next to text. Ligatures are on. Hack and Iosevka Nerd Fonts are also installed if a swap is wanted.
+Every theme uses these two fonts at these sizes. 14 is the size the owner reached in every window with four presses of Cmd+- from the earlier 18, so a new window now opens at it; the non-ASCII font keeps its 4 pt gap below the text (see [the font size research](../../docs/research/20261111_0916-default-profile-inheritance-and-font-size/README.md)). Raise the non-ASCII font in [`iterm2/sprite/profile.json`](../../iterm2/sprite/profile.json) if icons look small next to text. Ligatures are on. Hack and Iosevka Nerd Fonts are also installed if a swap is wanted.
 
 ## Prompt
 
@@ -88,4 +92,4 @@ I'm sorry -- you need to take another one. [1]
 
 ## iTerm2 global settings
 
-Set by `install.sh`, apply to every profile: Automatic theme (`TabStyleWithAutomaticOption = 4`; see Chrome above), margins 14 px sides and 10 px top and bottom, PHOSPHOR as the default profile (SPRITE is picked per window). Each theme's profile inherits from the parent profile, the Mac's own profile named "Default", through `Dynamic Profile Parent Name`, so it finds that profile on any Mac (its GUID differs per Mac); where no profile has that name, iTerm2 uses the default profile as the parent. `iterm2/build.py` writes the name and drops any `Dynamic Profile Parent GUID`, which iTerm2 would prefer over the name, so a push or pull never brings the GUID back.
+iTerm2's app settings apply to every profile and are set by hand in iTerm2's Settings window, as [the manual setup guide](../../docs/manual-setup.md) says: the Automatic theme (`TabStyleWithAutomaticOption = 4`; see Chrome above), the margins and the other settings in the reference settings ([`iterm2/reference/app-settings.json`](../../iterm2/reference/app-settings.json), explained in [the list of changed settings](../../docs/changed-settings.md)), and NODE as the default profile (SPRITE is picked per window). Each theme's profile inherits from the parent profile, the Mac's own profile named "Default", through `Dynamic Profile Parent Name`, so it finds that profile on any Mac (its GUID differs per Mac); where no profile has that name, the theme inherits nothing and takes iTerm2's built-in values for every setting it leaves out. `iterm2/build.py` writes the name and drops any `Dynamic Profile Parent GUID`, which iTerm2 would prefer over the name, so a push or pull never brings the GUID back.

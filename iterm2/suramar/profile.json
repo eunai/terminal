@@ -181,9 +181,9 @@
             "class": "iTermStatusBarGitComponent",
             "configuration": {
               "knobs": {
-                "minwidth": 0,
+                "maxwidth": 1.7976931348623157e+308,
                 "iTermStatusBarGitComponentPollingIntervalKey": 2,
-                "base: priority": 5,
+                "base: compression resistance": 1,
                 "shared text color": {
                   "Red Component": 0.8600031733512878,
                   "Color Space": "P3",
@@ -191,11 +191,11 @@
                   "Alpha Component": 1,
                   "Green Component": 0.6414334774017334
                 },
-                "base: compression resistance": 1,
-                "maxwidth": 1.7976931348623157e+308
+                "base: priority": 5,
+                "minwidth": 0
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 1,
+                "algorithm": 0,
                 "remove empty components": false,
                 "font": ".SFNS-Regular 12",
                 "auto-rainbow style": 3,
@@ -204,23 +204,22 @@
             }
           },
           {
-            "class": "iTermStatusBarSpringComponent",
+            "class": "iTermStatusBarFixedSpacerComponent",
             "configuration": {
               "knobs": {
-                "base: compression resistance": 1,
                 "base: priority": 5,
-                "iTermStatusBarSpringComponentSpringConstantKey": 0.01,
+                "iTermStatusBarFixedSpacerComponentWidthKnob": 5,
+                "base: compression resistance": 1,
                 "shared text color": {
                   "Red Component": 0.8600050806999207,
                   "Color Space": "P3",
                   "Blue Component": 0.7688186764717102,
                   "Alpha Component": 1,
                   "Green Component": 0.6414304971694946
-                },
-                "iTermStatusBarSpringComponentSizeMultipleKey": 1
+                }
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 1,
+                "algorithm": 0,
                 "remove empty components": false,
                 "font": ".SFNS-Regular 12",
                 "auto-rainbow style": 3,
@@ -230,9 +229,9 @@
           }
         ],
         "advanced configuration": {
-          "algorithm": 1,
+          "algorithm": 0,
           "remove empty components": false,
-          "font": ".AppleSystemUIFont 12",
+          "font": ".SFNS-Regular 12",
           "auto-rainbow style": 3,
           "draw separator between status bar and terminal": false
         }
@@ -544,7 +543,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Normal Font": "ShareTechMono-Regular 18",
+      "Normal Font": "ShareTechMono-Regular 14",
       "Selection Color (Dark)": {
         "Red Component": 0.6039215686274509,
         "Green Component": 0.6352941176470588,
@@ -559,7 +558,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Blur": true,
+      "Blur": false,
       "Ansi 1 Color (Light)": {
         "Red Component": 1.0,
         "Green Component": 0.42745098039215684,
@@ -675,7 +674,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Transparency": 0.01,
+      "Transparency": 0,
       "Triggers Use Interpolated Strings": true,
       "Ansi 3 Color (Dark)": {
         "Red Component": 1.0,
@@ -705,7 +704,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Non Ascii Font": "JetBrainsMonoNFM-Regular 14",
+      "Non Ascii Font": "JetBrainsMonoNFM-Regular 10",
       "Ansi 11 Color (Dark)": {
         "Red Component": 1.0,
         "Green Component": 0.7803921568627451,
@@ -750,7 +749,8 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Enable Triggers in Interactive Apps": true
+      "Enable Triggers in Interactive Apps": true,
+      "Option Key Sends": 2
     }
   ]
 }

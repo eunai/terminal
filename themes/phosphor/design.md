@@ -45,9 +45,10 @@ Contrast targets are shared by every theme and live in [SPRITE's design doc](../
 ## Cursor and fonts
 
 - Cursor: a blinking block (`Blinking Cursor` true; the block shape comes from the parent profile), amber with dark text under it.
-- Fonts as SPRITE and NODE: Share Tech Mono 18 for text, JetBrains Mono Nerd Font Mono 14 for icons and other non-ASCII. The Pip-Boy's own font, Monofonto, is not on Homebrew; the person chose Share Tech Mono.
-- Status bar: username, working directory and a spring. Its text colors are not palette colors: iTerm2's auto-rainbow, set to Automatic in the layout, writes its own colors into it.
-- Every other setting (transparency, blur, keyboard map, ligatures, inherited parent profile) started from NODE's profile; Settings edits made later are kept, so the two may differ.
+- Fonts as every theme: Share Tech Mono 14 for text, JetBrains Mono Nerd Font Mono 10 for icons and other non-ASCII (SPRITE's design doc says why 14). The Pip-Boy's own font, Monofonto, is not on Homebrew; the person chose Share Tech Mono.
+- Status bar: git and a fixed spacer, the layout every theme shares (NODE's). Its text colors are not palette colors: iTerm2's auto-rainbow, set to Automatic in the layout, writes its own colors into it.
+- Window and keys as every theme: no transparency, no blur, the left Option key sends `Esc+`.
+- Every other setting (keyboard map, ligatures, inherited parent profile) started from NODE's profile; Settings edits made later are kept, so the two may differ.
 
 ## Prompt
 
@@ -63,4 +64,4 @@ Two lines of labels on the terminal background, with one panel for the theme tag
 - Labels as NODE: name and colon in `white` (ANSI 7, amber), value in `bright-white` (ANSI 15, pale amber). Git state is `green`. `TOOK` appears for commands over 2 s; the clock sits on the right in `white`.
 - The failure line appears only after a failed command, in `red`, with the exit code: the RobCo terminal hacking warning from *Fallout*.
 - `▮` is amber on success and red on failure.
-- `bash/bashrc` loads this config (`themes/phosphor/starship.toml`) when `ITERM_PROFILE` is `PHOSPHOR` (iTerm2), once per shell. PHOSPHOR is the default profile, so `~/.config/starship.toml` links here too: a shell outside any theme's window (no profile name, or another profile) also gets this prompt.
+- `bash/bashrc` loads this config (`themes/phosphor/starship.toml`) when `ITERM_PROFILE` is `PHOSPHOR` (iTerm2), once per shell.

@@ -1,13 +1,15 @@
 """The sync decisions: keep the checkout and iTerm2's live profiles in step.
 
-  status(name=None)   status lines: symlinks, git hooks, then per theme (one, or every theme) the
-                      live profile, the palette and the Auto-swatches triggers
+  status(name=None)   status lines: symlinks, git hooks, the reference settings, then per theme
+                      (one, or every theme) the live profile, the palette and the Auto-swatches
+                      triggers
   pull(name)          live <theme>.json -> iterm2/<theme>/profile.json -> palette.json,
                       auto-swatches/triggers.json and presets; refused over unpushed palette or
                       trigger edits
   push(name)          palette.json + triggers.json -> profile.json + presets -> live <theme>.json;
                       refused over a Settings edit
-  wrapper(prog, args) ./sync.sh's arguments: {status|pull|push} [theme], with its usage message
+  wrapper(prog, args) ./sync.sh's arguments: {status|pull|push} [theme] or reference, with its
+                      usage message
 
 A theme name must be known (the Theme module knows the themes). The last synced copy of each live
 profile is kept in .git/<theme>-last-sync.json: before the first sync, the committed profile.json
@@ -19,20 +21,21 @@ import shutil
 import subprocess
 import sys
 
-from . import checkout, theme
+from . import checkout, reference, theme
 from .build import same_json
 
+GUIDE = "docs/manual-setup.md"  # the manual setup guide, which the status lines name for a repair
 LINKS = (  # (link under HOME, target under the checkout)
     (".bash_profile", "bash/bash_profile"),
     (".bashrc", "bash/bashrc"),
-    (".config/starship.toml", "themes/phosphor/starship.toml"),
+    (".config/starship.toml", "themes/node/starship.toml"),
     (".claude/themes/terminal.json", "claude-code/terminal.json"),
     ("Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py", "auto-swatches/hex_sgr.py"),
 )
 
 
 def links():
-    """[(link, target)] as full paths: the symlinks install makes and status checks."""
+    """[(link, target)] as full paths: the symlinks status checks (the guide's Symlinks step makes them)."""
     home, root = checkout.home(), checkout.root()
     return [(f"{home}/{link}", f"{root}/{target}") for link, target in LINKS]
 
@@ -48,7 +51,7 @@ def git_output(*args):
 
 
 def hooks_path_set(root):
-    """True when core.hooksPath points at the checkout's githooks folder, as install sets it
+    """True when core.hooksPath points at the checkout's githooks folder, as the guide sets it
     ("githooks") or as worktree tools do (an absolute path to the same folder)."""
     value = git_output("-C", root, "config", "--path", "core.hooksPath")
     if value is None:
@@ -156,12 +159,14 @@ def status(name=None):
         if is_link_to(link, target):
             print(f"  ok       {link} -> {target}")
         else:
-            print(f"  BROKEN   {link} (expected symlink to {target}; run ./install.sh)")
+            print(f"  BROKEN   {link} (expected symlink to {target}; see Symlinks in {GUIDE})")
     print("git hooks:")
     if hooks_path_set(root):
         print(f"  ok       core.hooksPath -> {git_output('-C', root, 'config', 'core.hooksPath')}")
     else:
-        print("  MISSING  core.hooksPath is not githooks (run ./install.sh)")
+        print(f"  MISSING  core.hooksPath is not githooks (run git config core.hooksPath githooks; "
+              f"see Git hooks in {GUIDE})")
+    reference.status()
     for t in [name] if name else theme.names():
         print(f"{t.upper()}:")
         Sync(t).status()
@@ -176,12 +181,14 @@ def push(name):
 
 
 def wrapper(prog, args):
-    """./sync.sh {status|pull|push} [theme]: no command means status; pull and push with no theme
-    act on the tool default theme. A wrong call prints ./sync.sh's usage and exits 2."""
+    """./sync.sh {status|pull|push} [theme] | reference: no command means status; pull and push with
+    no theme act on the tool default theme; reference takes no theme and ends the program with its
+    exit status. A wrong call prints ./sync.sh's usage and exits 2."""
     names = theme.names()
 
     def usage():
         print(f"usage: {prog} {{status|pull|push}} [theme]", file=sys.stderr)
+        print(f"       {prog} reference", file=sys.stderr)
         print(f"themes: {' '.join(names)}", file=sys.stderr)
         sys.exit(2)
 
@@ -203,5 +210,7 @@ def wrapper(prog, args):
             pull(name)
         else:
             push(name)
+    elif cmd == "reference" and len(args) == 1:
+        sys.exit(reference.run())
     else:
         usage()

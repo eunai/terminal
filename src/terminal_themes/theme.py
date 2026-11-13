@@ -2,7 +2,6 @@
 
   theme.load(name) -> Theme      ends with "unknown theme ...; themes: ..." for an unknown name
   theme.names()                  the themes: the folders in themes/ with a palette.json
-  theme.folders()                every folder in themes/, palette.json or not
   theme.DEFAULT                  the theme a command acts on when given none
   Theme.live()                   the live profile: iTerm2's Dynamic Profile file for the theme
   Theme.mode_palettes()          {"Dark": colors, "Light": colors} from palette.json
@@ -59,11 +58,6 @@ def _write_json(path, data):
 
 def names():
     return sorted(p.name for p in THEMES.iterdir() if (p / "palette.json").is_file())
-
-
-def folders():
-    """Every folder in themes/, palette.json or not, in name order: what install pushes."""
-    return sorted(p.name for p in THEMES.iterdir() if p.is_dir() and not p.name.startswith("."))
 
 
 def load(name):

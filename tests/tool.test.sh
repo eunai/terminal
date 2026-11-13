@@ -6,10 +6,14 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 test_help_lists_the_subcommands() {
   sandbox
   local out cmd; out="$(tool --help)" || fail "terminal-themes --help failed: $out"
-  for cmd in status pull push install contrast build; do
+  for cmd in status pull push contrast build; do
     assert_contains "$out" "$cmd" "subcommand $cmd in the help"
   done
-  for cmd in status pull push install contrast build; do
+  assert_not_contains "$out" "install" "the help names no installer"
+  # --help, so that a tool that still had the subcommand would print its help, not run it.
+  out="$(tool install --help 2>&1)" && fail "the install subcommand exists: $out"
+  assert_contains "$out" "invalid choice: 'install'" "install is not a subcommand"
+  for cmd in status pull push contrast build; do
     out="$(tool "$cmd" --help)" || fail "terminal-themes $cmd --help failed: $out"
     assert_contains "$out" "usage: terminal-themes $cmd" "$cmd help"
   done
@@ -21,7 +25,7 @@ test_sync_subcommands_read_a_theme_as_sync_sh_does() {
   for cmd in status pull push; do
     out="$(tool "$cmd" nerd 2>&1)"; rc=$?
     assert_status "$rc" 2 "$cmd nerd"
-    assert_eq "$out" "unknown theme: nerd"$'\n'"usage: terminal-themes {status|pull|push} [theme]"$'\n'"themes: node phosphor sprite suramar" "$cmd nerd output"
+    assert_eq "$out" "unknown theme: nerd"$'\n'"usage: terminal-themes {status|pull|push} [theme]"$'\n'"       terminal-themes reference"$'\n'"themes: node phosphor sprite suramar" "$cmd nerd output"
   done
   assert_eq "$(ls "$LIVE_DIR" 2>/dev/null)" "" "nothing written"
   tool push >/dev/null || fail "push without theme failed"

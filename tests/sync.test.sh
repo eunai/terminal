@@ -33,6 +33,7 @@ test_status_without_theme_reports_every_theme_and_all_ok_after_push() {
   sandbox; link_home
   local t out
   for t in "$ROOT"/themes/*/; do "$ROOT/sync.sh" push "$(basename "$t")" >/dev/null || fail "push $t"; done
+  "$ROOT/sync.sh" reference >/dev/null || fail "reference failed"
   out="$("$ROOT/sync.sh" status)"
   for t in "$ROOT"/themes/*/; do
     t="$(basename "$t")"
@@ -45,23 +46,19 @@ test_status_without_theme_reports_every_theme_and_all_ok_after_push() {
 
 test_status_reports_broken_symlinks() {
   sandbox
-  mkdir -p "$HOME/.config" && ln -s "$ROOT/themes/sprite/starship.toml" "$HOME/.config/starship.toml"
+  mkdir -p "$HOME/.config" && ln -s "$ROOT/themes/phosphor/starship.toml" "$HOME/.config/starship.toml"
   local out; out="$("$ROOT/sync.sh" status)"
-  assert_contains "$out" "BROKEN   $HOME/.config/starship.toml (expected symlink to $ROOT/themes/phosphor/starship.toml" "stale starship link"
+  assert_contains "$out" "BROKEN   $HOME/.config/starship.toml (expected symlink to $ROOT/themes/node/starship.toml" "stale starship link"
   assert_contains "$out" "BROKEN   $HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py (expected symlink to $ROOT/auto-swatches/hex_sgr.py" "auto-swatches link"
   assert_contains "$out" "BROKEN   $HOME/.claude/themes/terminal.json (expected symlink to $ROOT/claude-code/terminal.json" "Claude Code theme link"
+  assert_contains "$out" "BROKEN   $HOME/.bashrc (expected symlink to $ROOT/bash/bashrc; see Symlinks in docs/manual-setup.md)" "broken link names the guide"
+  assert_not_contains "$out" "install" "status names no installer"
 }
 
 test_status_shows_the_claude_code_theme_link_ok() {
   sandbox; link_home
   local out; out="$("$ROOT/sync.sh" status)"
   assert_contains "$out" "ok       $HOME/.claude/themes/terminal.json -> $ROOT/claude-code/terminal.json" "Claude Code theme link"
-}
-
-test_install_links_the_claude_code_theme() {
-  sandbox; install_stand_ins
-  local out; out="$(run_install)" || fail "install failed: $out"
-  assert_eq "$(readlink "$HOME/.claude/themes/terminal.json")" "$ROOT/claude-code/terminal.json" "install.sh does not link the Claude Code theme"
 }
 
 test_claude_code_theme_is_dark_daltonized_with_ansi_overrides_only() {
@@ -95,7 +92,7 @@ print(json.load(open(sys.argv[1])).get("overrides", {}).get("userMessageBackgrou
 test_status_reports_missing_git_hooks() {
   sandbox
   local out; out="$("$ROOT/sync.sh" status)"
-  assert_contains "$out" "MISSING  core.hooksPath is not githooks (run ./install.sh)" "hooks line"
+  assert_contains "$out" "MISSING  core.hooksPath is not githooks (run git config core.hooksPath githooks; see Git hooks in docs/manual-setup.md)" "hooks line"
 }
 
 # Git worktree tools set core.hooksPath to the absolute path; both forms name the same folder.
@@ -114,7 +111,7 @@ test_status_reports_git_hooks_set_to_another_folder_as_missing() {
   mkdir -p "$ROOT/other"
   for value in other "$ROOT/other" "$HOME/githooks"; do
     git -C "$ROOT" config core.hooksPath "$value"
-    assert_contains "$("$ROOT/sync.sh" status)" "MISSING  core.hooksPath is not githooks (run ./install.sh)" "core.hooksPath=$value"
+    assert_contains "$("$ROOT/sync.sh" status)" "MISSING  core.hooksPath is not githooks (run git config core.hooksPath githooks; see Git hooks in docs/manual-setup.md)" "core.hooksPath=$value"
   done
 }
 
@@ -205,14 +202,23 @@ test_unknown_theme_fails_with_usage_listing_themes() {
   assert_eq "$(ls "$LIVE_DIR" 2>/dev/null)" "" "nothing written"
 }
 
-test_sync_without_uv_names_install_and_changes_nothing() {
+test_sync_without_uv_names_homebrew_and_the_guide_and_changes_nothing() {
   sandbox; link_home
   local no_uv cmd out rc; no_uv="$(path_without uv uvx)"
   for cmd in status "push node" "pull sprite"; do
     # shellcheck disable=SC2086
     out="$(PATH="$no_uv" "$ROOT/sync.sh" $cmd 2>&1)"; rc=$?
     assert_status "$rc" 2 "sync.sh $cmd without uv"
-    assert_contains "$out" "./install.sh" "sync.sh $cmd without uv: message"
+    assert_contains "$out" "brew install uv" "sync.sh $cmd without uv: the command that installs it"
+    assert_contains "$out" "docs/manual-setup.md" "sync.sh $cmd without uv: the guide"
+    assert_not_contains "$out" "./install" "sync.sh $cmd without uv: no installer"
+  done
+  for cmd in tools/contrast.py iterm2/build.py; do
+    out="$(PATH="$no_uv" python3 -I "$ROOT/$cmd" node 2>&1)"; rc=$?
+    assert_status "$rc" 2 "$cmd without uv"
+    assert_contains "$out" "brew install uv" "$cmd without uv: the command that installs it"
+    assert_contains "$out" "docs/manual-setup.md" "$cmd without uv: the guide"
+    assert_not_contains "$out" "./install" "$cmd without uv: no installer"
   done
   assert_eq "$(ls "$LIVE_DIR" 2>/dev/null)" "" "live files written"
   assert_eq "$(git -C "$ROOT" status --porcelain)" "" "repo changed"
@@ -245,16 +251,46 @@ test_a_node_settings_edit_in_one_mode_comes_back_on_pull() {
   assert_eq "$(json_get "$f" "p['Ansi 2 Color (Light)'] == p['Ansi 2 Color (Dark)'] == p['Ansi 2 Color']")" "True" "copies back in step"
 }
 
-# recorded_guid NAME: the profile GUID the install steps record for a theme (NAME_GUID = "...").
-recorded_guid() { grep -o "^$1_GUID = \"[0-9A-F-]*\"" "$ROOT/src/terminal_themes/install.py" | cut -d'"' -f2; }
+# recorded_guid NAME: the profile GUID a theme has had since it was added. iTerm2 knows a profile by its
+# GUID (windows, arrangements and the default-profile setting name it), so it never changes.
+recorded_guid() {
+  case "$1" in
+    SPRITE) echo 5B21D0C0-0221-4A11-9E00-07AC0D000221 ;;
+    NODE) echo 986EFFD6-46A2-4E2A-A4B8-7548F4127980 ;;
+    PHOSPHOR) echo 66417556-39F6-45DE-AB0B-B4DB2A94DB55 ;;
+    SURAMAR) echo CF03E61F-AD82-49EF-B2C5-F8581BEBD05F ;;
+  esac
+}
 
-# Identity tests check only what the repo owns: Name, Guid and parent profile (by name, "Default"). Fonts, cursor and other
-# settings are the person's to change in iTerm2's Settings window (Settings edits), so no test pins them.
+# The four themes share one font size, no transparency or blur, the left Option key as Esc+, and one
+# status bar (a git component and a fixed spacer, auto-rainbow style 3): the owner's decision in #51.
+test_every_theme_has_the_shared_font_window_key_and_status_bar_settings() {
+  sandbox
+  local t f first=""
+  for t in sprite node phosphor suramar; do
+    f="$ROOT/iterm2/$t/profile.json"
+    assert_eq "$(json_get "$f" 'p["Normal Font"]')" "ShareTechMono-Regular 14" "$t normal font"
+    assert_eq "$(json_get "$f" 'p["Non Ascii Font"]')" "JetBrainsMonoNFM-Regular 10" "$t non-ASCII font"
+    assert_eq "$(json_get "$f" 'p["Transparency"] == 0')" "True" "$t transparency"
+    assert_eq "$(json_get "$f" 'p["Blur"]')" "False" "$t blur"
+    assert_eq "$(json_get "$f" 'p["Option Key Sends"]')" "2" "$t left Option key sends Esc+"
+    assert_eq "$(json_get "$f" 'p["Show Status Bar"]')" "True" "$t shows the status bar"
+    assert_eq "$(json_get "$f" '[c["class"] for c in p["Status Bar Layout"]["components"]]')" "['iTermStatusBarGitComponent', 'iTermStatusBarFixedSpacerComponent']" "$t status bar components"
+    assert_eq "$(json_get "$f" 'p["Status Bar Layout"]["advanced configuration"]["auto-rainbow style"]')" "3" "$t auto-rainbow style"
+    local bar; bar="$(json_get "$f" 'json.dumps(p["Status Bar Layout"], sort_keys=True)')"
+    [[ -z "$first" ]] && first="$bar"
+    assert_eq "$bar" "$first" "$t status bar equals SPRITE's"
+  done
+}
+
+# Identity tests check what the repo owns: Name, Guid and parent profile (by name, "Default"). Other
+# settings are the person's to change in iTerm2's Settings window (Settings edits); only the shared
+# settings above are pinned.
 test_sprite_profile_identity() {
   sandbox
   local f="$ROOT/iterm2/sprite/profile.json" n="$ROOT/iterm2/node/profile.json" ph="$ROOT/iterm2/phosphor/profile.json"
   assert_eq "$(json_get "$f" 'p["Name"]')" "SPRITE"
-  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(recorded_guid SPRITE)" "GUID recorded in the install steps"
+  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(recorded_guid SPRITE)" "GUID kept since the theme was added"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$n" 'p["Guid"]')" ]] || fail "SPRITE reuses NODE's GUID"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$ph" 'p["Guid"]')" ]] || fail "SPRITE reuses PHOSPHOR's GUID"
   assert_eq "$(json_get "$f" 'p.get("Dynamic Profile Parent Name")')" "Default" "parent profile, named"
@@ -267,7 +303,7 @@ test_node_profile_identity() {
   sandbox
   local f="$ROOT/iterm2/node/profile.json" s="$ROOT/iterm2/sprite/profile.json"
   assert_eq "$(json_get "$f" 'p["Name"]')" "NODE"
-  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(recorded_guid NODE)" "GUID recorded in the install steps"
+  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(recorded_guid NODE)" "GUID kept since the theme was added"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$s" 'p["Guid"]')" ]] || fail "NODE reuses SPRITE's GUID"
   assert_eq "$(json_get "$f" 'p.get("Dynamic Profile Parent Name")')" "Default" "parent profile, named"
   assert_eq "$(json_get "$f" '"Dynamic Profile Parent GUID" in p')" "False" "no parent GUID, which differs per Mac"
@@ -278,7 +314,7 @@ test_phosphor_profile_identity() {
   sandbox
   local f="$ROOT/iterm2/phosphor/profile.json" s="$ROOT/iterm2/sprite/profile.json" n="$ROOT/iterm2/node/profile.json"
   assert_eq "$(json_get "$f" 'p["Name"]')" "PHOSPHOR"
-  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(recorded_guid PHOSPHOR)" "GUID recorded in the install steps"
+  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(recorded_guid PHOSPHOR)" "GUID kept since the theme was added"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$s" 'p["Guid"]')" ]] || fail "PHOSPHOR reuses SPRITE's GUID"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$n" 'p["Guid"]')" ]] || fail "PHOSPHOR reuses NODE's GUID"
   assert_eq "$(json_get "$f" 'p.get("Dynamic Profile Parent Name")')" "Default" "parent profile, named"
@@ -290,7 +326,7 @@ test_suramar_profile_identity() {
   sandbox
   local f="$ROOT/iterm2/suramar/profile.json" s="$ROOT/iterm2/sprite/profile.json" other
   assert_eq "$(json_get "$f" 'p["Name"]')" "SURAMAR"
-  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(recorded_guid SURAMAR)" "GUID recorded in the install steps"
+  assert_eq "$(json_get "$f" 'p["Guid"]')" "$(recorded_guid SURAMAR)" "GUID kept since the theme was added"
   for other in sprite node phosphor; do
     [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$ROOT/iterm2/$other/profile.json" 'p["Guid"]')" ]] || fail "SURAMAR reuses $other's GUID"
   done
@@ -307,11 +343,16 @@ test_push_suramar_writes_only_the_suramar_live_file() {
   assert_contains "$("$ROOT/sync.sh" status suramar)" "ok       live suramar.json matches" "status"
 }
 
-test_install_makes_phosphor_the_default_profile() {
-  sandbox; install_stand_ins
-  local out; out="$(run_install)" || fail "install failed: $out"
-  assert_contains "$(cat "$CALLS")" "defaults write com.googlecode.iterm2 Default Bookmark Guid -string $(json_get "$ROOT/iterm2/phosphor/profile.json" 'p["Guid"]')" "PHOSPHOR is the default profile"
-  assert_eq "$(readlink "$HOME/.config/starship.toml")" "$ROOT/themes/phosphor/starship.toml" "fallback prompt link"
+# A fresh Mac has no DynamicProfiles folder: the first push of each theme makes it and the live profile.
+test_first_push_on_a_fresh_mac_creates_each_live_profile() {
+  sandbox
+  [[ ! -e "$HOME/Library" ]] || fail "the sandbox HOME is not empty"
+  local t
+  for t in sprite node phosphor suramar; do
+    "$ROOT/sync.sh" push "$t" >/dev/null || fail "first push of $t failed"
+    assert_same_file "$LIVE_DIR/$t.json" "$ROOT/iterm2/$t/profile.json" "$t live profile"
+    assert_contains "$("$ROOT/sync.sh" status "$t")" "ok       live $t.json matches iterm2/$t/profile.json" "$t status"
+  done
 }
 
 test_push_phosphor_writes_only_the_phosphor_live_file() {
@@ -331,6 +372,23 @@ test_push_and_pull_write_lf() {
   for f in "$ROOT/iterm2/sprite/"* "$ROOT/themes/sprite/palette.json" "$ROOT/auto-swatches/triggers.json" "$LIVE_DIR/sprite.json"; do
     if grep -q $'\r' "$f"; then fail "CRLF in $f"; fi
   done
+}
+
+# No test reaches a program that changes the Mac: in a sandbox, in an interactive shell started in
+# it and with a program taken off PATH, each one is a stand-in from the test's own folder.
+test_no_test_reaches_a_program_that_changes_the_mac() {
+  sandbox; link_home
+  local program where
+  for program in "${GUARDED_PROGRAMS[@]}"; do
+    where="$(command -v "$program")"
+    [[ "$where" == "$TMP_BASE"/* ]] || fail "$program resolves to $where"
+    where="$(PATH="$(path_without uv uvx)" bash -c "command -v $program")"
+    [[ "$where" == "$TMP_BASE"/* ]] || fail "$program without uv resolves to $where"
+    where="$(env -u ITERM_PROFILE TERM=xterm-256color bash -ic "command -v $program" 2>/dev/null | tail -1)"
+    [[ "$where" == "$TMP_BASE"/* ]] || fail "$program in an interactive shell resolves to $where"
+  done
+  sudo true 2>/dev/null && fail "the sudo stand-in ran a command"
+  assert_contains "$(cat "$STAND_IN_CALLS")" "sudo true" "the stand-in logs its call"
 }
 
 run_tests

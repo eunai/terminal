@@ -53,9 +53,10 @@ Contrast targets are shared by every theme and live in [SPRITE's design doc](../
 ## Cursor and fonts
 
 - Cursor: a blinking block (`Blinking Cursor` true; the block shape comes from the parent profile), fel green with night indigo under it.
-- Fonts as the other themes: Share Tech Mono 18 for text, JetBrains Mono Nerd Font Mono 14 for icons and other non-ASCII.
-- Status bar: git and a spring. Its text colors are not palette colors: iTerm2's auto-rainbow, set to Automatic in the layout, writes its own colors into it.
-- Every other setting (transparency, blur, keyboard map, ligatures, parent profile) started from PHOSPHOR's profile.
+- Fonts as every theme: Share Tech Mono 14 for text, JetBrains Mono Nerd Font Mono 10 for icons and other non-ASCII (SPRITE's design doc says why 14).
+- Status bar: git and a fixed spacer, the layout every theme shares (NODE's). Its text colors are not palette colors: iTerm2's auto-rainbow, set to Automatic in the layout, writes its own colors into it.
+- Window and keys as every theme: no transparency, no blur, the left Option key sends `Esc+`.
+- Every other setting (keyboard map, ligatures, parent profile) started from PHOSPHOR's profile.
 
 ## Prompt
 

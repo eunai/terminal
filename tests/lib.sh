@@ -18,49 +18,90 @@ if command -v uv >/dev/null 2>&1; then
   export UV_PROJECT_ENVIRONMENT="$TMP_BASE/venv"
 fi
 
+# Git reads none of the person's own settings: no global or system config, so a global setting
+# (commit signing, a hooks path) cannot change a test.
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+
+# Programs that change the Mac answer from stand-ins that refuse, first on PATH for every test of
+# the file, before any test runs: no test reaches the real ones, even through a command that would
+# call them by name. Each call is logged to $STAND_IN_CALLS. sandbox puts its defaults stand-in,
+# which serves the fixture, in front of these.
+GUARDED_PROGRAMS=(brew sudo chsh dscl launchctl defaults)
+STAND_IN_CALLS="$TMP_BASE/stand-in-calls"
+mkdir -p "$TMP_BASE/stand-ins" && : >"$STAND_IN_CALLS"
+for _program in "${GUARDED_PROGRAMS[@]}"; do
+  cat >"$TMP_BASE/stand-ins/$_program" <<STUB
+#!/usr/bin/env bash
+echo "$_program \$*" >>"$STAND_IN_CALLS"
+echo "$_program stand-in: refused: \$*" >&2
+exit 1
+STUB
+  chmod +x "$TMP_BASE/stand-ins/$_program"
+done
+unset _program
+export PATH="$TMP_BASE/stand-ins:$PATH" STAND_IN_CALLS
+
 PASSED=0
 FAILED=0
 CURRENT=""
 
 # sandbox: fresh repo copy in $ROOT (its own git repo, one commit) and an empty $HOME.
+# The commit holds every copied file: the copy's git reads no global ignore file (core.excludesFile
+# is /dev/null in the copy), so a local file that only the person's global ignore hides, such as
+# .claude/settings.local.json, is committed and cannot show as untracked in a test.
 sandbox() {
   local dir; dir="$(mktemp -d "$TMP_BASE/sandbox.XXXXXX")"
   ROOT="$dir/repo"
   mkdir -p "$ROOT" "$dir/home"
   (cd "$REAL_ROOT" && tar --exclude ./.git --exclude ./.venv --exclude ./tests --exclude '*/__pycache__' -cf - .) | tar -xf - -C "$ROOT"
   git -C "$ROOT" init -q
+  git -C "$ROOT" config core.excludesFile /dev/null
   git -C "$ROOT" -c user.name=test -c user.email=test@example.invalid add -A
   git -C "$ROOT" -c user.name=test -c user.email=test@example.invalid commit -qm sandbox
   export HOME="$dir/home"
   [[ "$HOME" != "$REAL_HOME" ]] || { echo "refusing to run with the real HOME" >&2; exit 1; }
   LIVE_DIR="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
+  defaults_stand_in "$dir"
 }
 
-# link_home: the symlinks and git hooks setting install.sh would make, inside the sandbox.
+# defaults_stand_in DIR: a stand-in for macOS's defaults program, first on PATH, so no test reads or
+# writes the real iTerm2 preferences. `defaults export com.googlecode.iterm2 -` prints $ITERM2_PREFS
+# (a copy of tests/fixtures/iterm2-preferences.plist that a test may edit or delete); every other call
+# fails. Each call is logged in $DEFAULTS_CALLS.
+defaults_stand_in() {
+  export ITERM2_PREFS="$1/iterm2-preferences.plist" DEFAULTS_CALLS="$1/defaults-calls"
+  cp "$REAL_ROOT/tests/fixtures/iterm2-preferences.plist" "$ITERM2_PREFS"
+  : >"$DEFAULTS_CALLS"
+  mkdir -p "$1/bin"
+  cat >"$1/bin/defaults" <<'STUB'
+#!/usr/bin/env bash
+echo "defaults $*" >>"$DEFAULTS_CALLS"
+if [[ $# -eq 3 && "$1" == export && "$2" == com.googlecode.iterm2 && "$3" == - && -f "$ITERM2_PREFS" ]]; then
+  cat "$ITERM2_PREFS"
+  exit 0
+fi
+echo "defaults stand-in: refused: $*" >&2
+exit 1
+STUB
+  chmod +x "$1/bin/defaults"
+  export PATH="$1/bin:$PATH"
+}
+
+# prefs_edit STATEMENT: run a Python statement over the stand-in's preferences `d` (plistlib) and save.
+prefs_edit() {
+  python3 -I -c 'import plistlib,sys; f=sys.argv[1]; d=plistlib.load(open(f,"rb")); exec(sys.argv[2]); open(f,"wb").write(plistlib.dumps(d))' "$ITERM2_PREFS" "$1"
+}
+
+# link_home: the symlinks and the git hooks setting of a finished setup (docs/manual-setup.md), inside the sandbox.
 link_home() {
   mkdir -p "$HOME/.config" "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch"
   ln -s "$ROOT/bash/bash_profile" "$HOME/.bash_profile"
   ln -s "$ROOT/bash/bashrc" "$HOME/.bashrc"
-  ln -s "$ROOT/themes/phosphor/starship.toml" "$HOME/.config/starship.toml"
+  ln -s "$ROOT/themes/node/starship.toml" "$HOME/.config/starship.toml"
   mkdir -p "$HOME/.claude/themes" && ln -s "$ROOT/claude-code/terminal.json" "$HOME/.claude/themes/terminal.json"
   ln -s "$ROOT/auto-swatches/hex_sgr.py" "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py"
   git -C "$ROOT" config core.hooksPath githooks
 }
-
-# install_stand_ins: stand-ins on STUBS for the macOS tools install.sh calls (brew, defaults, launchctl,
-# sudo, chsh, dscl, curl); CALLS logs every stand-in call. run_install runs install.sh with them.
-install_stand_ins() {
-  STUBS="$HOME/../stubs" CALLS="$HOME/../calls"
-  mkdir -p "$STUBS"; : >"$CALLS"
-  export CALLS
-  local c
-  for c in brew defaults launchctl sudo chsh dscl curl; do
-    printf '#!/usr/bin/env bash\necho "%s $*" >>"$CALLS"\n' "$c" >"$STUBS/$c"
-  done
-  chmod +x "$STUBS"/*
-}
-
-run_install() { PATH="$STUBS:$PATH" "$ROOT/install.sh" 2>&1; }
 
 # tool ARGS...: run the tool itself, terminal-themes, from the sandbox copy.
 tool() { uv run --quiet --frozen --project "$ROOT" terminal-themes "$@"; }

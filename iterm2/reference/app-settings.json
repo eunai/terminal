@@ -1,0 +1,15 @@
+{
+  "_note": "A chosen set of the owner's iTerm2 app settings (preference keys of com.googlecode.iterm2), for reading and applying by hand in iTerm2's Settings window; see docs/manual-setup.md. ./sync.sh reference refreshes it from the owner's Mac. No command writes it to a Mac.",
+  "settings": {
+    "DimInactiveSplitPanes": false,
+    "EnableProxyIcon": true,
+    "SeparateStatusBarsPerPane": true,
+    "ShowPaneTitlesEvenIfOnlyOnePane": true,
+    "SplitPaneDimmingAmount": 0.14245535714285715,
+    "TerminalMargin": 30,
+    "TerminalVMargin": 10,
+    "ToolbeltTools": [
+      "Session Status"
+    ]
+  }
+}

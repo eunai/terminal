@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AitermURL</key>
+	<string>https://example.invalid/ai</string>
+	<key>Default Bookmark Guid</key>
+	<string>986EFFD6-46A2-4E2A-A4B8-7548F4127980</string>
+	<key>DimInactiveSplitPanes</key>
+	<false/>
+	<key>EnableProxyIcon</key>
+	<true/>
+	<key>HideTab</key>
+	<true/>
+	<key>New Bookmarks</key>
+	<array>
+		<dict>
+			<key>Guid</key>
+			<string>00000000-0000-4000-8000-0000000000D1</string>
+			<key>Is Dynamic Profile</key>
+			<true/>
+			<key>Name</key>
+			<string>Default</string>
+			<key>Normal Font</key>
+			<string>Monaco 12</string>
+		</dict>
+		<dict>
+			<key>Background Color (Dark)</key>
+			<dict>
+				<key>Alpha Component</key>
+				<real>1.0</real>
+				<key>Blue Component</key>
+				<real>0.1803921569</real>
+				<key>Color Space</key>
+				<string>sRGB</string>
+				<key>Green Component</key>
+				<real>0.1176470588</real>
+				<key>Red Component</key>
+				<real>0.1176470588</real>
+			</dict>
+			<key>Background Color (Light)</key>
+			<dict>
+				<key>Alpha Component</key>
+				<real>1.0</real>
+				<key>Blue Component</key>
+				<real>0.1803921569</real>
+				<key>Color Space</key>
+				<string>sRGB</string>
+				<key>Green Component</key>
+				<real>0.1176470588</real>
+				<key>Red Component</key>
+				<real>0.1176470588</real>
+			</dict>
+			<key>Background Image Location</key>
+			<string></string>
+			<key>Columns</key>
+			<integer>80</integer>
+			<key>Command</key>
+			<string></string>
+			<key>Custom Directory</key>
+			<string>No</string>
+			<key>Description</key>
+			<string>Default</string>
+			<key>Example Data</key>
+			<data>
+			AAFkYXRhIGJsb2I=
+			</data>
+			<key>Guid</key>
+			<string>00000000-0000-4000-8000-000000000001</string>
+			<key>Horizontal Spacing</key>
+			<real>1.0</real>
+			<key>Jobs to Ignore</key>
+			<array>
+				<string>rlogin</string>
+				<string>ssh</string>
+				<string>slogin</string>
+				<string>telnet</string>
+			</array>
+			<key>Keyboard Map</key>
+			<dict/>
+			<key>Log Directory</key>
+			<string>/Users/someone/iterm2-logs</string>
+			<key>Name</key>
+			<string>Default</string>
+			<key>Non Ascii Font</key>
+			<string>Monaco 12</string>
+			<key>Normal Font</key>
+			<string>JetBrainsMonoNFM-Regular 14</string>
+			<key>Option Key Sends</key>
+			<integer>0</integer>
+			<key>Tags</key>
+			<array/>
+			<key>Transparency</key>
+			<real>0.0</real>
+			<key>Triggers</key>
+			<array>
+				<dict>
+					<key>action</key>
+					<string>iTermEnterWorkgroupTrigger</string>
+					<key>contentregex</key>
+					<string></string>
+					<key>disabled</key>
+					<false/>
+					<key>eventParams</key>
+					<dict>
+						<key>jobName</key>
+						<string>claude</string>
+					</dict>
+					<key>matchType</key>
+					<integer>113</integer>
+					<key>parameter</key>
+					<string>builtin.claudeCode</string>
+					<key>partial</key>
+					<false/>
+					<key>regex</key>
+					<string></string>
+				</dict>
+				<dict>
+					<key>action</key>
+					<string>iTermExitWorkgroupTrigger</string>
+					<key>contentregex</key>
+					<string></string>
+					<key>disabled</key>
+					<false/>
+					<key>eventParams</key>
+					<dict>
+						<key>jobName</key>
+						<string>claude</string>
+						<key>leaderOnly</key>
+						<true/>
+					</dict>
+					<key>matchType</key>
+					<integer>114</integer>
+					<key>parameter</key>
+					<string></string>
+					<key>partial</key>
+					<false/>
+					<key>regex</key>
+					<string></string>
+				</dict>
+			</array>
+			<key>Use Bold Font</key>
+			<true/>
+			<key>Working Directory</key>
+			<string>/Users/someone</string>
+		</dict>
+		<dict>
+			<key>Dynamic Profile Parent Name</key>
+			<string>Default</string>
+			<key>Guid</key>
+			<string>66417556-39F6-45DE-AB0B-B4DB2A94DB55</string>
+			<key>Is Dynamic Profile</key>
+			<true/>
+			<key>Name</key>
+			<string>PHOSPHOR</string>
+		</dict>
+	</array>
+	<key>NoSyncInstallationId</key>
+	<string>00000000-0000-4000-8000-0000000000AA</string>
+	<key>SeparateStatusBarsPerPane</key>
+	<true/>
+	<key>ShowPaneTitlesEvenIfOnlyOnePane</key>
+	<true/>
+	<key>SplitPaneDimmingAmount</key>
+	<real>0.14245535714285715</real>
+	<key>TerminalMargin</key>
+	<integer>30</integer>
+	<key>TerminalVMargin</key>
+	<integer>10</integer>
+	<key>ToolbeltTools</key>
+	<array>
+		<string>Session Status</string>
+	</array>
+	<key>Workgroups</key>
+	<data>
+	W3dvcmtncm91cCBibG9iXQ==
+	</data>
+</dict>
+</plist>

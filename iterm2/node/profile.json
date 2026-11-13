@@ -543,7 +543,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Normal Font": "ShareTechMono-Regular 18",
+      "Normal Font": "ShareTechMono-Regular 14",
       "Selection Color (Dark)": {
         "Red Component": 0.2,
         "Green Component": 0.26666666666666666,
@@ -558,7 +558,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Blur": true,
+      "Blur": false,
       "Ansi 1 Color (Light)": {
         "Red Component": 0.9490196078431372,
         "Green Component": 0.24705882352941178,
@@ -667,7 +667,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Transparency": 0.011121899477806785,
+      "Transparency": 0,
       "Ansi 2 Color (Light)": {
         "Red Component": 0.43529411764705883,
         "Green Component": 0.6823529411764706,
@@ -704,7 +704,7 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Non Ascii Font": "JetBrainsMonoNFM-Regular 14",
+      "Non Ascii Font": "JetBrainsMonoNFM-Regular 10",
       "Ansi 11 Color (Dark)": {
         "Red Component": 0.7647058823529411,
         "Green Component": 0.7450980392156863,
@@ -749,7 +749,8 @@
         "Alpha Component": 1.0,
         "Color Space": "sRGB"
       },
-      "Enable Triggers in Interactive Apps": true
+      "Enable Triggers in Interactive Apps": true,
+      "Option Key Sends": 2
     }
   ]
 }

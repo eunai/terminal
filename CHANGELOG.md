@@ -9,16 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- SPRITE and NODE show a status bar (SPRITE: username, working directory, git, the running job; NODE: git), as PHOSPHOR and SURAMAR already do.
+- SPRITE and NODE show a status bar, as PHOSPHOR and SURAMAR already do.
+- A manual setup guide, `docs/manual-setup.md`: how to copy one part by hand (a theme, the fonts, the shared settings, a prompt, the Bash startup files, the Claude Code theme, auto-swatches), and every step of setting up a Mac as the owner does, as commands or Settings window actions, each with its check.
+- The reference settings, `iterm2/reference/`: a copy of the owner's parent profile and of a chosen set of iTerm2 app settings (margins, pane titles, a status bar for each pane, the proxy icon, dimming, the toolbelt), to read and apply by hand. `./sync.sh reference` refreshes the copy from the Mac; it only reads iTerm2's preferences. `./sync.sh status` reports whether the copy is current.
+- A list of changed settings, `docs/changed-settings.md`: the iTerm2 settings the owner changed from the defaults, with each value and a reason.
 
 ### Changed
 
+- **Breaking:** the default profile is NODE instead of PHOSPHOR, as on the owner's Mac. `~/.config/starship.toml`, the prompt a shell outside a theme's window gets, now links to NODE's prompt: `./sync.sh status` prints `BROKEN` for the old link until you run `ln -sfn ~/.terminal/themes/node/starship.toml ~/.config/starship.toml`. Choose the default profile in iTerm2's Settings window.
+- The four themes share one font size, window, Option key and status bar: Share Tech Mono 14 with JetBrains Mono Nerd Font Mono 10 (the size four presses of Cmd+- reached from 18), no transparency and no blur, the left Option key sending Esc+, and a status bar with git and a fixed spacer, colored by auto-rainbow. Push each theme to see it.
 - The SPRITE profile is named `SPRITE` instead of `SPRITE Ver.2.21`, with the same GUID, so windows, the default-profile setting and saved arrangements keep it. A shell whose profile still has the old name gets SPRITE's prompt.
-- The tooling runs as one Python tool, `terminal-themes`, through `uv`, with its own pinned Python instead of the Command Line Tools' `python3`. `install.sh` installs `uv` with Homebrew when it is missing, and stops with a message when Homebrew is missing; `./sync.sh` without `uv` names `./install.sh` and stops with exit status 2. `./install.sh`, `./sync.sh`, `tools/contrast.py` and `iterm2/build.py` keep their calls, output and exit statuses.
+- The tooling runs as one Python tool, `terminal-themes`, through `uv`, with its own pinned Python instead of the Command Line Tools' `python3`. `./sync.sh`, `tools/contrast.py` and `iterm2/build.py` keep their calls, output and exit statuses; without `uv` they name `brew install uv` and the manual setup guide and stop with exit status 2.
 
 ### Removed
 
-- **Breaking:** Windows support. The setup is for macOS with iTerm2 only; v1.0.1 is the last version with Windows support, so use that version on a Windows PC. On another platform `install.sh` and `./sync.sh` print that and stop, with exit status 2, and change nothing. `./sync.sh` always acts on iTerm2, and the variable that chose the terminal app has no effect. A palette edit now needs one build and one push. The test suite runs as one macOS job.
+- **Breaking:** the installer. `./install.sh` and `terminal-themes install` are gone, and no command of the repo writes iTerm2's preferences. Set up a Mac by hand with `docs/manual-setup.md`. `./sync.sh status` still checks the symlinks and the git hooks, and names the guide where it named the installer.
+- **Breaking:** Windows support. The setup is for macOS with iTerm2 only; v1.0.1 is the last version with Windows support, so use that version on a Windows PC. On another platform `./sync.sh` prints that and stops, with exit status 2, and changes nothing. `./sync.sh` always acts on iTerm2, and the variable that chose the terminal app has no effect. A palette edit now needs one build and one push. The test suite runs as one macOS job.
 
 ## [1.0.1] - 2026-11-09
 

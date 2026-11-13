@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# The setup is for macOS with iTerm2 only: install.sh and sync.sh refuse other platforms, an old
+# The setup is for macOS with iTerm2 only: sync.sh refuses other platforms, an old
 # TERMINAL_APP setting changes nothing, and no tool or current document names the Windows setup that
 # v1.0.1 was the last version to carry. This file names those terms, so the check skips it.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 # stand_ins PLATFORM: stand-ins on STUBS for uname (it reports PLATFORM) and for every outside tool
-# install.sh would call; each call to an outside tool is logged in CALLS.
+# the setup's commands could call; each call to an outside tool is logged in CALLS.
 stand_ins() {
   STUBS="$HOME/../stubs" CALLS="$HOME/../calls"
   mkdir -p "$STUBS"; : >"$CALLS"
@@ -35,14 +35,13 @@ refuses() {
   done
 }
 
-test_install_refuses_a_platform_that_is_not_macos() { refuses install.sh; }
 test_sync_push_refuses_a_platform_that_is_not_macos() { refuses sync.sh push node; }
 test_sync_status_refuses_a_platform_that_is_not_macos() { refuses sync.sh status; }
+test_sync_reference_refuses_a_platform_that_is_not_macos() { refuses sync.sh reference; }
 
 # The platform check comes before the tool, so it also refuses where uv was never installed.
-test_install_and_sync_refuse_a_platform_that_is_not_macos_without_uv() {
+test_sync_refuses_a_platform_that_is_not_macos_without_uv() {
   local BASE_PATH; BASE_PATH="$(path_without uv uvx)"
-  refuses install.sh
   refuses sync.sh status
   refuses sync.sh push node
 }
