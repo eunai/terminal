@@ -1,18 +1,24 @@
-"""iTerm2's built-in default for each profile key whose default is a plain value: the value iTerm2
-uses when a profile does not hold the key. The reference settings' status ignores a parent-profile key
-held at this value, so a setting that iTerm2 writes at its default is no change.
+"""iTerm2's built-in default for each profile key whose default is a fixed plain value: the value
+iTerm2 uses when a profile does not hold the key. The reference settings' status ignores a
+parent-profile key held at this value, so a setting that iTerm2 writes at its default is no change.
 
-Copied from `defaultValueMap` in iTerm2's sources/Settings/iTermProfilePreferences.m, with the key
-names from sources/Settings/Profiles/ITAddressBookMgr.h, at commit
-e0025340b49a2fc6415f490d77bbead5d3e0583e (the commit the research of 2026-11-11 read). The plain
-values are the literal ones (on/off, numbers, text, an empty list or dictionary), plus four named
-constants resolved by hand. Colors, other named constants and computed defaults are left out: a key
-missing here counts as a change whenever it appears or goes.
+Copied from iTerm2's sources at commit e0025340b49a2fc6415f490d77bbead5d3e0583e (the commit the
+research of 2026-11-11 read). iTerm2 resolves a profile key in three steps
+(iTermProfilePreferences.m, objectForKey:inProfile:): a computed value, then the profile's own value,
+then defaultValueMap. The table holds the defaultValueMap entries that are plain values (on/off,
+numbers, text, an empty list or dictionary), with named constants resolved from the headers and
+sources at that commit, and with key names from ITAddressBookMgr.h. It leaves out the keys of
+computedObjectDictionary (Unicode Version, Idle Period, Window Type and others), whose effective
+value does not come from defaultValueMap, and the colors, the defaults with no value, and the
+defaults read at run time. A key missing here counts as a change whenever it appears or goes.
 """
 
 DEFAULTS = {
     'ASCII Anti Aliased': False,
     'ASCII Ligatures': False,
+    'AWDS Pane Option': 'No',
+    'AWDS Tab Option': 'No',
+    'AWDS Window Option': 'No',
     'Allow Alternate Mouse Scroll': True,
     'Allow Change Cursor Blink': False,
     'Allow Paste Bracketing': True,
@@ -30,6 +36,7 @@ DEFAULTS = {
     'Automatically Log': False,
     'BM Growl': False,
     'Background Image Folder Interval': 300,
+    'Background Image Source Mode': 0,
     'Badge Text': '',
     'Bell Sound': '',
     'Bindings': {},
@@ -38,14 +45,17 @@ DEFAULTS = {
     'Blinking Cursor': False,
     'Blur': False,
     'Blur Radius': 2.0,
-    'Brighten Bold Text': True,
     'Browser Extension Active IDs': [],
     'Browser Zoom': 100,
     'Buffer Input by Default': False,
+    'Character Encoding': 4,
+    'Close Sessions On End': 0,
     'Columns': 80,
     'Command': '',
     'Composer Top Offset': 0,
+    'Cursor Blink Fade In Curve': 3,
     'Cursor Blink Fade In Duration': 0.2,
+    'Cursor Blink Fade Out Curve': 3,
     'Cursor Blink Fade Out Duration': 0.2,
     'Cursor Blink Hidden Dwell': 0.3,
     'Cursor Blink Visible Dwell': 0.3,
@@ -54,7 +64,9 @@ DEFAULTS = {
     'Cursor Shadow': False,
     'Cursor Smooth Blink': False,
     'Cursor Smooth Slide': False,
-    'Cursor Type': 2,  # CURSOR_BOX
+    'Cursor Type': 2,
+    'Custom Command': 'No',
+    'Custom Directory': 'No',
     'Custom Icon Path': '',
     'Custom Locale': '',
     'Custom Tab Title': '',
@@ -71,6 +83,7 @@ DEFAULTS = {
     'Enable Triggers in Interactive Apps': True,
     'Faint Text Alpha': 0.5,
     'Flashing Bell': False,
+    'Function Key': 0,
     'HDR Cursor': False,
     'Harmonize 256 Colors': False,
     'Has Hotkey': False,
@@ -87,15 +100,18 @@ DEFAULTS = {
     'HotKey Modifier Flags': 0,
     'HotKey Window Animates': True,
     'HotKey Window AutoHides': True,
+    'HotKey Window Dock Click Action': 0,
     'HotKey Window Floats': True,
     'HotKey Window Reopens On Activation': False,
+    'Icon': 0,
     'Idle Code': 0,
-    'Idle Period': 60,
     'Initial Text': '',
     'Initial URL': 'iterm2-about:welcome',
     'Initial Use Transparency': True,
     'Instant Replay': False,
     'Jobs to Ignore': [],
+    'Left Command Key': 0,
+    'Left Control Key': 0,
     'Left Option Key Changeable': True,
     'Load Shell Integration Automatically': False,
     'Lock Window Size Automatically': False,
@@ -111,20 +127,24 @@ DEFAULTS = {
     'Only The Default BG Color Uses Transparency': False,
     'Open Password Manager Automatically': False,
     'Open Toolbelt': False,
-    'Option Key Sends': 0,  # OPT_NORMAL
+    'Option Key Sends': 0,
     'Place Prompt at First Column': True,
+    'Plain Text Logging': 0,
     'Prevent Automatic Profile Switching': False,
     'Prevent Opening in a Tab': False,
     'Prevent Sleep': False,
     'Profile Type (Phony)': 0,
+    'Progress Bar Color Scheme': 'default',
     'Progress Bar Height': 2.0,
-    'Prompt Before Closing 2': 0,  # PROMPT_NEVER
+    'Prompt Before Closing 2': 0,
     'Prompt Path Click Opens Navigator': False,
     'Reduce Flicker': False,
     'Restrict Alternate Mouse Scroll to Vertical': False,
     'Restrict Mouse Reporting to Alternate Screen Mode': False,
+    'Right Command Key': 0,
+    'Right Control Key': 0,
     'Right Option Key Changeable': False,
-    'Right Option Key Sends': 0,  # OPT_NORMAL
+    'Right Option Key Sends': 0,
     'Rows': 25,
     'Run Command In Login Shell': False,
     'SSH': {},
@@ -141,6 +161,7 @@ DEFAULTS = {
     'Send Terminal Generated Alerts': True,
     'Session Close Undo Timeout': 5,
     'Session Hotkey': {},
+    'Set Local Environment Vars': 1,
     'Show Mark Indicators': True,
     'Show Offscreen Command line': True,
     'Show Offscreen Command line for Current Command': False,
@@ -149,15 +170,14 @@ DEFAULTS = {
     'Smart Cursor Color': False,
     'Smart Selection Actions Use Interpolated Strings': False,
     'Snippets Filter': [],
-    'Status Bar Layout': {},
+    'Space': 0,
     'Subtitle': '',
     'Suppress Alerts in Active Session': False,
     'Terminal Type': 'xterm',
+    'Thin Strokes': 4,
     'Tmux Newline': False,
     'Transparency': 0.0,
-    'Treat Option as Alt': True,
     'Triggers Use Interpolated Strings': False,
-    'Unicode Version': 8,
     'Unlimited Scrollback': False,
     'Use Active Pane Border': False,
     'Use Bold Font': True,

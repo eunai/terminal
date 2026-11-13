@@ -8,6 +8,9 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 PARENT_REL="iterm2/reference/parent-profile.json"
 APP_REL="iterm2/reference/app-settings.json"
 
+# parent_edit STATEMENT: run a Python statement over the stand-in's parent profile `p` and save.
+parent_edit() { prefs_edit 'p = next(p for p in d["New Bookmarks"] if p["Name"] == "Default" and not p.get("Is Dynamic Profile")); '"$1"; }
+
 # reference_block: the "reference settings:" block of ./sync.sh status.
 reference_block() { "$ROOT/sync.sh" status | sed -n '/^reference settings:$/,/^[A-Z]*:$/p' | grep '^  '; }
 
@@ -75,7 +78,7 @@ test_status_reports_a_changed_setting_with_the_refresh_command() {
   "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "reference failed"
   prefs_edit 'd["TerminalMargin"] = 12'
   assert_eq "$(reference_block)" "  ok       $PARENT_REL matches the parent profile \"Default\""$'\n'"  DIFFERS  $APP_REL differs from iTerm2's app settings -> ./sync.sh reference" "an app setting changed"
-  prefs_edit 'next(p for p in d["New Bookmarks"] if p["Name"] == "Default" and not p.get("Is Dynamic Profile"))["Normal Font"] = "JetBrainsMonoNFM-Regular 10"'
+  parent_edit 'p["Normal Font"] = "JetBrainsMonoNFM-Regular 10"'
   assert_contains "$(reference_block)" "  DIFFERS  $PARENT_REL differs from the parent profile \"Default\" -> ./sync.sh reference" "the parent profile changed"
   "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "refresh failed"
   assert_eq "$(json_get "$ROOT/$APP_REL" 'd["settings"]["TerminalMargin"]')" "12" "the refresh took the change"
@@ -89,25 +92,32 @@ test_status_compares_values_not_which_keys_are_present() {
   "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "reference failed"
   assert_eq "$(json_get "$ROOT/$APP_REL" '[d["settings"]["EnableProxyIcon"], d["settings"]["DimInactiveSplitPanes"]]')" "[False, True]" "an unset app setting is copied at iTerm2's built-in default"
   prefs_edit 'd["EnableProxyIcon"] = False; d["DimInactiveSplitPanes"] = True'
-  prefs_edit 'p = next(p for p in d["New Bookmarks"] if p["Name"] == "Default" and not p.get("Is Dynamic Profile")); p["Transparency"] = 0; p["Horizontal Spacing"] = 1'
+  parent_edit 'p["Transparency"] = 0; p["Horizontal Spacing"] = 1'
   assert_not_contains "$(reference_block)" "DIFFERS" "settings written at their default value, numbers written as integers"
   # Parent-profile keys the copy does not hold, written at iTerm2's built-in default.
-  prefs_edit 'p = next(p for p in d["New Bookmarks"] if p["Name"] == "Default" and not p.get("Is Dynamic Profile")); p["Enable Triggers in Interactive Apps"] = True; p["Visual Bell"] = False; p["Unlimited Scrollback"] = False'
+  parent_edit 'p["Enable Triggers in Interactive Apps"] = True; p["Visual Bell"] = False; p["Unlimited Scrollback"] = False'
   assert_not_contains "$(reference_block)" "DIFFERS" "parent-profile keys written at their default value"
+  # A held key at a default that iTerm2's source names by a constant ("No": the home folder).
+  parent_edit 'del p["Custom Directory"]'
+  assert_not_contains "$(reference_block)" "DIFFERS" "a held key at a named default goes"
 }
 
 test_status_reports_a_parent_profile_key_that_appears_at_another_value() {
   sandbox
   "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "reference failed"
   local differs="  DIFFERS  $PARENT_REL differs from the parent profile \"Default\" -> ./sync.sh reference"
-  prefs_edit 'next(p for p in d["New Bookmarks"] if p["Name"] == "Default" and not p.get("Is Dynamic Profile"))["Unlimited Scrollback"] = True'
+  parent_edit 'p["Unlimited Scrollback"] = True'
   assert_contains "$(reference_block)" "$differs" "a new key away from its default"
   "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "refresh failed"
-  prefs_edit 'del next(p for p in d["New Bookmarks"] if p["Name"] == "Default" and not p.get("Is Dynamic Profile"))["Unlimited Scrollback"]'
+  parent_edit 'del p["Unlimited Scrollback"]'
   assert_contains "$(reference_block)" "$differs" "a key the copy holds away from its default goes back to the default"
   "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "refresh failed"
-  prefs_edit 'next(p for p in d["New Bookmarks"] if p["Name"] == "Default" and not p.get("Is Dynamic Profile"))["Some Future Key"] = False'
+  parent_edit 'p["Some Future Key"] = False'
   assert_contains "$(reference_block)" "$differs" "a new key with no known default"
+  # iTerm2 computes Unicode Version (9 when unset), so its map entry (8) is no default.
+  "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "refresh failed"
+  parent_edit 'p["Unicode Version"] = 8'
+  assert_contains "$(reference_block)" "$differs" "a new key that iTerm2 computes"
 }
 
 test_status_says_plainly_when_the_preferences_cannot_be_read() {
