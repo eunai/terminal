@@ -46,9 +46,9 @@ test_status_without_theme_reports_every_theme_and_all_ok_after_push() {
 
 test_status_reports_broken_symlinks() {
   sandbox
-  mkdir -p "$HOME/.config" && ln -s "$ROOT/themes/sprite/starship.toml" "$HOME/.config/starship.toml"
+  mkdir -p "$HOME/.config" && ln -s "$ROOT/themes/phosphor/starship.toml" "$HOME/.config/starship.toml"
   local out; out="$("$ROOT/sync.sh" status)"
-  assert_contains "$out" "BROKEN   $HOME/.config/starship.toml (expected symlink to $ROOT/themes/phosphor/starship.toml" "stale starship link"
+  assert_contains "$out" "BROKEN   $HOME/.config/starship.toml (expected symlink to $ROOT/themes/node/starship.toml" "stale starship link"
   assert_contains "$out" "BROKEN   $HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py (expected symlink to $ROOT/auto-swatches/hex_sgr.py" "auto-swatches link"
   assert_contains "$out" "BROKEN   $HOME/.claude/themes/terminal.json (expected symlink to $ROOT/claude-code/terminal.json" "Claude Code theme link"
   assert_contains "$out" "BROKEN   $HOME/.bashrc (expected symlink to $ROOT/bash/bashrc; see Symlinks in docs/manual-setup.md)" "broken link names the guide"
@@ -372,6 +372,23 @@ test_push_and_pull_write_lf() {
   for f in "$ROOT/iterm2/sprite/"* "$ROOT/themes/sprite/palette.json" "$ROOT/auto-swatches/triggers.json" "$LIVE_DIR/sprite.json"; do
     if grep -q $'\r' "$f"; then fail "CRLF in $f"; fi
   done
+}
+
+# No test reaches a program that changes the Mac: in a sandbox, in an interactive shell started in
+# it and with a program taken off PATH, each one is a stand-in from the test's own folder.
+test_no_test_reaches_a_program_that_changes_the_mac() {
+  sandbox; link_home
+  local program where
+  for program in "${GUARDED_PROGRAMS[@]}"; do
+    where="$(command -v "$program")"
+    [[ "$where" == "$TMP_BASE"/* ]] || fail "$program resolves to $where"
+    where="$(PATH="$(path_without uv uvx)" bash -c "command -v $program")"
+    [[ "$where" == "$TMP_BASE"/* ]] || fail "$program without uv resolves to $where"
+    where="$(env -u ITERM_PROFILE TERM=xterm-256color bash -ic "command -v $program" 2>/dev/null | tail -1)"
+    [[ "$where" == "$TMP_BASE"/* ]] || fail "$program in an interactive shell resolves to $where"
+  done
+  sudo true 2>/dev/null && fail "the sudo stand-in ran a command"
+  assert_contains "$(cat "$STAND_IN_CALLS")" "sudo true" "the stand-in logs its call"
 }
 
 run_tests

@@ -22,6 +22,25 @@ fi
 # (commit signing, a hooks path) cannot change a test.
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
+# Programs that change the Mac answer from stand-ins that refuse, first on PATH for every test of
+# the file, before any test runs: no test reaches the real ones, even through a command that would
+# call them by name. Each call is logged to $STAND_IN_CALLS. sandbox puts its defaults stand-in,
+# which serves the fixture, in front of these.
+GUARDED_PROGRAMS=(brew sudo chsh dscl launchctl defaults)
+STAND_IN_CALLS="$TMP_BASE/stand-in-calls"
+mkdir -p "$TMP_BASE/stand-ins" && : >"$STAND_IN_CALLS"
+for _program in "${GUARDED_PROGRAMS[@]}"; do
+  cat >"$TMP_BASE/stand-ins/$_program" <<STUB
+#!/usr/bin/env bash
+echo "$_program \$*" >>"$STAND_IN_CALLS"
+echo "$_program stand-in: refused: \$*" >&2
+exit 1
+STUB
+  chmod +x "$TMP_BASE/stand-ins/$_program"
+done
+unset _program
+export PATH="$TMP_BASE/stand-ins:$PATH" STAND_IN_CALLS
+
 PASSED=0
 FAILED=0
 CURRENT=""
@@ -78,7 +97,7 @@ link_home() {
   mkdir -p "$HOME/.config" "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch"
   ln -s "$ROOT/bash/bash_profile" "$HOME/.bash_profile"
   ln -s "$ROOT/bash/bashrc" "$HOME/.bashrc"
-  ln -s "$ROOT/themes/phosphor/starship.toml" "$HOME/.config/starship.toml"
+  ln -s "$ROOT/themes/node/starship.toml" "$HOME/.config/starship.toml"
   mkdir -p "$HOME/.claude/themes" && ln -s "$ROOT/claude-code/terminal.json" "$HOME/.claude/themes/terminal.json"
   ln -s "$ROOT/auto-swatches/hex_sgr.py" "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py"
   git -C "$ROOT" config core.hooksPath githooks
