@@ -211,14 +211,14 @@ test_sync_without_uv_names_homebrew_and_the_guide_and_changes_nothing() {
     assert_status "$rc" 2 "sync.sh $cmd without uv"
     assert_contains "$out" "brew install uv" "sync.sh $cmd without uv: the command that installs it"
     assert_contains "$out" "docs/manual-setup.md" "sync.sh $cmd without uv: the guide"
-    assert_not_contains "$out" "install.sh" "sync.sh $cmd without uv: no installer"
+    assert_not_contains "$out" "./install" "sync.sh $cmd without uv: no installer"
   done
   for cmd in tools/contrast.py iterm2/build.py; do
     out="$(PATH="$no_uv" python3 -I "$ROOT/$cmd" node 2>&1)"; rc=$?
     assert_status "$rc" 2 "$cmd without uv"
     assert_contains "$out" "brew install uv" "$cmd without uv: the command that installs it"
     assert_contains "$out" "docs/manual-setup.md" "$cmd without uv: the guide"
-    assert_not_contains "$out" "install.sh" "$cmd without uv: no installer"
+    assert_not_contains "$out" "./install" "$cmd without uv: no installer"
   done
   assert_eq "$(ls "$LIVE_DIR" 2>/dev/null)" "" "live files written"
   assert_eq "$(git -C "$ROOT" status --porcelain)" "" "repo changed"

@@ -11,7 +11,7 @@ test_help_lists_the_subcommands() {
   done
   assert_not_contains "$out" "install" "the help names no installer"
   # --help, so that a tool that still had the subcommand would print its help, not run it.
-  out="$(tool install --help 2>&1)" && fail "terminal-themes install exists: $out"
+  out="$(tool install --help 2>&1)" && fail "the install subcommand exists: $out"
   assert_contains "$out" "invalid choice: 'install'" "install is not a subcommand"
   for cmd in status pull push contrast build; do
     out="$(tool "$cmd" --help)" || fail "terminal-themes $cmd --help failed: $out"
