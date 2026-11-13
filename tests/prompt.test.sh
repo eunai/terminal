@@ -210,6 +210,16 @@ test_sakura_prompt_says_the_petals_fall_with_exit_code_on_failure() {
   assert_contains "$out" "The petals fall. [127]"
 }
 
+# The mark after a success is the text pink through its ANSI name (white), as PHOSPHOR's; red after a failure.
+test_sakura_prompt_mark_is_white_on_success_and_red_on_failure() {
+  sandbox
+  local out
+  out="$(render "$ROOT/themes/sakura/starship.toml" --status=0)"
+  assert_contains "$out" $'\x1b[37m▮' "mark after a success"
+  out="$(render "$ROOT/themes/sakura/starship.toml" --status=1)"
+  assert_contains "$out" $'\x1b[31m▮' "mark after a failure"
+}
+
 test_sakura_prompt_has_one_panel_and_ansi_names_elsewhere() {
   sandbox
   local cfg="$ROOT/themes/sakura/starship.toml"

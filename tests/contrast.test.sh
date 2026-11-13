@@ -90,7 +90,7 @@ test_sakura_grades_one_dark_palette_and_its_one_panel() {
   assert_not_contains "$(grep 'Ansi 7 Color' <<<"$out")" "no target" "ANSI 7 is text on the dark background"
   assert_contains "$out" "== Starship panels"
   assert_eq "$(grep -c ' on #' <<<"$out")" "1" "panels"
-  assert_contains "$(grep ' on #' <<<"$out")" "#1A1418 on #7FB685" "the SAKURA tag panel"
+  assert_contains "$(grep ' on #' <<<"$out")" "#1A1418 on #FF8FA8" "the SAKURA tag panel"
   assert_not_contains "$out" "LOW" "grades"
 }
 
