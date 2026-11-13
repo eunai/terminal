@@ -59,7 +59,7 @@ No command applies the reference settings: `./sync.sh reference` only copies the
 Each theme has a Starship prompt, [`themes/<theme>/starship.toml`](../themes/). It needs Starship (`brew install starship`), the fonts, and `eval "$(starship init bash)"` in your shell's startup file.
 
 - **One prompt everywhere:** copy the theme's file to `~/.config/starship.toml`.
-- **The prompt that matches each window**, as the owner has it: [`bash/bashrc`](../bash/bashrc) reads iTerm2's profile name from `ITERM_PROFILE` once per shell and points `STARSHIP_CONFIG` at that theme's file (`SPRITE`, `NODE`, `PHOSPHOR` or `SURAMAR`); any other window uses `~/.config/starship.toml`, which the owner links to PHOSPHOR's. To do this without the rest of `bashrc`, copy its "Prompt per theme" block into your own startup file and set `_terminal_root` to the folder that holds `themes/`.
+- **The prompt that matches each window**, as the owner has it: [`bash/bashrc`](../bash/bashrc) reads iTerm2's profile name from `ITERM_PROFILE` once per shell and points `STARSHIP_CONFIG` at that theme's file (`SPRITE`, `NODE`, `PHOSPHOR` or `SURAMAR`); any other window uses `~/.config/starship.toml`, which the owner links to NODE's. To do this without the rest of `bashrc`, copy its "Prompt per theme" block into your own startup file and set `_terminal_root` to the folder that holds `themes/`.
 
 ### The Bash startup files
 
