@@ -1,8 +1,8 @@
-"""The checkout folder as the commands print it and link to it.
+"""The checkout folder as the commands print it and as status expects the symlinks to name it.
 
-./sync.sh and ./install.sh pass their own folder, spelled as the shell reached it, in
+./sync.sh passes its own folder, spelled as the shell reached it, in
 TERMINAL_THEMES_ROOT; the status lines, the symlink targets and the "pulled ... into" line use that
-spelling, as the Bash scripts did. The Theme module's paths use the resolved folder. A value that
+spelling, as the Bash script did. The Theme module's paths use the resolved folder. A value that
 names another folder is ignored.
 """
 import os
@@ -21,5 +21,5 @@ def root():
 
 
 def home():
-    """HOME as the shell spells it, for the paths the status lines and the install steps print."""
+    """HOME as the shell spells it, for the paths the status lines print."""
     return os.environ.get("HOME") or os.path.expanduser("~")

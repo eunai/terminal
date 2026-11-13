@@ -1,9 +1,9 @@
 # The repo's tooling: one Python tool, terminal-themes, that uv runs from this checkout
-# (./sync.sh, ./install.sh, tools/contrast.py and iterm2/build.py start it). Standard library only.
+# (./sync.sh, tools/contrast.py and iterm2/build.py start it). Standard library only.
 [project]
 name = "terminal-themes"
 version = "0.0.0"
-description = "Screen terminal themes for iTerm2 and the Bash 5 setup behind them: sync, install, contrast, build."
+description = "Screen terminal themes for iTerm2 and the Bash 5 setup behind them: sync, contrast, build."
 requires-python = ">=3.15"
 dependencies = []
 

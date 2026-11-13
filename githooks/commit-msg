@@ -23,7 +23,7 @@ END {
   exit bad
 }' "$1" || exit 1
 # Commit message rules (AGENTS.md): a Conventional Commits subject, and no AI attribution.
-# Installed by install.sh through `git config core.hooksPath githooks`.
+# Turned on with `git config core.hooksPath githooks` (Git hooks in docs/manual-setup.md).
 set -euo pipefail
 
 msg="$(grep -v '^#' "$1")"

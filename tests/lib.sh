@@ -44,7 +44,7 @@ sandbox() {
   LIVE_DIR="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
 }
 
-# link_home: the symlinks and git hooks setting install.sh would make, inside the sandbox.
+# link_home: the symlinks and the git hooks setting of a finished setup (docs/manual-setup.md), inside the sandbox.
 link_home() {
   mkdir -p "$HOME/.config" "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch"
   ln -s "$ROOT/bash/bash_profile" "$HOME/.bash_profile"
@@ -54,21 +54,6 @@ link_home() {
   ln -s "$ROOT/auto-swatches/hex_sgr.py" "$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py"
   git -C "$ROOT" config core.hooksPath githooks
 }
-
-# install_stand_ins: stand-ins on STUBS for the macOS tools install.sh calls (brew, defaults, launchctl,
-# sudo, chsh, dscl, curl); CALLS logs every stand-in call. run_install runs install.sh with them.
-install_stand_ins() {
-  STUBS="$HOME/../stubs" CALLS="$HOME/../calls"
-  mkdir -p "$STUBS"; : >"$CALLS"
-  export CALLS
-  local c
-  for c in brew defaults launchctl sudo chsh dscl curl; do
-    printf '#!/usr/bin/env bash\necho "%s $*" >>"$CALLS"\n' "$c" >"$STUBS/$c"
-  done
-  chmod +x "$STUBS"/*
-}
-
-run_install() { PATH="$STUBS:$PATH" "$ROOT/install.sh" 2>&1; }
 
 # tool ARGS...: run the tool itself, terminal-themes, from the sandbox copy.
 tool() { uv run --quiet --frozen --project "$ROOT" terminal-themes "$@"; }

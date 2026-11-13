@@ -1,9 +1,9 @@
 """The command line of terminal-themes, which uv runs from the checkout (uv run terminal-themes ...).
 
 Every subcommand takes the arguments, prints the lines and exits with the statuses that the
-commands it replaces had: ./sync.sh, ./install.sh, tools/contrast.py and iterm2/build.py.
+commands it replaces had: ./sync.sh, tools/contrast.py and iterm2/build.py.
 
-Those four files start the tool. The two Python files and ./sync.sh call it as
+Those three files start the tool. The two Python files and ./sync.sh call it as
 `terminal-themes --wrapper {sync PROG|contrast|build} ARGS...`, which reads ARGS exactly as the old
 command did, usage message and exit status included; this form is not in the help.
 """
@@ -11,23 +11,19 @@ import argparse
 import signal
 import sys
 
-from . import build, contrast, install, sync, theme
+from . import build, contrast, sync, theme
 
 DESCRIPTION = """Screen terminal themes for iTerm2: keep the checkout and iTerm2's live profiles in step,
-set up a Mac, check contrast and build profiles. THEME is a folder in themes/ (%s); where a
-subcommand takes an optional THEME, pull, push, contrast and build use %s without one, and
-status reports every theme. ./sync.sh, ./install.sh, tools/contrast.py and iterm2/build.py start
-the same subcommands."""
+check contrast and build profiles. THEME is a folder in themes/ (%s); where a subcommand takes an
+optional THEME, pull, push, contrast and build use %s without one, and status reports every
+theme. ./sync.sh, tools/contrast.py and iterm2/build.py start the same subcommands. To set up a
+Mac, follow docs/manual-setup.md."""
 
 
 def _sync(cmd):
     """status, pull and push read their THEME as ./sync.sh does: an unknown theme prints the usage
     (with terminal-themes as the program) and exits 2."""
     return lambda a: sync.wrapper("terminal-themes", [cmd] + ([a.theme] if a.theme is not None else []))
-
-
-def _install(a):
-    install.run_steps()
 
 
 def _contrast(a):
@@ -60,9 +56,6 @@ def parser():
     s = add("push", _sync("push"), "send palette edits out: palette.json and auto-swatches/triggers.json -> "
             "iterm2/<theme>/profile.json and presets -> live profile (./sync.sh push)")
     s.add_argument("theme", nargs="?", metavar="THEME", help=f"default: {theme.DEFAULT}")
-    add("install", _install, "set up this Mac: Homebrew packages and fonts, symlinks, git hooks, Bash 5 as "
-        "login shell, the launchd PATH, the live profiles and iTerm2 settings (./install.sh)",
-        install.__doc__)
     s = add("contrast", _contrast, "print WCAG contrast grades for a theme; exits 1 if any is LOW "
             "(tools/contrast.py)", contrast.__doc__)
     s.add_argument("theme", nargs="?", metavar="THEME", help=f"default: {theme.DEFAULT}")

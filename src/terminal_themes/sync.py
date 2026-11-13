@@ -22,6 +22,7 @@ import sys
 from . import checkout, theme
 from .build import same_json
 
+GUIDE = "docs/manual-setup.md"  # the manual setup guide, which the status lines name for a repair
 LINKS = (  # (link under HOME, target under the checkout)
     (".bash_profile", "bash/bash_profile"),
     (".bashrc", "bash/bashrc"),
@@ -32,7 +33,7 @@ LINKS = (  # (link under HOME, target under the checkout)
 
 
 def links():
-    """[(link, target)] as full paths: the symlinks install makes and status checks."""
+    """[(link, target)] as full paths: the symlinks status checks (the guide's Symlinks step makes them)."""
     home, root = checkout.home(), checkout.root()
     return [(f"{home}/{link}", f"{root}/{target}") for link, target in LINKS]
 
@@ -48,7 +49,7 @@ def git_output(*args):
 
 
 def hooks_path_set(root):
-    """True when core.hooksPath points at the checkout's githooks folder, as install sets it
+    """True when core.hooksPath points at the checkout's githooks folder, as the guide sets it
     ("githooks") or as worktree tools do (an absolute path to the same folder)."""
     value = git_output("-C", root, "config", "--path", "core.hooksPath")
     if value is None:
@@ -156,12 +157,13 @@ def status(name=None):
         if is_link_to(link, target):
             print(f"  ok       {link} -> {target}")
         else:
-            print(f"  BROKEN   {link} (expected symlink to {target}; run ./install.sh)")
+            print(f"  BROKEN   {link} (expected symlink to {target}; see Symlinks in {GUIDE})")
     print("git hooks:")
     if hooks_path_set(root):
         print(f"  ok       core.hooksPath -> {git_output('-C', root, 'config', 'core.hooksPath')}")
     else:
-        print("  MISSING  core.hooksPath is not githooks (run ./install.sh)")
+        print(f"  MISSING  core.hooksPath is not githooks (run git config core.hooksPath githooks; "
+              f"see Git hooks in {GUIDE})")
     for t in [name] if name else theme.names():
         print(f"{t.upper()}:")
         Sync(t).status()
