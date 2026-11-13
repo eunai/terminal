@@ -7,9 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-11-13
+
 ### Added
 
-- SPRITE and NODE show a status bar, as PHOSPHOR and SURAMAR already do.
 - A manual setup guide, `docs/manual-setup.md`: how to copy one part by hand (a theme, the fonts, the shared settings, a prompt, the Bash startup files, the Claude Code theme, auto-swatches), and every step of setting up a Mac as the owner does, as commands or Settings window actions, each with its check.
 - The reference settings, `iterm2/reference/`: a copy of the owner's parent profile and of a chosen set of iTerm2 app settings (margins, pane titles, a status bar for each pane, the proxy icon, dimming, the toolbelt), to read and apply by hand. `./sync.sh reference` refreshes the copy from the Mac; it only reads iTerm2's preferences. `./sync.sh status` reports whether the copy is current.
 - A list of changed settings, `docs/changed-settings.md`: the iTerm2 settings the owner changed from the defaults, with each value and a reason.
@@ -19,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** the default profile is NODE instead of PHOSPHOR, as on the owner's Mac. `~/.config/starship.toml`, the prompt a shell outside a theme's window gets, now links to NODE's prompt: `./sync.sh status` prints `BROKEN` for the old link until you run `ln -sfn ~/.terminal/themes/node/starship.toml ~/.config/starship.toml`. Choose the default profile in iTerm2's Settings window.
 - The four themes share one font size, window, Option key and status bar: Share Tech Mono 14 with JetBrains Mono Nerd Font Mono 10 (the size four presses of Cmd+- reached from 18), no transparency and no blur, the left Option key sending Esc+, and a status bar with git and a fixed spacer, colored by auto-rainbow. Push each theme to see it.
 - The SPRITE profile is named `SPRITE` instead of `SPRITE Ver.2.21`, with the same GUID, so windows, the default-profile setting and saved arrangements keep it. A shell whose profile still has the old name gets SPRITE's prompt.
-- The tooling runs as one Python tool, `terminal-themes`, through `uv`, with its own pinned Python instead of the Command Line Tools' `python3`. `./sync.sh`, `tools/contrast.py` and `iterm2/build.py` keep their calls, output and exit statuses; without `uv` they name `brew install uv` and the manual setup guide and stop with exit status 2.
+- The tooling runs as one Python tool, `terminal-themes`, through `uv`, with its own pinned Python instead of the Command Line Tools' `python3`. `./sync.sh` (`status`, `pull`, `push` and `reference`), `tools/contrast.py` and `iterm2/build.py` keep their calls, output and exit statuses; without `uv` they name `brew install uv` and the manual setup guide and stop with exit status 2.
 
 ### Removed
 
@@ -54,6 +55,7 @@ First release.
 - A test suite (`tests/run.sh`) that runs on temporary copies and never touches real profiles, with GitHub Actions running it on macOS and on Windows in Git Bash.
 - Git hooks that check commit messages (Conventional Commits) and script shebangs.
 
-[Unreleased]: https://github.com/eunai/terminal/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/eunai/terminal/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/eunai/terminal/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/eunai/terminal/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/eunai/terminal/releases/tag/v1.0.0
