@@ -125,7 +125,7 @@ Five files in your home folder are links into the repo:
 |---|---|
 | `~/.bash_profile` | `~/.terminal/bash/bash_profile` |
 | `~/.bashrc` | `~/.terminal/bash/bashrc` |
-| `~/.config/starship.toml` | `~/.terminal/themes/phosphor/starship.toml` (the prompt outside a theme window) |
+| `~/.config/starship.toml` | `~/.terminal/themes/node/starship.toml` (the prompt outside a theme window) |
 | `~/.claude/themes/terminal.json` | `~/.terminal/claude-code/terminal.json` |
 | `~/Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py` | `~/.terminal/auto-swatches/hex_sgr.py` |
 
@@ -135,12 +135,14 @@ For each line that is not `ok`: if a real file is there, move it aside under a n
 mkdir -p ~/.config ~/.claude/themes ~/Library/Application\ Support/iTerm2/Scripts/AutoLaunch
 ln -sfn ~/.terminal/bash/bash_profile ~/.bash_profile
 ln -sfn ~/.terminal/bash/bashrc ~/.bashrc
-ln -sfn ~/.terminal/themes/phosphor/starship.toml ~/.config/starship.toml
+ln -sfn ~/.terminal/themes/node/starship.toml ~/.config/starship.toml
 ln -sfn ~/.terminal/claude-code/terminal.json ~/.claude/themes/terminal.json
 ln -sfn ~/.terminal/auto-swatches/hex_sgr.py ~/Library/Application\ Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py
 ```
 
 `ln -sfn` replaces whatever is at the link's place, so move a real file aside first.
+
+On a Mac linked while PHOSPHOR was the default profile, status prints `BROKEN` for `~/.config/starship.toml`: run the `starship.toml` line above to link it to NODE's prompt.
 
 ### Git hooks
 
@@ -205,9 +207,9 @@ The first push of a theme makes iTerm2's Dynamic Profiles folder and the theme's
 
 ### The default profile
 
-In iTerm2: Settings › Profiles, select PHOSPHOR, then Other Actions… › Set as Default. New windows then open with PHOSPHOR.
+The default profile is your own choice, made in iTerm2's Settings window; the owner's is NODE. In iTerm2: Settings › Profiles, select NODE (or the theme you choose), then Other Actions… › Set as Default. New windows then open with it.
 
-Check: in a new window (Cmd+N), `echo $ITERM_PROFILE` prints `PHOSPHOR`.
+Check: in a new window (Cmd+N), `echo $ITERM_PROFILE` prints `NODE` (or the name you chose).
 
 ### The app settings
 

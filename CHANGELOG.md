@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Breaking:** the default profile is NODE instead of PHOSPHOR, as on the owner's Mac. `~/.config/starship.toml`, the prompt a shell outside a theme's window gets, now links to NODE's prompt: `./sync.sh status` prints `BROKEN` for the old link until you run `ln -sfn ~/.terminal/themes/node/starship.toml ~/.config/starship.toml`. Choose the default profile in iTerm2's Settings window.
 - The four themes share one font size, window, Option key and status bar: Share Tech Mono 14 with JetBrains Mono Nerd Font Mono 10 (the size four presses of Cmd+- reached from 18), no transparency and no blur, the left Option key sending Esc+, and a status bar with git and a fixed spacer, colored by auto-rainbow. Push each theme to see it.
 - The SPRITE profile is named `SPRITE` instead of `SPRITE Ver.2.21`, with the same GUID, so windows, the default-profile setting and saved arrangements keep it. A shell whose profile still has the old name gets SPRITE's prompt.
 - The tooling runs as one Python tool, `terminal-themes`, through `uv`, with its own pinned Python instead of the Command Line Tools' `python3`. `./sync.sh`, `tools/contrast.py` and `iterm2/build.py` keep their calls, output and exit statuses; without `uv` they name `brew install uv` and the manual setup guide and stop with exit status 2.

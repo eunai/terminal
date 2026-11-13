@@ -14,7 +14,7 @@ esac
 # "NODE", "PHOSPHOR", "SURAMAR"; "SPRITE Ver.2.21" is SPRITE's old name, kept for a live profile
 # not yet pushed and shells started before the push). SPRITE, NODE, PHOSPHOR and SURAMAR each get
 # their own Starship config; anything else (no profile, another profile, another terminal, SSH) uses
-# ~/.config/starship.toml, which links to PHOSPHOR's, the default profile's prompt.
+# ~/.config/starship.toml, which links to NODE's, the default profile's prompt.
 _terminal_root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 _terminal_theme=""
 case "${ITERM_PROFILE:-}" in

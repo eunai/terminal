@@ -60,4 +60,4 @@ Not 'Nerd' -- Node. [1]
 - `▮` is green on success and red on failure, a small copy of the green input block.
 - Every color is an ANSI name; there are no `bg:` panels and no fixed hex, so the prompt follows `palette.json`.
 - Language-version modules are left out: they read as panels in SPRITE and did not fit as labels.
-- `bash/bashrc` loads this config (`themes/node/starship.toml`) when `ITERM_PROFILE` is `NODE` (iTerm2), once per shell.
+- `bash/bashrc` loads this config (`themes/node/starship.toml`) when `ITERM_PROFILE` is `NODE` (iTerm2), once per shell. NODE is the default profile, so `~/.config/starship.toml` links here too: a shell outside any theme's window (no profile name, or another profile) also gets this prompt.

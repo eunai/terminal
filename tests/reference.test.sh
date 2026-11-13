@@ -40,7 +40,7 @@ test_reference_leaves_out_what_belongs_to_one_mac() {
   local text; text="$(cat "$parent" "$app")"
   assert_not_contains "$text" "/Users/" "a path in the home folder"
   assert_not_contains "$text" "00000000-0000-4000-8000" "a GUID of this Mac"
-  assert_not_contains "$text" "66417556-39F6-45DE-AB0B-B4DB2A94DB55" "the default profile's GUID"
+  assert_not_contains "$text" "986EFFD6-46A2-4E2A-A4B8-7548F4127980" "the default profile's GUID"
   assert_not_contains "$text" "example.invalid" "a URL of this Mac"
   assert_not_contains "$text" "NoSync" "a NoSync key"
   assert_not_contains "$text" "Workgroups" "a data blob"

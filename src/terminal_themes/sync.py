@@ -28,7 +28,7 @@ GUIDE = "docs/manual-setup.md"  # the manual setup guide, which the status lines
 LINKS = (  # (link under HOME, target under the checkout)
     (".bash_profile", "bash/bash_profile"),
     (".bashrc", "bash/bashrc"),
-    (".config/starship.toml", "themes/phosphor/starship.toml"),
+    (".config/starship.toml", "themes/node/starship.toml"),
     (".claude/themes/terminal.json", "claude-code/terminal.json"),
     ("Library/Application Support/iTerm2/Scripts/AutoLaunch/hex_sgr.py", "auto-swatches/hex_sgr.py"),
 )

@@ -39,7 +39,7 @@ The theme taken from amber phosphor screens: 1980s amber monochrome CRTs (the ea
 _Avoid_: Pip-Boy theme, amber theme, CRT theme
 
 **Default profile**:
-The theme new windows open with in iTerm2: PHOSPHOR.
+The theme new windows open with in iTerm2: NODE.
 _Avoid_: main theme, "Default" (the parent profile's name)
 
 **Live profile**:
