@@ -91,6 +91,23 @@ test_status_compares_values_not_which_keys_are_present() {
   prefs_edit 'd["EnableProxyIcon"] = False; d["DimInactiveSplitPanes"] = True'
   prefs_edit 'p = next(p for p in d["New Bookmarks"] if p["Name"] == "Default" and not p.get("Is Dynamic Profile")); p["Transparency"] = 0; p["Horizontal Spacing"] = 1'
   assert_not_contains "$(reference_block)" "DIFFERS" "settings written at their default value, numbers written as integers"
+  # Parent-profile keys the copy does not hold, written at iTerm2's built-in default.
+  prefs_edit 'p = next(p for p in d["New Bookmarks"] if p["Name"] == "Default" and not p.get("Is Dynamic Profile")); p["Enable Triggers in Interactive Apps"] = True; p["Visual Bell"] = False; p["Unlimited Scrollback"] = False'
+  assert_not_contains "$(reference_block)" "DIFFERS" "parent-profile keys written at their default value"
+}
+
+test_status_reports_a_parent_profile_key_that_appears_at_another_value() {
+  sandbox
+  "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "reference failed"
+  local differs="  DIFFERS  $PARENT_REL differs from the parent profile \"Default\" -> ./sync.sh reference"
+  prefs_edit 'next(p for p in d["New Bookmarks"] if p["Name"] == "Default" and not p.get("Is Dynamic Profile"))["Unlimited Scrollback"] = True'
+  assert_contains "$(reference_block)" "$differs" "a new key away from its default"
+  "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "refresh failed"
+  prefs_edit 'del next(p for p in d["New Bookmarks"] if p["Name"] == "Default" and not p.get("Is Dynamic Profile"))["Unlimited Scrollback"]'
+  assert_contains "$(reference_block)" "$differs" "a key the copy holds away from its default goes back to the default"
+  "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "refresh failed"
+  prefs_edit 'next(p for p in d["New Bookmarks"] if p["Name"] == "Default" and not p.get("Is Dynamic Profile"))["Some Future Key"] = False'
+  assert_contains "$(reference_block)" "$differs" "a new key with no known default"
 }
 
 test_status_says_plainly_when_the_preferences_cannot_be_read() {
