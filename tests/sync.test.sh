@@ -22,6 +22,13 @@ test_push_without_theme_acts_on_sprite_only() {
   assert_eq "$(ls "$LIVE_DIR")" "sprite.json" "live files after push"
 }
 
+test_push_writes_the_sprite_name_and_guid_to_the_live_profile() {
+  sandbox
+  "$ROOT/sync.sh" push sprite >/dev/null || fail "push sprite failed"
+  assert_eq "$(json_get "$LIVE_DIR/sprite.json" 'p["Name"]')" "SPRITE" "live profile name"
+  assert_eq "$(json_get "$LIVE_DIR/sprite.json" 'p["Guid"]')" "$(recorded_guid SPRITE)" "live profile GUID"
+}
+
 test_status_without_theme_reports_every_theme_and_all_ok_after_push() {
   sandbox; link_home
   local t out
@@ -246,7 +253,7 @@ recorded_guid() { grep -o "^$1_GUID = \"[0-9A-F-]*\"" "$ROOT/src/terminal_themes
 test_sprite_profile_identity() {
   sandbox
   local f="$ROOT/iterm2/sprite/profile.json" n="$ROOT/iterm2/node/profile.json" ph="$ROOT/iterm2/phosphor/profile.json"
-  assert_eq "$(json_get "$f" 'p["Name"]')" "SPRITE Ver.2.21"
+  assert_eq "$(json_get "$f" 'p["Name"]')" "SPRITE"
   assert_eq "$(json_get "$f" 'p["Guid"]')" "$(recorded_guid SPRITE)" "GUID recorded in the install steps"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$n" 'p["Guid"]')" ]] || fail "SPRITE reuses NODE's GUID"
   [[ "$(json_get "$f" 'p["Guid"]')" != "$(json_get "$ph" 'p["Guid"]')" ]] || fail "SPRITE reuses PHOSPHOR's GUID"

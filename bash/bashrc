@@ -10,9 +10,10 @@ esac
 
 [[ -r "/opt/homebrew/etc/profile.d/bash_completion.sh" ]] && . "/opt/homebrew/etc/profile.d/bash_completion.sh"
 
-# Prompt per theme, chosen once per shell from iTerm2's profile name (ITERM_PROFILE: "SPRITE Ver.2.21"
-# or "SPRITE", "NODE", "PHOSPHOR", "SURAMAR"). SPRITE, NODE, PHOSPHOR and SURAMAR each get their own
-# Starship config; anything else (no profile, another profile, another terminal, SSH) uses
+# Prompt per theme, chosen once per shell from iTerm2's profile name (ITERM_PROFILE: "SPRITE",
+# "NODE", "PHOSPHOR", "SURAMAR"; "SPRITE Ver.2.21" is SPRITE's old name, kept for a live profile
+# not yet pushed and shells started before the push). SPRITE, NODE, PHOSPHOR and SURAMAR each get
+# their own Starship config; anything else (no profile, another profile, another terminal, SSH) uses
 # ~/.config/starship.toml, which links to PHOSPHOR's, the default profile's prompt.
 _terminal_root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 _terminal_theme=""

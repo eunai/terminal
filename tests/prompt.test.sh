@@ -47,11 +47,18 @@ test_shell_in_an_unrelated_sprite_named_profile_uses_phosphor_prompt() {
 
 test_shell_in_sprite_profile_uses_sprite_prompt() {
   sandbox; link_home
+  local out; out="$(shell_prompt ITERM_PROFILE=SPRITE | strip_sgr)"
+  assert_contains "$out" " SPRITE "
+  assert_not_contains "$out" " PHOSPHOR "
+  assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
+}
+
+# A live profile not yet pushed, or a shell started before the push, still carries SPRITE's old name.
+test_shell_in_sprite_profile_under_its_old_name_uses_sprite_prompt() {
+  sandbox; link_home
   local out; out="$(shell_prompt ITERM_PROFILE='SPRITE Ver.2.21' | strip_sgr)"
   assert_contains "$out" " SPRITE "
   assert_not_contains "$out" " PHOSPHOR "
-  out="$(shell_prompt ITERM_PROFILE=SPRITE | strip_sgr)"
-  assert_contains "$out" " SPRITE "
   assert_eq "$(sed -n '/--stderr--/,$p' <<<"$out" | tail -n +2)" "" "starship warnings"
 }
 
