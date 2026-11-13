@@ -18,17 +18,25 @@ if command -v uv >/dev/null 2>&1; then
   export UV_PROJECT_ENVIRONMENT="$TMP_BASE/venv"
 fi
 
+# Git reads none of the person's own settings: no global or system config, so a global setting
+# (commit signing, a hooks path) cannot change a test.
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+
 PASSED=0
 FAILED=0
 CURRENT=""
 
 # sandbox: fresh repo copy in $ROOT (its own git repo, one commit) and an empty $HOME.
+# The commit holds every copied file: the copy's git reads no global ignore file (core.excludesFile
+# is /dev/null in the copy), so a local file that only the person's global ignore hides, such as
+# .claude/settings.local.json, is committed and cannot show as untracked in a test.
 sandbox() {
   local dir; dir="$(mktemp -d "$TMP_BASE/sandbox.XXXXXX")"
   ROOT="$dir/repo"
   mkdir -p "$ROOT" "$dir/home"
   (cd "$REAL_ROOT" && tar --exclude ./.git --exclude ./.venv --exclude ./tests --exclude '*/__pycache__' -cf - .) | tar -xf - -C "$ROOT"
   git -C "$ROOT" init -q
+  git -C "$ROOT" config core.excludesFile /dev/null
   git -C "$ROOT" -c user.name=test -c user.email=test@example.invalid add -A
   git -C "$ROOT" -c user.name=test -c user.email=test@example.invalid commit -qm sandbox
   export HOME="$dir/home"
