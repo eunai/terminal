@@ -24,9 +24,37 @@ test_reference_copies_the_parent_profile_and_the_chosen_app_settings() {
   assert_eq "$(json_get "$parent" '[t["action"] for t in d["profile"]["Triggers"]]')" "['iTermEnterWorkgroupTrigger', 'iTermExitWorkgroupTrigger']" "triggers copied"
   assert_eq "$(json_get "$parent" 'round(d["profile"]["Background Color (Dark)"]["Blue Component"], 4)')" "0.1804" "colors copied"
   assert_eq "$(json_get "$parent" 'd["profile"]["Jobs to Ignore"]')" "['rlogin', 'ssh', 'slogin', 'telnet']" "lists copied"
-  assert_eq "$(json_get "$app" 'sorted(d["settings"])')" "['DimInactiveSplitPanes', 'EnableProxyIcon', 'SeparateStatusBarsPerPane', 'ShowPaneTitlesEvenIfOnlyOnePane', 'SplitPaneDimmingAmount', 'TerminalMargin', 'TerminalVMargin', 'ToolbeltTools']" "the chosen app settings"
+  assert_eq "$(json_get "$app" 'sorted(d["settings"])')" "['DimInactiveSplitPanes', 'EnableProxyIcon', 'SeparateStatusBarsPerPane', 'ShowPaneTitlesEvenIfOnlyOnePane', 'SplitPaneDimmingAmount', 'TabStyleWithAutomaticOption', 'TerminalMargin', 'TerminalVMargin', 'ToolbeltTools']" "the chosen app settings"
   assert_eq "$(json_get "$app" '[d["settings"][k] for k in ("TerminalMargin", "TerminalVMargin", "EnableProxyIcon", "DimInactiveSplitPanes", "SplitPaneDimmingAmount", "ToolbeltTools")]')" "[30, 10, True, False, 0.14245535714285715, ['Session Status']]" "app setting values"
   assert_eq "$(find "$HOME" -mindepth 1)" "" "files written into HOME"
+}
+
+# The window theme (Appearance > General > Theme) is a chosen app setting: 5 is Minimal, 4 Automatic.
+test_reference_copies_the_window_theme() {
+  sandbox
+  "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "reference failed"
+  assert_eq "$(json_get "$ROOT/$APP_REL" 'd["settings"].get("TabStyleWithAutomaticOption")')" "5" "the window theme copied"
+}
+
+test_status_reports_a_changed_window_theme() {
+  sandbox
+  "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "reference failed"
+  prefs_edit 'd["TabStyleWithAutomaticOption"] = 4'
+  assert_eq "$(reference_block)" "  ok       $PARENT_REL matches the parent profile \"Default\""$'\n'"  DIFFERS  $APP_REL differs from iTerm2's app settings -> ./sync.sh reference" "the window theme changed"
+  "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "refresh failed"
+  assert_eq "$(json_get "$ROOT/$APP_REL" 'd["settings"]["TabStyleWithAutomaticOption"]')" "4" "the refresh took the change"
+  assert_not_contains "$(reference_block)" "DIFFERS" "status after the refresh"
+}
+
+# A Mac that never changed the window theme holds no key: iTerm2 then uses Automatic (4).
+test_an_unset_window_theme_counts_as_automatic() {
+  sandbox
+  prefs_edit 'del d["TabStyleWithAutomaticOption"]'
+  "$ROOT/sync.sh" reference >/dev/null 2>&1 || fail "reference failed"
+  assert_eq "$(json_get "$ROOT/$APP_REL" 'd["settings"]["TabStyleWithAutomaticOption"]')" "4" "an unset window theme is copied as Automatic"
+  assert_not_contains "$(reference_block)" "DIFFERS" "status with the key unset"
+  prefs_edit 'd["TabStyleWithAutomaticOption"] = 4'
+  assert_not_contains "$(reference_block)" "DIFFERS" "the window theme written at its default"
 }
 
 test_reference_leaves_out_what_belongs_to_one_mac() {

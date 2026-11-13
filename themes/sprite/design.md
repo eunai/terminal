@@ -30,7 +30,7 @@ Terms (Light palette, Dimmed palette, Surface color, Dim text) are defined in [`
   - Normal ANSI: darken, hue kept, until 4.5:1.
   - Bright ANSI: add 0.15 HLS saturation, then darken until 4.5:1. At 85% there is little room for a contrast step between normal and bright, so brights differ by vividness instead.
   - Dim text: darken until 3:1.
-  - Tab color: the old charcoal `#464B46`, so the tab matches the dark chrome.
+  - Tab color: the old charcoal `#464B46`.
 - **ANSI hues** stay muted, desaturated toward gray-green, with red still reading as red.
 - **Bright black** (ANSI 8) is dim text: comments, autosuggestions, agent hints. It stays at 3:1 on purpose, so it reads as secondary.
 - **ANSI 0, 7, 15** are background-ish by convention and have no contrast target.
@@ -38,7 +38,7 @@ Terms (Light palette, Dimmed palette, Surface color, Dim text) are defined in [`
 
 ## Chrome
 
-The window theme is **Automatic**: the title bar, tab bar, and toolbelt use macOS's own colors, dark gray in Dark mode and light in Light mode. The toolbelt has no color setting of its own. Under the Minimal theme all chrome copies the terminal background instead, which made it light in both modes; that is why Minimal was dropped. The tab color is the one chrome color the profile controls.
+The window theme is **Minimal**: the title bar, tab bar, and toolbelt take the terminal background of the active tab's theme, so the whole window has one look and changes with the tab. SPRITE's chrome is therefore light in both macOS modes. That cost was once the reason for the Automatic window theme, under which the chrome follows the macOS appearance; the owner now accepts it. The toolbelt has no color setting of its own. The tab color is the one chrome color the profile controls.
 
 ## Contrast targets
 
@@ -92,4 +92,4 @@ I'm sorry -- you need to take another one. [1]
 
 ## iTerm2 global settings
 
-iTerm2's app settings apply to every profile and are set by hand in iTerm2's Settings window, as [the manual setup guide](../../docs/manual-setup.md) says: the Automatic theme (`TabStyleWithAutomaticOption = 4`; see Chrome above), the margins and the other settings in the reference settings ([`iterm2/reference/app-settings.json`](../../iterm2/reference/app-settings.json), explained in [the list of changed settings](../../docs/changed-settings.md)), and NODE as the default profile (SPRITE is picked per window). Each theme's profile inherits from the parent profile, the Mac's own profile named "Default", through `Dynamic Profile Parent Name`, so it finds that profile on any Mac (its GUID differs per Mac); where no profile has that name, the theme inherits nothing and takes iTerm2's built-in values for every setting it leaves out. `iterm2/build.py` writes the name and drops any `Dynamic Profile Parent GUID`, which iTerm2 would prefer over the name, so a push or pull never brings the GUID back.
+iTerm2's app settings apply to every profile and are set by hand in iTerm2's Settings window, as [the manual setup guide](../../docs/manual-setup.md) says: the Minimal window theme (`TabStyleWithAutomaticOption = 5`; see Chrome above), the margins and the other settings in the reference settings ([`iterm2/reference/app-settings.json`](../../iterm2/reference/app-settings.json), explained in [the list of changed settings](../../docs/changed-settings.md)), and NODE as the default profile (SPRITE is picked per window). Each theme's profile inherits from the parent profile, the Mac's own profile named "Default", through `Dynamic Profile Parent Name`, so it finds that profile on any Mac (its GUID differs per Mac); where no profile has that name, the theme inherits nothing and takes iTerm2's built-in values for every setting it leaves out. `iterm2/build.py` writes the name and drops any `Dynamic Profile Parent GUID`, which iTerm2 would prefer over the name, so a push or pull never brings the GUID back.

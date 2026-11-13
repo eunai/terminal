@@ -26,6 +26,7 @@ These show only in a window that uses "Default" itself: every theme sets its own
 
 | Setting | Where | Value | Reason |
 |---|---|---|---|
+| Appearance › General: the window theme, Theme (`TabStyleWithAutomaticOption`) | App setting | Minimal, 5 (default Automatic, 4) | The chrome takes the terminal background of the active tab's theme, so the whole window has one look and changes with the tab ([SPRITE's design doc](../themes/sprite/design.md#chrome)). |
 | Appearance › Panes: side margins (`TerminalMargin`) | App setting | 30 (default 5) | **Open.** |
 | Appearance › Panes: top and bottom margins (`TerminalVMargin`) | App setting | 10 (default 2) | **Open.** |
 | Appearance › Panes: show the pane title even with one pane (`ShowPaneTitlesEvenIfOnlyOnePane`) | App setting | on (default off) | **Open.** |
@@ -35,8 +36,6 @@ These show only in a window that uses "Default" itself: every theme sets its own
 | Appearance › Dimming: dimming amount (`SplitPaneDimmingAmount`) | App setting | 0.14 (default 0.4) | Has no effect while dimming is off. **Open** why it was lowered. |
 | Toolbelt tools (`ToolbeltTools`) | App setting | Session Status only | Added by iTerm2 › Install Claude Code Integration (its Show Toolbelt step); Session Status shows the state of Claude Code sessions. |
 | Profiles › Other Actions › Set as Default | App setting (not in the reference settings: the value is a GUID) | NODE | New windows open with NODE, the Default profile. |
-
-One app setting equals iTerm2's default on purpose: Appearance › General › Theme is **Automatic** (`TabStyleWithAutomaticOption` 4), so the title bar, tab bar and toolbelt follow the macOS appearance; the Minimal theme copied the terminal background into them instead ([SPRITE's design doc](../themes/sprite/design.md#chrome)).
 
 ## Theme profiles
 

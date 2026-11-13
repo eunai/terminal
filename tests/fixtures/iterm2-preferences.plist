@@ -163,6 +163,8 @@
 	<true/>
 	<key>SplitPaneDimmingAmount</key>
 	<real>0.14245535714285715</real>
+	<key>TabStyleWithAutomaticOption</key>
+	<integer>5</integer>
 	<key>TerminalMargin</key>
 	<integer>30</integer>
 	<key>TerminalVMargin</key>

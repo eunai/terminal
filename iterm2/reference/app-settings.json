@@ -6,6 +6,7 @@
     "SeparateStatusBarsPerPane": true,
     "ShowPaneTitlesEvenIfOnlyOnePane": true,
     "SplitPaneDimmingAmount": 0.14245535714285715,
+    "TabStyleWithAutomaticOption": 5,
     "TerminalMargin": 30,
     "TerminalVMargin": 10,
     "ToolbeltTools": [
