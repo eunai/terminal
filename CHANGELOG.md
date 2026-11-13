@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-11-13
+
 ### Added
 
 - **SAKURA**, cherry blossom at night: a dark theme with saturated blossom pink text on a plum near-black, a leaf-green blinking cursor and tag, and the failure line "The petals fall.". The first theme from a subject rather than a screen or a scene. Push it with `./sync.sh push sakura` and pick the SAKURA profile in iTerm2; NODE stays the default profile.
@@ -59,7 +61,8 @@ First release.
 - A test suite (`tests/run.sh`) that runs on temporary copies and never touches real profiles, with GitHub Actions running it on macOS and on Windows in Git Bash.
 - Git hooks that check commit messages (Conventional Commits) and script shebangs.
 
-[Unreleased]: https://github.com/eunai/terminal/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/eunai/terminal/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/eunai/terminal/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/eunai/terminal/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/eunai/terminal/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/eunai/terminal/releases/tag/v1.0.0
