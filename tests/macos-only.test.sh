@@ -37,6 +37,7 @@ refuses() {
 
 test_sync_push_refuses_a_platform_that_is_not_macos() { refuses sync.sh push node; }
 test_sync_status_refuses_a_platform_that_is_not_macos() { refuses sync.sh status; }
+test_sync_reference_refuses_a_platform_that_is_not_macos() { refuses sync.sh reference; }
 
 # The platform check comes before the tool, so it also refuses where uv was never installed.
 test_sync_refuses_a_platform_that_is_not_macos_without_uv() {

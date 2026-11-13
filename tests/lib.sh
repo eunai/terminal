@@ -42,6 +42,35 @@ sandbox() {
   export HOME="$dir/home"
   [[ "$HOME" != "$REAL_HOME" ]] || { echo "refusing to run with the real HOME" >&2; exit 1; }
   LIVE_DIR="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
+  defaults_stand_in "$dir"
+}
+
+# defaults_stand_in DIR: a stand-in for macOS's defaults program, first on PATH, so no test reads or
+# writes the real iTerm2 preferences. `defaults export com.googlecode.iterm2 -` prints $ITERM2_PREFS
+# (a copy of tests/fixtures/iterm2-preferences.plist that a test may edit or delete); every other call
+# fails. Each call is logged in $DEFAULTS_CALLS.
+defaults_stand_in() {
+  export ITERM2_PREFS="$1/iterm2-preferences.plist" DEFAULTS_CALLS="$1/defaults-calls"
+  cp "$REAL_ROOT/tests/fixtures/iterm2-preferences.plist" "$ITERM2_PREFS"
+  : >"$DEFAULTS_CALLS"
+  mkdir -p "$1/bin"
+  cat >"$1/bin/defaults" <<'STUB'
+#!/usr/bin/env bash
+echo "defaults $*" >>"$DEFAULTS_CALLS"
+if [[ $# -eq 3 && "$1" == export && "$2" == com.googlecode.iterm2 && "$3" == - && -f "$ITERM2_PREFS" ]]; then
+  cat "$ITERM2_PREFS"
+  exit 0
+fi
+echo "defaults stand-in: refused: $*" >&2
+exit 1
+STUB
+  chmod +x "$1/bin/defaults"
+  export PATH="$1/bin:$PATH"
+}
+
+# prefs_edit STATEMENT: run a Python statement over the stand-in's preferences `d` (plistlib) and save.
+prefs_edit() {
+  python3 -I -c 'import plistlib,sys; f=sys.argv[1]; d=plistlib.load(open(f,"rb")); exec(sys.argv[2]); open(f,"wb").write(plistlib.dumps(d))' "$ITERM2_PREFS" "$1"
 }
 
 # link_home: the symlinks and the git hooks setting of a finished setup (docs/manual-setup.md), inside the sandbox.

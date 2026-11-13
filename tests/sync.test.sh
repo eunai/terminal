@@ -33,6 +33,7 @@ test_status_without_theme_reports_every_theme_and_all_ok_after_push() {
   sandbox; link_home
   local t out
   for t in "$ROOT"/themes/*/; do "$ROOT/sync.sh" push "$(basename "$t")" >/dev/null || fail "push $t"; done
+  "$ROOT/sync.sh" reference >/dev/null || fail "reference failed"
   out="$("$ROOT/sync.sh" status)"
   for t in "$ROOT"/themes/*/; do
     t="$(basename "$t")"

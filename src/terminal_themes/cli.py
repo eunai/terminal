@@ -11,7 +11,7 @@ import argparse
 import signal
 import sys
 
-from . import build, contrast, sync, theme
+from . import build, contrast, reference, sync, theme
 
 DESCRIPTION = """Screen terminal themes for iTerm2: keep the checkout and iTerm2's live profiles in step,
 check contrast and build profiles. THEME is a folder in themes/ (%s); where a subcommand takes an
@@ -23,7 +23,7 @@ Mac, follow docs/manual-setup.md."""
 def _sync(cmd):
     """status, pull and push read their THEME as ./sync.sh does: an unknown theme prints the usage
     (with terminal-themes as the program) and exits 2."""
-    return lambda a: sync.wrapper("terminal-themes", [cmd] + ([a.theme] if a.theme is not None else []))
+    return lambda a: sync.wrapper("terminal-themes", [cmd] + ([a.theme] if getattr(a, "theme", None) is not None else []))
 
 
 def _contrast(a):
@@ -47,8 +47,8 @@ def parser():
         s.set_defaults(run=run)
         return s
 
-    s = add("status", _sync("status"), "show what differs: symlinks, git hooks, and per theme the live profile, "
-            "palette.json and auto-swatches/triggers.json (./sync.sh status)")
+    s = add("status", _sync("status"), "show what differs: symlinks, git hooks, the reference settings, and per "
+            "theme the live profile, palette.json and auto-swatches/triggers.json (./sync.sh status)")
     s.add_argument("theme", nargs="?", metavar="THEME", help="report only this theme (default: every theme)")
     s = add("pull", _sync("pull"), "bring a Settings edit in: live profile -> iterm2/<theme>/profile.json -> "
             "palette.json, auto-swatches/triggers.json and presets (./sync.sh pull)")
@@ -56,6 +56,9 @@ def parser():
     s = add("push", _sync("push"), "send palette edits out: palette.json and auto-swatches/triggers.json -> "
             "iterm2/<theme>/profile.json and presets -> live profile (./sync.sh push)")
     s.add_argument("theme", nargs="?", metavar="THEME", help=f"default: {theme.DEFAULT}")
+    add("reference", _sync("reference"), "copy the parent profile and the chosen iTerm2 app settings from "
+        "iTerm2's preferences into iterm2/reference/; reads iTerm2's preferences and writes nothing outside "
+        "the repo (./sync.sh reference)", reference.__doc__)
     s = add("contrast", _contrast, "print WCAG contrast grades for a theme; exits 1 if any is LOW "
             "(tools/contrast.py)", contrast.__doc__)
     s.add_argument("theme", nargs="?", metavar="THEME", help=f"default: {theme.DEFAULT}")
