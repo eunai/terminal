@@ -45,12 +45,12 @@ brew install --cask font-share-tech-mono font-jetbrains-mono-nerd-font
 The [reference settings](../iterm2/reference/) are two files that show the settings every theme shares on the owner's Mac:
 
 - [`parent-profile.json`](../iterm2/reference/parent-profile.json): the owner's parent profile, "Default", every key of it except what belongs to one Mac (its GUID and the keys that hold a path).
-- [`app-settings.json`](../iterm2/reference/app-settings.json): a chosen set of iTerm2 app settings, as preference keys with values: the margins, the pane titles, a status bar for each pane, the proxy icon, dimming and the toolbelt.
+- [`app-settings.json`](../iterm2/reference/app-settings.json): a chosen set of iTerm2 app settings, as preference keys with values: the window theme, the margins, the pane titles, a status bar for each pane, the proxy icon, dimming and the toolbelt.
 
 [The list of changed settings](changed-settings.md) says which of them differ from iTerm2's defaults, where each one is in the Settings window, and why. Apply the ones you want there, by hand:
 
 - A parent profile setting: Settings › Profiles, select "Default", then the tab the list names.
-- An app setting: Settings › Appearance (the margins, pane titles, status bars, proxy icon and dimming), or View › Show Toolbelt for the toolbelt.
+- An app setting: Settings › Appearance (the window theme, the margins, pane titles, status bars, proxy icon and dimming), or View › Show Toolbelt for the toolbelt.
 
 No command applies the reference settings: `./sync.sh reference` only copies them from the owner's Mac into the repo.
 
@@ -216,8 +216,8 @@ Check: in a new window (Cmd+N), `echo $ITERM_PROFILE` prints `NODE` (or the name
 
 In iTerm2's Settings window:
 
-1. Settings › Appearance › General › Theme: **Automatic**, so the title bar, tab bar and toolbelt follow the macOS appearance.
-2. The app settings in [`iterm2/reference/app-settings.json`](../iterm2/reference/app-settings.json): the margins, pane titles, a status bar for each pane, the proxy icon and dimming under Settings › Appearance, and Session Status in the toolbelt (View › Show Toolbelt, then pick its tools). [The list of changed settings](changed-settings.md) gives each value and where it is.
+1. Settings › Appearance › General › Theme (the window theme): **Minimal**, so the title bar, tab bar and toolbelt take the terminal background of the active tab's theme, and the whole window changes with the tab.
+2. The other app settings in [`iterm2/reference/app-settings.json`](../iterm2/reference/app-settings.json): the margins, pane titles, a status bar for each pane, the proxy icon and dimming under Settings › Appearance, and Session Status in the toolbelt (View › Show Toolbelt, then pick its tools). [The list of changed settings](changed-settings.md) gives each value and where it is.
 3. If you want the owner's parent profile too, apply the settings the list names for "Default" (Settings › Profiles › Default).
 
 Quit and reopen iTerm2 to see the margins.

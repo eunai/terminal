@@ -32,7 +32,7 @@ Values live in [`palette.json`](palette.json); ratios come from `python3 tools/c
 - **Bright black `#5F6B62`** (3.2:1): dim text, as in SPRITE.
 - **ANSI 0 `#0A0D0B`**: darker than the background, no target.
 - **Selection `#33443A`** with selected text `#DDE6DF` (8.1:1), **cursor guide `#1E2620`**, **badge `#3A463D`**: dark gray-green surfaces from the frame.
-- **Tab color `#2C332E`**: the frame's dark gray-green, close to macOS's dark chrome.
+- **Tab color `#2C332E`**: the frame's dark gray-green.
 - **Link `#86A3B5`**: a muted blue, like ANSI blue.
 
 Contrast targets are shared by every theme and live in [SPRITE's design doc](../sprite/design.md#contrast-targets). NODE has no panels, so it has no panel section.

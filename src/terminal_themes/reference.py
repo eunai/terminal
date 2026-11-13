@@ -35,6 +35,7 @@ REFRESH = "./sync.sh reference"
 # unset key is left out). The keys come from docs/research/20261111_1050-iterm2-baseline-capture-
 # and-install/README.md, Fact 4.
 APP_SETTINGS = {
+    "TabStyleWithAutomaticOption": 4,          # Appearance > General: the window theme (4 Automatic, 5 Minimal)
     "TerminalMargin": 5,                       # Appearance > Panes: side margins
     "TerminalVMargin": 2,                      # Appearance > Panes: top and bottom margins
     "ShowPaneTitlesEvenIfOnlyOnePane": False,  # Appearance > Panes: a pane title with one pane

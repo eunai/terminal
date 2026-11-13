@@ -121,6 +121,10 @@ The minimum WCAG ratio a palette color must keep against what it is drawn on.
 The parts of an iTerm2 window outside the terminal text area: title bar, tab bar, and toolbelt.
 _Avoid_: UI, frame, window colors
 
+**Window theme**:
+iTerm2's Appearance › General › Theme setting, which decides how the chrome is drawn; Minimal, under which the chrome takes the terminal background of the active tab's theme.
+_Avoid_: theme (alone), tab style
+
 **Toolbelt**:
 iTerm2's right-hand side panel holding tools such as Profiles and Session Status.
 _Avoid_: sidebar, Profiles tab, session panel

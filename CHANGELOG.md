@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The window theme (Settings › Appearance › General › Theme) is now **Minimal**: the title bar, tab bar and toolbelt take the terminal background of the active tab's theme, so SPRITE's chrome is light in both macOS modes. The reference settings copy the window theme with the other app settings, and `./sync.sh status` reports a change to it.
+
 ## [2.1.0] - 2026-11-13
 
 ### Added
