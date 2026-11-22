@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Login shells put Homebrew's `rustup` and `~/.cargo/bin` on `PATH` when `rustup` is installed with Homebrew, so `cargo` and `rustc` work in a new window.
+
 ## [2.2.0] - 2026-11-13
 
 ### Changed
